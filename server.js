@@ -242,8 +242,8 @@ app.post('/api/profile-downloads/:key/request',profileRequestLimiter,async(req,r
   if(!spec)return res.status(404).json({error:'Unknown profile.'});
   const b=req.body||{},clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
   const name=clean(b.name,160),company=clean(b.company,180),email=clean(b.email,254),phone=clean(b.phone,32);
-  if(name.length<2||company.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.length<7||!/^[+0-9() .-]{7,32}$/.test(phone)){
-   return res.status(400).json({error:'Enter a valid name, company, work email and phone number.'});
+  if(name.length<2||company.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||(phone&&!/^[+0-9() .-]{7,32}$/.test(phone))){
+   return res.status(400).json({error:'Enter a valid name, company and work email. If you include a phone number, enter a valid number.'});
   }
   const q=await pool.query('SELECT file_name,file_size,file_data FROM profile_download_assets WHERE profile_key=$1',[key]);
   if(!q.rows.length)return res.status(404).json({error:'This profile has not been uploaded yet. Please contact our team.'});
