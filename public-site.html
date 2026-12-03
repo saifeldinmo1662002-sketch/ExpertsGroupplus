@@ -304,6 +304,51 @@ html[dir=rtl] #hero-trust-strip summary > span {text-align:right}
 header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="page"] {color:#846826!important}
 .dark header .nav-link[aria-current="page"],.dark #mobile-nav-drawer button[aria-current="page"] {color:#dfc87b!important}
 </style>
+<style id="eg-floating-header">
+/* Constant sticky shell height prevents page jumps when the same menu morphs. */
+#site-header-shell {position:sticky;top:0;z-index:40;height:104px;flex:0 0 104px;pointer-events:none}
+#site-header {position:relative;top:16px;width:min(94%,1440px);margin-inline:auto;border-radius:999px;pointer-events:auto;box-shadow:0 6px 26px rgba(8,14,31,.09);transition:width .36s cubic-bezier(.2,.75,.25,1),top .36s cubic-bezier(.2,.75,.25,1),border-radius .36s cubic-bezier(.2,.75,.25,1),box-shadow .3s ease,background-color .2s ease}
+#site-header > .max-w-7xl {max-width:none;width:100%;padding-inline:clamp(18px,2.3vw,38px)}
+#site-header .site-header-row {height:72px;gap:clamp(8px,1.5vw,24px);transition:height .36s cubic-bezier(.2,.75,.25,1)}
+#site-header .site-header-brand {flex-shrink:0;gap:10px}
+#site-header .site-header-wordmark {max-width:220px;white-space:nowrap;opacity:1;overflow:hidden;padding-block:3px;transition:max-width .36s cubic-bezier(.2,.75,.25,1),opacity .2s ease}
+#site-header .site-header-brand svg {width:42px;height:42px;transition:width .36s ease,height .36s ease,transform .2s ease}
+#site-header nav {gap:clamp(10px,1.35vw,26px)}
+#site-header nav a[href*="calendar.app.google"] {border-radius:999px;white-space:nowrap}
+#site-header .site-reading-progress {inset-inline:24px;bottom:1px;opacity:0;transition:opacity .2s ease}
+#site-header-shell[data-compact] #site-header {top:0;width:100%;border-radius:0;border-inline:0;border-top:0;box-shadow:0 3px 14px rgba(8,14,31,.10)}
+#site-header-shell[data-compact] .site-header-row {height:66px}
+#site-header-shell[data-compact] .site-header-brand {gap:0}
+#site-header-shell[data-compact] .site-header-wordmark {max-width:0;opacity:0;padding-inline:0}
+#site-header-shell[data-compact] .site-header-brand svg {width:38px;height:38px}
+#site-header-shell[data-compact] .site-reading-progress {inset-inline:0;bottom:0;opacity:1}
+@media(min-width:1024px){
+  #site-header-shell[data-compact] #site-header nav {flex:1}
+  #site-header-shell[data-compact] #site-header nav > #nav-btn-home {margin-inline-start:auto}
+  #site-header-shell[data-compact] #site-header nav > .w-px {margin-inline-start:auto}
+}
+@media(max-width:1023px){
+  #site-header-shell {height:88px;flex-basis:88px}
+  #site-header {top:10px;width:calc(100% - 20px)}
+  #site-header > .max-w-7xl {padding-inline:13px}
+  #site-header .site-header-row {height:64px}
+  #site-header .site-header-brand {gap:7px}
+  #site-header .site-header-brand svg {width:34px;height:34px}
+  #site-header-shell[data-compact] .site-header-row {height:58px}
+  #site-header-shell[data-compact] .site-header-brand svg {width:34px;height:34px}
+}
+@media(max-width:380px){
+  #site-header > .max-w-7xl {padding-inline:9px}
+  #site-header .site-header-brand {gap:4px}
+  #site-header .site-header-wordmark .text-lg {font-size:.9rem}
+  #site-header .site-header-brand svg {width:29px;height:29px}
+  #site-header .site-header-row > div:last-child {gap:4px}
+  #site-header #language-toggle-mobile {padding-inline:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  #site-header,#site-header .site-header-row,#site-header .site-header-wordmark,#site-header .site-header-brand svg {transition:none!important}
+}
+</style>
 </head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
@@ -314,19 +359,20 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-6 right-6 z-[150] flex flex-col gap-2 pointer-events-none"></div>
 
-  <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/95 dark:bg-brand-darknavy/95 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-200 shadow-sm">
+  <div id="site-header-shell">
+  <header id="site-header" class="w-full backdrop-blur-xl bg-white/95 dark:bg-brand-darknavy/95 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-20 sm:h-24">
+      <div class="site-header-row flex justify-between items-center h-20 sm:h-24">
         
         <!-- Brand Logo with Zero Interline Whitespace -->
-        <a href="#home" onclick="navigateTo('home'); return false;" class="brand-lockup flex items-center gap-3 select-none group">
+        <a href="#home" onclick="navigateTo('home'); return false;" aria-label="Experts Group Plus — Home" class="brand-lockup site-header-brand flex items-center gap-3 select-none group">
           <svg class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 drop-shadow-sm transition-transform duration-300 group-hover:scale-105" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="38" y="14" width="24" height="24" rx="6" transform="rotate(45 50 26)" fill="#C2A74D"/>
             <rect x="38" y="62" width="24" height="24" rx="6" transform="rotate(45 50 74)" fill="#C2A74D"/>
             <rect x="14" y="38" width="24" height="24" rx="6" transform="rotate(45 26 50)" fill="#154695"/>
             <rect x="62" y="38" width="24" height="24" rx="6" transform="rotate(45 74 50)" fill="#154695"/>
           </svg>
-          <div class="flex flex-col uppercase font-black tracking-tight">
+          <div class="site-header-wordmark flex flex-col uppercase font-black tracking-tight">
             <span class="text-[#154695] dark:text-white text-lg sm:text-2xl leading-none">EXPERTS</span>
             <div class="flex items-baseline leading-none" style="margin-top: -0.22em;">
               <span class="text-[#154695] dark:text-white text-lg sm:text-2xl font-black">GROUP</span>
@@ -406,7 +452,8 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
       </div>
     </div>
     <div class="site-reading-progress" aria-hidden="true"><span></span></div>
-</header>
+  </header>
+</div>
 
   <!-- Mobile Drawer Backdrop -->
   <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[90] hidden transition-opacity duration-300" onclick="closeMobileMenu()"></div>
@@ -2579,13 +2626,21 @@ window.addEventListener('load', () => {
       observer.observe(card);
     });
   }
-  // Subtle scroll feedback, no scroll interception and no new dependencies.
+  // Scroll feedback and a single morphing header; hysteresis avoids flicker.
+  const headerShell = document.getElementById('site-header-shell');
+  let compactHeader = false;
   const progress = document.querySelector('.site-reading-progress');
   let scrollFrame = 0;
   function updateProgress() {
     scrollFrame = 0;
     if (!progress) return;
     const root = document.scrollingElement || document.documentElement;
+    const scrollOffset = Math.max(0,root.scrollTop);
+    const shouldCompact = compactHeader ? scrollOffset > 64 : scrollOffset >= 180;
+    if (shouldCompact !== compactHeader) {
+      compactHeader = shouldCompact;
+      headerShell?.toggleAttribute('data-compact',compactHeader);
+    }
     const range = root.scrollHeight - root.clientHeight;
     const fraction = range > 0 ? Math.max(0, Math.min(1,root.scrollTop/range)) : 0;
     progress.style.setProperty('--reading-progress', String(fraction));
