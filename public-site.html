@@ -27,7 +27,7 @@
           },
           colors: {
             brand: {
-              blue: '#154695',
+              blue: '#173957',
               darkblue: '#0E2F66',
               gold: '#C2A74D',
               lightgold: '#DFC87B',
@@ -242,6 +242,42 @@
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
 </style>
+<style id="egp-public-design">
+:root{--egp-ink:#102845;--egp-night:#091b31;--egp-gold:#e4be69;--egp-line:#ced8e2}
+html:not(.dark) body{background:#fff;color:var(--egp-ink)}
+header nav :is(a,button):hover{ text-decoration:underline;text-decoration-color:#a78335;text-underline-offset:.4em}
+body :is(a,button,select,summary):focus-visible{outline:3px solid #ad812a;outline-offset:4px}
+#view-home .egp-cover,.service-hero-container>div{background:linear-gradient(115deg,#081b30 10%,#173955);color:white}
+.egp-cover{display:grid;align-items:center;gap:2rem;padding:clamp(2rem,5vw,5rem) max(1rem,calc((100vw - 76rem)/2));position:relative;isolation:isolate}
+.egp-cover>.absolute{display:none}
+.egp-cover>.text-center{padding:0;text-align:start;width:100%;min-width:0}
+.egp-cover .home-hero-title,.service-hero-container h1{color:white!important}
+.egp-cover .home-hero-title{font-size:clamp(2.25rem,4.7vw,4.4rem);letter-spacing:-.045em;line-height:1.08;max-width:16ch;margin-inline:0}
+html[dir=rtl] .egp-cover .home-hero-title{letter-spacing:normal;max-width:none}
+.egp-cover .home-hero-title span,.service-hero-container h1 span{background:none!important;color:inherit!important}
+.egp-cover .home-hero-title+p,.service-hero-container h1+p{color:#d8e3ed!important}
+.egp-cover .home-hero-title+p{max-width:60ch;margin-inline:0}
+.egp-cover .home-hero-title+p+div{justify-content:flex-start;margin-inline:0}
+.egp-cover a[target],header a[href*="calendar.app"]{background:var(--egp-gold)!important;color:var(--egp-night)!important}
+.egp-cover .grid{border-color:#50647b}
+.egp-cover .grid>div{padding:.6rem;border-radius:.45rem}
+.egp-cover .grid>div>div{text-align:start}
+.egp-finder{border:1px solid #577084;border-radius:1rem;background:#102a43;color:white;padding:clamp(1.15rem,3vw,2.2rem)}
+.egp-finder h2{font-size:clamp(1.45rem,2.7vw,2.25rem);line-height:1.25;font-weight:700;margin-bottom:1rem}
+.egp-finder a{display:grid;grid-template-columns:1fr auto;gap:.25rem 1rem;padding:.8rem .4rem;border-top:1px solid #496073;align-items:center;transition:background .2s,padding .2s}
+.egp-finder a strong{font-size:1.1rem}.egp-finder small{grid-column:1;color:#cbdae6;font-size:.88rem}
+.egp-finder b{grid-column:2;grid-row:1/3;color:var(--egp-gold);font-size:1.4rem}
+[dir=rtl] .egp-finder b{transform:rotate(180deg)}
+.egp-finder a:is(:hover,:focus-visible){background:#1a3954;padding-inline:.9rem}
+html:not([dir=rtl]) .egp-ar,html[dir=rtl] .egp-en{display:none}
+.service-hero-container .uppercase{color:#e5c784}
+#home-divisions{scroll-margin-top:6rem}
+#home-divisions [data-division-link]{border-radius:.85rem;border-block-start:3px solid var(--egp-ink)}
+#home-divisions [data-division-link]:is(:hover,:focus-visible){border-block-start-color:#bc913d}
+@media(min-width:960px){.egp-cover{grid-template-columns:minmax(0,1.55fr) minmax(18rem,1fr);gap:clamp(2rem,5vw,6rem)}}
+@media(prefers-reduced-motion:no-preference){.page-view:not(.hidden) .egp-finder,.page-view:not(.hidden) .service-hero-container .grid>.flex{animation:egp-arrive .55s ease-out both}@keyframes egp-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.page-view,.page-view *,header *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
@@ -424,7 +460,7 @@
     <section id="view-home" class="page-view animate-fade-in">
       
       <!-- Hero Section -->
-      <div class="relative overflow-hidden pt-10 pb-10 sm:pt-16 sm:pb-16 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="egp-cover relative overflow-hidden pt-10 pb-10 sm:pt-16 sm:pb-16 border-b border-slate-200/80 dark:border-slate-800/80">
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-500/10 via-transparent to-transparent pointer-events-none"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           
@@ -486,8 +522,11 @@
             </div>
           </div>
         </div>
+      <nav class="egp-finder" aria-labelledby="egp-find"><h2 id="egp-find"><span class="egp-en" lang="en">What does your team need?</span><span class="egp-ar" lang="ar">ما الذي يحتاجه فريقك؟</span></h2><a class="egp-en" lang="en" href="/en/training"><strong>Training</strong><small>Build a team’s skills</small><b aria-hidden="true">→</b></a><a class="egp-ar" lang="ar" href="/ar/training"><strong>التدريب</strong><small>طوّر مهارات فريقك</small><b aria-hidden="true">→</b></a>
+<a class="egp-en" lang="en" href="/en/consultation"><strong>Consultation</strong><small>Work through a business decision</small><b aria-hidden="true">→</b></a><a class="egp-ar" lang="ar" href="/ar/consultation"><strong>الاستشارات</strong><small>اتخذ قراراً مدروساً لأعمالك</small><b aria-hidden="true">→</b></a>
+<a class="egp-en" lang="en" href="/en/operations"><strong>Operations</strong><small>Get support for day-to-day operations</small><b aria-hidden="true">→</b></a><a class="egp-ar" lang="ar" href="/ar/operations"><strong>خدمات التشغيل</strong><small>احصل على دعم للعمليات اليومية</small><b aria-hidden="true">→</b></a>
+<a class="egp-en" lang="en" href="/en/bpo"><strong>BPO</strong><small>Outsource a business function</small><b aria-hidden="true">→</b></a><a class="egp-ar" lang="ar" href="/ar/bpo"><strong>تعهيد العمليات</strong><small>استعن بفريق خارجي لإدارة إحدى وظائف شركتك</small><b aria-hidden="true">→</b></a></nav>
       </div>
-
       <div id="home-divisions" tabindex="-1" class="py-8 sm:py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-9 sm:mb-11">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-blue/10 dark:bg-brand-gold/15 text-brand-blue dark:text-brand-gold font-semibold text-xs tracking-wider uppercase mb-3">
