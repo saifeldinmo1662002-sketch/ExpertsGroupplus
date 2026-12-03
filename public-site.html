@@ -305,6 +305,34 @@ html[dir=rtl] .site-reading-progress > span {transform-origin:right center}
 }
 @media(prefers-reduced-motion:reduce){.site-reading-progress{display:none}}
 </style>
+<style id="eg-advantage-popovers">
+/* Keep the strip compact; descriptions float over, rather than move, the page. */
+#home-advantages .feature-item {position:relative;align-items:center;background:#f5eed9;border:1px solid #e0d2a2;cursor:pointer}
+#home-advantages .feature-item:is(:hover,:focus-within,:has(details[open])) {background:#e8d8a0;border-color:#c2a74d;z-index:5}
+.dark #home-advantages .feature-item {background:#2a261c;border-color:#68582d}
+.dark #home-advantages .feature-item:is(:hover,:focus-within,:has(details[open])) {background:#40351f;border-color:#c2a74d}
+#home-advantages .feature-item > div:first-child {background:#c2a74d;color:#080e1f}
+#home-advantages .feature-item > div:first-child svg {color:#080e1f}
+#home-advantages .advantage-detail summary {margin-bottom:0;min-height:2rem;line-height:1.35;color:#17243b}
+.dark #home-advantages .advantage-detail summary {color:#f8edd1}
+#home-advantages .advantage-detail summary::after {color:#846826}
+.dark #home-advantages .advantage-detail summary::after {color:#dfc87b}
+#home-advantages .advantage-detail[open] > p {position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(20rem,100%);max-width:calc(100vw - 2rem);z-index:10;margin:0;padding:.9rem 1rem;background:#fff;color:#475569;border:1px solid #d8c28a;border-radius:.85rem;box-shadow:0 10px 30px rgba(8,14,31,.14);text-align:center;font-size:.8rem;line-height:1.6;cursor:default;animation:none}
+#home-advantages .advantage-detail[open] > p::before {content:"";position:absolute;top:-6px;left:calc(50% - 5px);width:10px;height:10px;transform:rotate(45deg);background:inherit;border-left:1px solid #d8c28a;border-top:1px solid #d8c28a}
+.dark #home-advantages .advantage-detail[open] > p {background:#0d152f;color:#e2e8f0;border-color:#8b7538}
+.dark #home-advantages .advantage-detail[open] > p::before {border-color:#8b7538}
+@media(prefers-reduced-motion:no-preference){
+  #home-advantages .advantage-detail[open] > p {animation:eg-advantage-pop .18s ease-out both}
+  @keyframes eg-advantage-pop {from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
+}
+/* Gold primary calls to action, with readable navy text, on the public site. */
+:is(header,main,#mobile-nav-drawer) a[href*="calendar.app.google"],
+.schedule-cta-container a[target="_blank"],
+#view-home a[href="#home-divisions"]:not([data-division-link]) {background:#c2a74d!important;color:#080e1f!important;border-color:#c2a74d!important;box-shadow:0 4px 12px rgba(173,135,44,.18)}
+:is(header,main,#mobile-nav-drawer) a[href*="calendar.app.google"]:hover,
+.schedule-cta-container a[target="_blank"]:hover,
+#view-home a[href="#home-divisions"]:not([data-division-link]):hover {background:#dfc87b!important;border-color:#dfc87b!important;color:#080e1f!important}
+</style>
 </head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
@@ -643,7 +671,7 @@ html[dir=rtl] .site-reading-progress > span {transform-origin:right center}
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1">
             <div class="feature-item flex items-start gap-2.5 px-2.5 py-3 sm:px-3 sm:py-3.5 min-w-0">
               <div class="w-8 h-8 rounded-lg bg-brand-blue/10 dark:bg-brand-gold/10 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-4 h-4 text-brand-blue dark:text-brand-gold"></i></div>
-              <details class="advantage-detail min-w-0 flex-1" open><summary class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Expertise Vetted Beforehand</summary><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Relevant experience and feedback checked before we recommend a specialist.</p></details>
+              <details class="advantage-detail min-w-0 flex-1"><summary class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Expertise Vetted Beforehand</summary><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Relevant experience and feedback checked before we recommend a specialist.</p></details>
             </div>
             <div class="feature-item flex items-start gap-2.5 px-2.5 py-3 sm:px-3 sm:py-3.5 min-w-0">
               <div class="w-8 h-8 rounded-lg bg-brand-blue/10 dark:bg-brand-gold/10 flex items-center justify-center shrink-0"><i data-lucide="puzzle" class="w-4 h-4 text-brand-blue dark:text-brand-gold"></i></div>
@@ -2641,6 +2669,46 @@ window.addEventListener('load', () => {
       reveal.observe(el);
     });
   }
+
+  // Native details retain keyboard and touch interaction; mouse hover reveals a floating description.
+  const advantageItems = Array.from(document.querySelectorAll('#home-advantages .feature-item'));
+  const closeAdvantages = except => advantageItems.forEach(item => {
+    const details = item.querySelector('details');
+    if (details !== except) details.open = false;
+  });
+  advantageItems.forEach(item => {
+    const details = item.querySelector('details');
+    const summary = details.querySelector('summary');
+    let leaveTimer;
+    item.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(leaveTimer);
+      closeAdvantages(details);
+      details.open = true;
+    });
+    item.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(() => {details.open = false;}, 180);
+    });
+    summary.addEventListener('click', event => {
+      // The desktop hover already opened this card; keyboard and touch keep native toggling.
+      if (event.detail > 0 && event.pointerType === 'mouse' && details.open) event.preventDefault();
+    });
+    details.addEventListener('toggle', () => {
+      if (details.open) closeAdvantages(details);
+    });
+    item.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && details.open) {
+        details.open = false;
+        summary.focus();
+        event.stopPropagation();
+      }
+    });
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!event.target.closest('#home-advantages .feature-item')) closeAdvantages(null);
+  });
 
   // Pointer-following gold highlights on existing service cards, desktop only.
   const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
