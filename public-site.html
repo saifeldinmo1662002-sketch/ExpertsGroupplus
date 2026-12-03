@@ -262,10 +262,6 @@
 .hero-benefit-text {min-width:0;overflow-wrap:anywhere}
 .hero-benefit-text::after {content:attr(data-phrase)}
 .hero-benefit-line[data-running] .hero-benefit-text::after {border-inline-end:2px solid currentColor;padding-inline-end:.13em}
-.hero-benefit-control {flex:none;display:grid;place-items:center;width:2rem;height:2rem;border:1px solid currentColor;border-radius:50%;font-size:.75rem;opacity:.75}
-.hero-benefit-control[hidden] {display:none}
-.hero-benefit-control:hover,.hero-benefit-control:focus-visible {opacity:1}
-.hero-benefit-control:focus-visible {outline:2px solid currentColor;outline-offset:3px}
 @media(min-width:640px){.hero-benefit-line {min-height:1.5em}}
 @media(prefers-reduced-motion:reduce){.hero-benefit-line .hero-benefit-text::after {border:0}}
 @media(prefers-reduced-motion:no-preference){
@@ -475,7 +471,6 @@
 
           <div class="hero-benefit-line" id="hero-benefit-line">
             <span class="hero-benefit-text" id="hero-benefit-text" data-phrase="Improve your team" aria-hidden="true"></span>
-            <button type="button" class="hero-benefit-control" id="hero-benefit-control" aria-label="Pause rotating text" hidden><span aria-hidden="true">&#10074;&#10074;</span></button>
           </div>
 
           <p class="text-sm sm:text-lg text-slate-600 dark:text-slate-300 mb-8 sm:mb-10 max-w-3xl mx-auto leading-relaxed">
@@ -2519,21 +2514,16 @@ window.addEventListener('load', () => {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const line = document.getElementById('hero-benefit-line');
   const phrase = document.getElementById('hero-benefit-text');
-  const control = document.getElementById('hero-benefit-control');
   const benefits = {en:["Improve your team","Grow your operations","Elevate your brand design","Build a better website","Develop stronger leaders","Train your workforce","Onboard new hires faster","Improve your sales performance","Optimize your business processes","Make smarter business decisions","Strengthen your financial strategy","Streamline your workflows","Grow your online presence","Manage your social media","Attract the right talent","Organize your sales with CRM","Deliver better customer support","Scale your sales operations","Outsource back-office tasks","Simplify your business operations"],ar:["طوّر أداء فريقك","وسّع نطاق عملياتك","ارتقِ بتصميم علامتك التجارية","أنشئ موقعًا إلكترونيًا أفضل","طوّر مهارات قادتك","درّب فريق عملك","سرّع تأهيل الموظفين الجدد","حسّن أداء المبيعات","حسّن إجراءات عملك","اتخذ قرارات أعمال أذكى","عزّز استراتيجيتك المالية","بسّط سير العمل","عزّز حضورك الرقمي","أدر حسابات التواصل الاجتماعي","استقطب الكفاءات المناسبة","نظّم مبيعاتك باستخدام CRM","قدّم دعمًا أفضل لعملائك","وسّع نطاق عمليات المبيعات","عهّد مهام الدعم الإداري","بسّط عمليات أعمالك"]};
-  if (line && phrase && control) {
-    let timer, index = 0, count = 0, deleting = false, paused = false;
+  if (line && phrase) {
+    let timer, index = 0, count = 0, deleting = false;
     const language = () => document.documentElement.lang === 'ar' ? 'ar' : 'en';
     const current = () => Array.from(benefits[language()][index]);
-    function renderControl() {
-      const isArabic = language() === 'ar';
-      control.hidden = preference.matches;
-      control.setAttribute('aria-label', paused ? (isArabic ? 'استئناف النص المتغير' : 'Resume rotating text') : (isArabic ? 'إيقاف النص المتغير مؤقتًا' : 'Pause rotating text'));
-      control.firstElementChild.textContent = paused ? '▶' : 'Ⅱ';
-      line.toggleAttribute('data-running', !paused && !preference.matches && !document.hidden);
+    function renderCursor() {
+      line.toggleAttribute('data-running', !preference.matches && !document.hidden);
     }
     function tick() {
-      if (paused || preference.matches || document.hidden) return;
+      if (preference.matches || document.hidden) return;
       const letters = current();
       if (deleting) {
         count = Math.max(0, count - 1);
@@ -2548,8 +2538,8 @@ window.addEventListener('load', () => {
         phrase.dataset.phrase = letters.slice(0, count).join('');
         if (count === letters.length) {
           deleting = true;
-          timer = setTimeout(tick, 2100);
-        } else timer = setTimeout(tick, 65);
+          timer = setTimeout(tick, 2500);
+        } else timer = setTimeout(tick, 90);
       }
     }
     function reset() {
@@ -2558,23 +2548,13 @@ window.addEventListener('load', () => {
       count = current().length;
       deleting = true;
       phrase.dataset.phrase = current().join('');
-      renderControl();
-      if (!paused && !preference.matches && !document.hidden) timer = setTimeout(tick, 2100);
+      renderCursor();
+      if (!preference.matches && !document.hidden) timer = setTimeout(tick, 2500);
     }
-    control.addEventListener('click', () => {
-      paused = !paused;
-      clearTimeout(timer);
-      if (paused) {
-        count = current().length;
-        deleting = true;
-        phrase.dataset.phrase = current().join('');
-      } else if (!preference.matches && !document.hidden) timer = setTimeout(tick, 2100);
-      renderControl();
-    });
     document.addEventListener('visibilitychange', () => {
       clearTimeout(timer);
-      renderControl();
-      if (!paused && !preference.matches && !document.hidden) timer = setTimeout(tick, 500);
+      renderCursor();
+      if (!preference.matches && !document.hidden) timer = setTimeout(tick, 500);
     });
     new MutationObserver(reset).observe(document.documentElement, {attributes:true,attributeFilter:['lang']});
     preference.addEventListener('change', reset);
