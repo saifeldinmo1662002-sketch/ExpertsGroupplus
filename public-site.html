@@ -82,19 +82,6 @@
       background: #154695;
     }
 
-    /* Reading Progress Line */
-    #reading-progress {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 2.5px;
-      width: 0%;
-      background: linear-gradient(to right, #154695, #C2A74D);
-      z-index: 9999;
-      pointer-events: none;
-      transition: width 0.08s ease-out;
-    }
-
     /* Custom Diamond Cursor (Desktop only, completely non-blocking) */
     #cursor-dot {
       pointer-events: none;
@@ -321,9 +308,6 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
   
-  <!-- Reading Progress Bar -->
-  <div id="reading-progress"></div>
-
   <!-- Custom Cursor Diamond -->
   <div id="cursor-dot"></div>
 
@@ -2146,18 +2130,6 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
         el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
       });
     }
-
-    // Scroll Progress Bar
-    window.addEventListener('scroll', () => {
-      const bar = document.getElementById('reading-progress');
-      if (!bar) return;
-      const h = document.documentElement;
-      const b = document.body;
-      const st = 'scrollTop';
-      const sh = 'scrollHeight';
-      const percent = ((h[st] || b[st]) / ((h[sh] || b[sh]) - h.clientHeight)) * 100;
-      bar.style.width = `${percent}%`;
-    });
 
     // Reusable UI Builders for Service Heroes, FAQ Accordions, and CTAs
     function buildServiceHeroes() {
