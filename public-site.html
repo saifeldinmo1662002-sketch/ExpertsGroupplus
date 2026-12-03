@@ -316,10 +316,10 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
 #site-header nav {gap:clamp(10px,1.35vw,26px)}
 #site-header nav a[href*="calendar.app.google"] {border-radius:999px;white-space:nowrap}
 #site-header .site-reading-progress {inset-inline:24px;bottom:1px;opacity:0;transition:opacity .2s ease}
-#site-header-shell[data-compact] #site-header {top:0;width:100%;border-radius:0;border-inline:0;border-top:0;box-shadow:0 3px 14px rgba(8,14,31,.10)}
+#site-header-shell[data-compact] #site-header {top:0;width:100%;border-radius:0;box-shadow:0 3px 14px rgba(8,14,31,.10)}
 #site-header-shell[data-compact] .site-header-row {height:66px}
-#site-header-shell[data-compact] .site-header-brand {gap:0}
-#site-header-shell[data-compact] .site-header-wordmark {max-width:0;opacity:0;padding-inline:0}
+#site-header-shell[data-compact] .site-header-brand {gap:8px}
+#site-header-shell[data-compact] .site-header-wordmark {max-width:220px;opacity:1;padding-inline:0}
 #site-header-shell[data-compact] .site-header-brand svg {width:38px;height:38px}
 #site-header-shell[data-compact] .site-reading-progress {inset-inline:0;bottom:0;opacity:1}
 @media(min-width:1024px){
@@ -349,6 +349,42 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
   #site-header,#site-header .site-header-row,#site-header .site-header-wordmark,#site-header .site-header-brand svg {transition:none!important}
 }
 </style>
+<style id="eg-header-brand-refinements">
+/* Make the white floating menu distinct from the page, using the official palette. */
+#site-header {border:1px solid #154695!important;background:#fff;box-shadow:0 5px 20px rgba(21,70,149,.08)}
+.dark #site-header {border-color:#c2a74d!important;background:#080e1f}
+#site-header-shell[data-compact] #site-header {border-color:#154695!important}
+.dark #site-header-shell[data-compact] #site-header {border-color:#c2a74d!important}
+#site-header .site-header-brand {align-items:center;gap:9px;min-width:max-content;flex:0 0 auto;line-height:1}
+#site-header .site-header-wordmark {display:flex;flex-direction:column;justify-content:center;gap:2px;max-width:none;overflow:visible;padding:0;opacity:1;line-height:1;white-space:nowrap}
+#site-header .site-header-wordmark > span,#site-header .site-header-logo-bottom > span:first-child {font-size:clamp(17px,1.55vw,24px);line-height:1;font-weight:900;letter-spacing:-.035em}
+#site-header .site-header-logo-bottom {margin:0;gap:4px;align-items:baseline}
+#site-header .site-header-logo-bottom > span:last-child {margin:0;font-size:10px;line-height:1;letter-spacing:.08em}
+#site-header .site-header-brand svg {width:40px;height:40px;display:block}
+#site-header-shell[data-compact] .site-header-brand {gap:8px}
+#site-header-shell[data-compact] .site-header-wordmark {max-width:none;opacity:1}
+#site-header-shell[data-compact] .site-header-wordmark > span,#site-header-shell[data-compact] .site-header-logo-bottom > span:first-child {font-size:clamp(16px,1.35vw,21px)}
+#site-header-shell[data-compact] .site-header-brand svg {width:35px;height:35px}
+#site-header .site-header-wordmark > span,#site-header .site-header-logo-bottom > span:first-child {transition:font-size .25s ease}
+@media(min-width:1024px) and (max-width:1180px){
+  #site-header nav {gap:10px}
+  #site-header > .max-w-7xl {padding-inline:20px}
+}
+@media(max-width:1023px){
+  #site-header .site-header-brand,#site-header-shell[data-compact] .site-header-brand {gap:6px}
+  #site-header .site-header-brand svg,#site-header-shell[data-compact] .site-header-brand svg {width:32px;height:32px}
+  #site-header .site-header-wordmark > span,#site-header .site-header-logo-bottom > span:first-child,#site-header-shell[data-compact] .site-header-wordmark > span,#site-header-shell[data-compact] .site-header-logo-bottom > span:first-child {font-size:15px}
+  #site-header .site-header-logo-bottom > span:last-child {font-size:8px}
+}
+@media(max-width:380px){
+  #site-header .site-header-brand,#site-header-shell[data-compact] .site-header-brand {gap:4px}
+  #site-header .site-header-brand svg,#site-header-shell[data-compact] .site-header-brand svg {width:28px;height:28px}
+  #site-header .site-header-wordmark > span,#site-header .site-header-logo-bottom > span:first-child,#site-header-shell[data-compact] .site-header-wordmark > span,#site-header-shell[data-compact] .site-header-logo-bottom > span:first-child {font-size:13px}
+  #site-header .site-header-logo-bottom {gap:2px}
+  #site-header .site-header-logo-bottom > span:last-child {font-size:7px}
+  #site-header .site-header-row > div:last-child > button {padding:7px}
+}
+</style>
 </head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
@@ -366,7 +402,7 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
         
         <!-- Brand Logo with Zero Interline Whitespace -->
         <a href="#home" onclick="navigateTo('home'); return false;" aria-label="Experts Group Plus — Home" class="brand-lockup site-header-brand flex items-center gap-3 select-none group">
-          <svg class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 drop-shadow-sm transition-transform duration-300 group-hover:scale-105" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 drop-shadow-sm transition-transform duration-300 group-hover:scale-105" viewBox="6 6 88 88" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="38" y="14" width="24" height="24" rx="6" transform="rotate(45 50 26)" fill="#C2A74D"/>
             <rect x="38" y="62" width="24" height="24" rx="6" transform="rotate(45 50 74)" fill="#C2A74D"/>
             <rect x="14" y="38" width="24" height="24" rx="6" transform="rotate(45 26 50)" fill="#154695"/>
@@ -374,7 +410,7 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
           </svg>
           <div class="site-header-wordmark flex flex-col uppercase font-black tracking-tight">
             <span class="text-[#154695] dark:text-white text-lg sm:text-2xl leading-none">EXPERTS</span>
-            <div class="flex items-baseline leading-none" style="margin-top: -0.22em;">
+            <div class="site-header-logo-bottom flex items-baseline leading-none">
               <span class="text-[#154695] dark:text-white text-lg sm:text-2xl font-black">GROUP</span>
               <span class="text-[#C2A74D] text-[10px] sm:text-xs ml-1.5 font-black tracking-widest">PLUS</span>
             </div>
