@@ -271,6 +271,40 @@
   @keyframes detail-open {from {opacity:0;transform:translateY(-4px)}}
 }
 </style>
+<style id="eg-public-interactions">
+/* Decorative motion only: preserve the existing layout, text and click targets. */
+.site-reading-progress {position:absolute;inset-inline:0;bottom:-1px;height:2px;pointer-events:none;z-index:2;overflow:hidden}
+.site-reading-progress > span {display:block;width:100%;height:100%;background:#ad872c;transform:scaleX(var(--reading-progress,0));transform-origin:left center}
+html[dir=rtl] .site-reading-progress > span {transform-origin:right center}
+.dark .site-reading-progress > span {background:#dfc87b}
+#home-advantages .feature-item {border-radius:.75rem;transition:background-color .22s ease}
+#home-advantages .feature-item:has(details[open]) {background-color:rgba(173,135,44,.06)}
+.dark #home-advantages .feature-item:has(details[open]) {background-color:rgba(223,200,123,.07)}
+#home-advantages .advantage-detail summary:hover {color:#846826}
+.dark #home-advantages .advantage-detail summary:hover {color:#dfc87b}
+@media(prefers-reduced-motion:no-preference){
+  .eg-section-arriving {animation:eg-section-arrive .5s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes eg-section-arrive {from{opacity:.55;translate:0 10px}to{opacity:1;translate:0 0}}
+  #home-divisions [data-division-link] > div:first-child > div:first-child {transition:transform .25s ease,background-color .25s ease}
+  #home-divisions [data-division-link]:is(:hover,:focus-visible) > div:first-child > div:first-child {transform:translateY(-3px) scale(1.05)}
+  #home-divisions [data-division-link] > div:last-child, .operation-card {transition-property:color,border-color,box-shadow,transform,background-color}
+  #home-divisions [data-division-link]:focus-visible > div:last-child {color:#846826}
+  .dark #home-divisions [data-division-link]:focus-visible > div:last-child {color:#dfc87b}
+  #bpo-service-overview article {transition:box-shadow .22s ease,border-color .22s ease,translate .22s ease}
+  #bpo-service-overview article:focus-within {border-color:#ad872c}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :is(#home-divisions [data-division-link],.operation-card,#bpo-service-overview article):hover {
+    background-image:radial-gradient(ellipse 180px 140px at var(--eg-pointer-x,50%) var(--eg-pointer-y,50%),rgba(173,135,44,.10),transparent 100%);
+  }
+  .dark :is(#home-divisions [data-division-link],.operation-card,#bpo-service-overview article):hover {
+    background-image:radial-gradient(ellipse 180px 140px at var(--eg-pointer-x,50%) var(--eg-pointer-y,50%),rgba(223,200,123,.12),transparent 100%);
+  }
+  #bpo-service-overview article:hover {translate:0 -2px;border-color:#ad872c;box-shadow:0 8px 18px rgba(15,23,42,.07)}
+  #home-advantages .feature-item:hover {background-color:rgba(173,135,44,.08)}
+}
+@media(prefers-reduced-motion:reduce){.site-reading-progress{display:none}}
+</style>
 </head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
@@ -375,7 +409,8 @@
         </div>
       </div>
     </div>
-  </header>
+    <div class="site-reading-progress" aria-hidden="true"><span></span></div>
+</header>
 
   <!-- Mobile Drawer Backdrop -->
   <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[90] hidden transition-opacity duration-300" onclick="closeMobileMenu()"></div>
@@ -2573,6 +2608,52 @@ window.addEventListener('load', () => {
       observer.observe(card);
     });
   }
+  // Subtle scroll feedback, no scroll interception and no new dependencies.
+  const progress = document.querySelector('.site-reading-progress');
+  let scrollFrame = 0;
+  function updateProgress() {
+    scrollFrame = 0;
+    if (!progress) return;
+    const root = document.scrollingElement || document.documentElement;
+    const range = root.scrollHeight - root.clientHeight;
+    const fraction = range > 0 ? Math.max(0, Math.min(1,root.scrollTop/range)) : 0;
+    progress.style.setProperty('--reading-progress', String(fraction));
+  }
+  function requestProgress() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateProgress);
+  }
+  window.addEventListener('scroll',requestProgress,{passive:true});
+  window.addEventListener('resize',requestProgress,{passive:true});
+  if ('ResizeObserver' in window) new ResizeObserver(requestProgress).observe(document.body);
+  requestProgress();
+
+  // Animate existing section headers and banners once they enter the viewport.
+  if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        reveal.unobserve(entry.target);
+        if (!preference.matches) entry.target.classList.add('eg-section-arriving');
+      });
+    },{threshold:.12});
+    document.querySelectorAll('.page-view h2, #home-advantages > div:first-child, .schedule-cta-container, #bpo-service-overview article').forEach(el => {
+      if (el.closest('#bpo-quote-builder') || el.closest('#home-advantages > div:first-child') && el.tagName==='H2') return;
+      reveal.observe(el);
+    });
+  }
+
+  // Pointer-following gold highlights on existing service cards, desktop only.
+  const finePointer = matchMedia('(hover:hover) and (pointer:fine)');
+  const cardSelector = '#home-divisions [data-division-link], .operation-card, #bpo-service-overview article';
+  const main = document.querySelector('main');
+  if (main) main.addEventListener('pointermove',event => {
+    if (!finePointer.matches || preference.matches || event.pointerType === 'touch') return;
+    const card = event.target.closest?.(cardSelector);
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--eg-pointer-x', (event.clientX-rect.left)+'px');
+    card.style.setProperty('--eg-pointer-y', (event.clientY-rect.top)+'px');
+  },{passive:true});
 });
 </script>
 </body>
