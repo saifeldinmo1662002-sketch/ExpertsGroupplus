@@ -251,6 +251,23 @@
 }
 :is(header, #home-divisions) :is(a, button):focus-visible { outline: 2px solid #ad872c; outline-offset: 3px; }
 </style>
+<style>
+.advantage-detail summary {cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:2rem;list-style:none}
+.advantage-detail summary::-webkit-details-marker {display:none}
+.advantage-detail summary::after {content:"+";font-size:1rem;color:currentColor}
+.advantage-detail[open] summary::after {content:"−"}
+.advantage-detail summary:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.home-hero-title > span[data-typed] {display:inline-block;position:relative;background-image:none!important;color:transparent!important}
+.home-hero-title > span[data-typed]::after {content:attr(data-typed) "▏";position:absolute;inset:0;text-align:start;background:linear-gradient(100deg,#154695,#846826);background-clip:text;color:transparent;pointer-events:none}
+.dark .home-hero-title > span[data-typed]::after {background-image:linear-gradient(100deg,#dfc87b,#fff)}
+html[dir=rtl] .home-hero-title > span[data-typed] {width:fit-content;margin-inline:auto;max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+  [data-division-link].card-arriving {animation:card-arrive .48s ease-out backwards;animation-delay:var(--arrival-delay,0ms)}
+  @keyframes card-arrive {from {opacity:.25;translate:0 14px} to {opacity:1;translate:0 0}}
+  .advantage-detail[open] p {animation:detail-open .22s ease-out}
+  @keyframes detail-open {from {opacity:0;transform:translateY(-4px)}}
+}
+</style>
 </head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
@@ -584,31 +601,19 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1">
             <div class="feature-item flex items-start gap-2.5 px-2.5 py-3 sm:px-3 sm:py-3.5 min-w-0">
               <div class="w-8 h-8 rounded-lg bg-brand-blue/10 dark:bg-brand-gold/10 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-4 h-4 text-brand-blue dark:text-brand-gold"></i></div>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Expertise Vetted Beforehand</h3>
-                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Relevant experience and feedback checked before we recommend a specialist.</p>
-              </div>
+              <details class="advantage-detail min-w-0 flex-1" open><summary class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Expertise Vetted Beforehand</summary><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Relevant experience and feedback checked before we recommend a specialist.</p></details>
             </div>
             <div class="feature-item flex items-start gap-2.5 px-2.5 py-3 sm:px-3 sm:py-3.5 min-w-0">
               <div class="w-8 h-8 rounded-lg bg-brand-blue/10 dark:bg-brand-gold/10 flex items-center justify-center shrink-0"><i data-lucide="puzzle" class="w-4 h-4 text-brand-blue dark:text-brand-gold"></i></div>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Best Fit for Every Deliverable</h3>
-                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Complementary expertise, brought together under one coordinated service.</p>
-              </div>
+              <details class="advantage-detail min-w-0 flex-1"><summary class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Best Fit for Every Deliverable</summary><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Complementary expertise, brought together under one coordinated service.</p></details>
             </div>
             <div class="feature-item flex items-start gap-2.5 px-2.5 py-3 sm:px-3 sm:py-3.5 min-w-0">
               <div class="w-8 h-8 rounded-lg bg-brand-blue/10 dark:bg-brand-gold/10 flex items-center justify-center shrink-0"><i data-lucide="clock-3" class="w-4 h-4 text-brand-blue dark:text-brand-gold"></i></div>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Quotations in 24 Hours</h3>
-                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">A tailored quotation prepared within 24 hours of your request.</p>
-              </div>
+              <details class="advantage-detail min-w-0 flex-1"><summary class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Quotations in 24 Hours</summary><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">A tailored quotation prepared within 24 hours of your request.</p></details>
             </div>
             <div class="feature-item flex items-start gap-2.5 px-2.5 py-3 sm:px-3 sm:py-3.5 min-w-0">
               <div class="w-8 h-8 rounded-lg bg-brand-blue/10 dark:bg-brand-gold/10 flex items-center justify-center shrink-0"><i data-lucide="handshake" class="w-4 h-4 text-brand-blue dark:text-brand-gold"></i></div>
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">One Accountable Provider</h3>
-                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">One relationship, coordinated execution and reviewed deliverables.</p>
-              </div>
+              <details class="advantage-detail min-w-0 flex-1"><summary class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">One Accountable Provider</summary><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">One relationship, coordinated execution and reviewed deliverables.</p></details>
             </div>
           </div>
         </div>
@@ -2497,5 +2502,50 @@
 <script src="/assets/analytics.js" defer></script>
 <script src="/assets/integration.js?v=20261112-profile-download-1" defer></script>
 <script src="/assets/bpo-quote.js?v=public-ux-v1" defer></script>
+<script>
+window.addEventListener('load', () => {
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const heading = document.querySelector('.home-hero-title');
+  const phrase = heading?.querySelector('span');
+  if (!phrase) return;
+  let timer;
+  function typeHeadline() {
+    clearTimeout(timer);
+    delete phrase.dataset.typed;
+    heading.removeAttribute('aria-label');
+    if (preference.matches || !phrase.getClientRects().length) return;
+    const words = phrase.textContent.trim();
+    const letters = Array.from(words);
+    if (!letters.length) return;
+    heading.setAttribute('aria-label', heading.textContent.replace(/\s+/g,' ').trim());
+    let count = 0;
+    function showLetter() {
+      if (count === letters.length) {
+        delete phrase.dataset.typed;
+        return;
+      }
+      phrase.dataset.typed = letters.slice(0, ++count).join('');
+      timer = setTimeout(showLetter, 58);
+    }
+    showLetter();
+  }
+  typeHeadline();
+  new MutationObserver(typeHeadline).observe(heading,{subtree:true,childList:true,characterData:true});
+  preference.addEventListener('change', typeHeadline);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        if (!preference.matches) entry.target.classList.add('card-arriving');
+      }
+    }, {threshold:.12});
+    document.querySelectorAll('#home-divisions [data-division-link]').forEach((card,index) => {
+      card.style.setProperty('--arrival-delay', (index * 65) + 'ms');
+      observer.observe(card);
+    });
+  }
+});
+</script>
 </body>
 </html>
