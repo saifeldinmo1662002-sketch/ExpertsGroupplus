@@ -219,7 +219,7 @@
       margin-top: 0.22em;
       line-height: 1.55;
     }
-    html[dir="rtl"] #view-home .home-hero-title + p {
+    html[dir="rtl"] #view-home .hero-benefit-line + p {
       margin-top: 0.35rem;
       line-height: 2;
     }
@@ -257,10 +257,17 @@
 .advantage-detail summary::after {content:"+";font-size:1rem;color:currentColor}
 .advantage-detail[open] summary::after {content:"−"}
 .advantage-detail summary:focus-visible {outline:2px solid currentColor;outline-offset:3px}
-.home-hero-title > span[data-typed] {display:inline-block;position:relative;background-image:none!important;color:transparent!important}
-.home-hero-title > span[data-typed]::after {content:attr(data-typed) "▏";position:absolute;inset:0;text-align:start;background:linear-gradient(100deg,#154695,#846826);background-clip:text;color:transparent;pointer-events:none}
-.dark .home-hero-title > span[data-typed]::after {background-image:linear-gradient(100deg,#dfc87b,#fff)}
-html[dir=rtl] .home-hero-title > span[data-typed] {width:fit-content;margin-inline:auto;max-width:100%}
+.hero-benefit-line {display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.75em;margin:-.65rem auto .85rem;max-width:48rem;font-size:clamp(1rem,2.5vw,1.65rem);font-weight:700;line-height:1.35;color:#ad872c}
+.dark .hero-benefit-line {color:#dfc87b}
+.hero-benefit-text {min-width:0;overflow-wrap:anywhere}
+.hero-benefit-text::after {content:attr(data-phrase)}
+.hero-benefit-line[data-running] .hero-benefit-text::after {border-inline-end:2px solid currentColor;padding-inline-end:.13em}
+.hero-benefit-control {flex:none;display:grid;place-items:center;width:2rem;height:2rem;border:1px solid currentColor;border-radius:50%;font-size:.75rem;opacity:.75}
+.hero-benefit-control[hidden] {display:none}
+.hero-benefit-control:hover,.hero-benefit-control:focus-visible {opacity:1}
+.hero-benefit-control:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+@media(min-width:640px){.hero-benefit-line {min-height:1.5em}}
+@media(prefers-reduced-motion:reduce){.hero-benefit-line .hero-benefit-text::after {border:0}}
 @media(prefers-reduced-motion:no-preference){
   [data-division-link].card-arriving {animation:card-arrive .48s ease-out backwards;animation-delay:var(--arrival-delay,0ms)}
   @keyframes card-arrive {from {opacity:.25;translate:0 14px} to {opacity:1;translate:0 0}}
@@ -465,6 +472,11 @@ html[dir=rtl] .home-hero-title > span[data-typed] {width:fit-content;margin-inli
               Managed Service Provider
             </span>
           </h1>
+
+          <div class="hero-benefit-line" id="hero-benefit-line">
+            <span class="hero-benefit-text" id="hero-benefit-text" data-phrase="Improve your team" aria-hidden="true"></span>
+            <button type="button" class="hero-benefit-control" id="hero-benefit-control" aria-label="Pause rotating text" hidden><span aria-hidden="true">&#10074;&#10074;</span></button>
+          </div>
 
           <p class="text-sm sm:text-lg text-slate-600 dark:text-slate-300 mb-8 sm:mb-10 max-w-3xl mx-auto leading-relaxed">
             One accountable partner for training, consultation, operations and BPO. We match your needs with carefully assessed expertise, coordinate execution and review the work before it reaches you.
@@ -2505,33 +2517,69 @@ html[dir=rtl] .home-hero-title > span[data-typed] {width:fit-content;margin-inli
 <script>
 window.addEventListener('load', () => {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const heading = document.querySelector('.home-hero-title');
-  const phrase = heading?.querySelector('span');
-  if (!phrase) return;
-  let timer;
-  function typeHeadline() {
-    clearTimeout(timer);
-    delete phrase.dataset.typed;
-    heading.removeAttribute('aria-label');
-    if (preference.matches || !phrase.getClientRects().length) return;
-    const words = phrase.textContent.trim();
-    const letters = Array.from(words);
-    if (!letters.length) return;
-    heading.setAttribute('aria-label', heading.textContent.replace(/\s+/g,' ').trim());
-    let count = 0;
-    function showLetter() {
-      if (count === letters.length) {
-        delete phrase.dataset.typed;
-        return;
-      }
-      phrase.dataset.typed = letters.slice(0, ++count).join('');
-      timer = setTimeout(showLetter, 58);
+  const line = document.getElementById('hero-benefit-line');
+  const phrase = document.getElementById('hero-benefit-text');
+  const control = document.getElementById('hero-benefit-control');
+  const benefits = {en:["Improve your team","Grow your operations","Elevate your brand design","Build a better website","Develop stronger leaders","Train your workforce","Onboard new hires faster","Improve your sales performance","Optimize your business processes","Make smarter business decisions","Strengthen your financial strategy","Streamline your workflows","Grow your online presence","Manage your social media","Attract the right talent","Organize your sales with CRM","Deliver better customer support","Scale your sales operations","Outsource back-office tasks","Simplify your business operations"],ar:["طوّر أداء فريقك","وسّع نطاق عملياتك","ارتقِ بتصميم علامتك التجارية","أنشئ موقعًا إلكترونيًا أفضل","طوّر مهارات قادتك","درّب فريق عملك","سرّع تأهيل الموظفين الجدد","حسّن أداء المبيعات","حسّن إجراءات عملك","اتخذ قرارات أعمال أذكى","عزّز استراتيجيتك المالية","بسّط سير العمل","عزّز حضورك الرقمي","أدر حسابات التواصل الاجتماعي","استقطب الكفاءات المناسبة","نظّم مبيعاتك باستخدام CRM","قدّم دعمًا أفضل لعملائك","وسّع نطاق عمليات المبيعات","عهّد مهام الدعم الإداري","بسّط عمليات أعمالك"]};
+  if (line && phrase && control) {
+    let timer, index = 0, count = 0, deleting = false, paused = false;
+    const language = () => document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    const current = () => Array.from(benefits[language()][index]);
+    function renderControl() {
+      const isArabic = language() === 'ar';
+      control.hidden = preference.matches;
+      control.setAttribute('aria-label', paused ? (isArabic ? 'استئناف النص المتغير' : 'Resume rotating text') : (isArabic ? 'إيقاف النص المتغير مؤقتًا' : 'Pause rotating text'));
+      control.firstElementChild.textContent = paused ? '▶' : 'Ⅱ';
+      line.toggleAttribute('data-running', !paused && !preference.matches && !document.hidden);
     }
-    showLetter();
+    function tick() {
+      if (paused || preference.matches || document.hidden) return;
+      const letters = current();
+      if (deleting) {
+        count = Math.max(0, count - 1);
+        phrase.dataset.phrase = letters.slice(0, count).join('');
+        if (!count) {
+          index = (index + 1) % benefits[language()].length;
+          deleting = false;
+          timer = setTimeout(tick, 240);
+        } else timer = setTimeout(tick, 32);
+      } else {
+        count = Math.min(letters.length, count + 1);
+        phrase.dataset.phrase = letters.slice(0, count).join('');
+        if (count === letters.length) {
+          deleting = true;
+          timer = setTimeout(tick, 2100);
+        } else timer = setTimeout(tick, 65);
+      }
+    }
+    function reset() {
+      clearTimeout(timer);
+      index = 0;
+      count = current().length;
+      deleting = true;
+      phrase.dataset.phrase = current().join('');
+      renderControl();
+      if (!paused && !preference.matches && !document.hidden) timer = setTimeout(tick, 2100);
+    }
+    control.addEventListener('click', () => {
+      paused = !paused;
+      clearTimeout(timer);
+      if (paused) {
+        count = current().length;
+        deleting = true;
+        phrase.dataset.phrase = current().join('');
+      } else if (!preference.matches && !document.hidden) timer = setTimeout(tick, 2100);
+      renderControl();
+    });
+    document.addEventListener('visibilitychange', () => {
+      clearTimeout(timer);
+      renderControl();
+      if (!paused && !preference.matches && !document.hidden) timer = setTimeout(tick, 500);
+    });
+    new MutationObserver(reset).observe(document.documentElement, {attributes:true,attributeFilter:['lang']});
+    preference.addEventListener('change', reset);
+    reset();
   }
-  typeHeadline();
-  new MutationObserver(typeHeadline).observe(heading,{subtree:true,childList:true,characterData:true});
-  preference.addEventListener('change', typeHeadline);
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
