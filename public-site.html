@@ -140,7 +140,6 @@
       }
     }
     /* Make compact layouts easier to read in right-to-left Arabic. */
-    html[dir="rtl"] #home-advantages .feature-item,
     html[dir="rtl"] #bpo-plan-grid .bpo-plan {
       direction: rtl;
       text-align: right;
@@ -252,11 +251,7 @@
 :is(header, #home-divisions) :is(a, button):focus-visible { outline: 2px solid #ad872c; outline-offset: 3px; }
 </style>
 <style>
-.advantage-detail summary {cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:2rem;list-style:none}
-.advantage-detail summary::-webkit-details-marker {display:none}
-.advantage-detail summary::after {content:"+";font-size:1rem;color:currentColor}
 .advantage-detail[open] summary::after {content:"−"}
-.advantage-detail summary:focus-visible {outline:2px solid currentColor;outline-offset:3px}
 .hero-benefit-line {display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:2.75em;margin:-.65rem auto .85rem;max-width:48rem;font-size:clamp(1rem,2.5vw,1.65rem);font-weight:700;line-height:1.35;color:#ad872c}
 .dark .hero-benefit-line {color:#dfc87b}
 .hero-benefit-text {min-width:0;overflow-wrap:anywhere}
@@ -267,8 +262,6 @@
 @media(prefers-reduced-motion:no-preference){
   [data-division-link].card-arriving {animation:card-arrive .48s ease-out backwards;animation-delay:var(--arrival-delay,0ms)}
   @keyframes card-arrive {from {opacity:.25;translate:0 14px} to {opacity:1;translate:0 0}}
-  .advantage-detail[open] p {animation:detail-open .22s ease-out}
-  @keyframes detail-open {from {opacity:0;transform:translateY(-4px)}}
 }
 </style>
 <style id="eg-public-interactions">
@@ -277,11 +270,6 @@
 .site-reading-progress > span {display:block;width:100%;height:100%;background:#ad872c;transform:scaleX(var(--reading-progress,0));transform-origin:left center}
 html[dir=rtl] .site-reading-progress > span {transform-origin:right center}
 .dark .site-reading-progress > span {background:#dfc87b}
-#home-advantages .feature-item {border-radius:.75rem;transition:background-color .22s ease}
-#home-advantages .feature-item:has(details[open]) {background-color:rgba(173,135,44,.06)}
-.dark #home-advantages .feature-item:has(details[open]) {background-color:rgba(223,200,123,.07)}
-#home-advantages .advantage-detail summary:hover {color:#846826}
-.dark #home-advantages .advantage-detail summary:hover {color:#dfc87b}
 @media(prefers-reduced-motion:no-preference){
   .eg-section-arriving {animation:eg-section-arrive .5s cubic-bezier(.2,.7,.3,1) both}
   @keyframes eg-section-arrive {from{opacity:.55;translate:0 10px}to{opacity:1;translate:0 0}}
@@ -301,37 +289,33 @@ html[dir=rtl] .site-reading-progress > span {transform-origin:right center}
     background-image:radial-gradient(ellipse 180px 140px at var(--eg-pointer-x,50%) var(--eg-pointer-y,50%),rgba(223,200,123,.12),transparent 100%);
   }
   #bpo-service-overview article:hover {translate:0 -2px;border-color:#ad872c;box-shadow:0 8px 18px rgba(15,23,42,.07)}
-  #home-advantages .feature-item:hover {background-color:rgba(173,135,44,.08)}
 }
 @media(prefers-reduced-motion:reduce){.site-reading-progress{display:none}}
 </style>
-<style id="eg-advantage-popovers">
-/* Keep the strip compact; descriptions float over, rather than move, the page. */
-#home-advantages .feature-item {position:relative;align-items:center;background:#f5eed9;border:1px solid #e0d2a2;cursor:pointer}
-#home-advantages .feature-item:is(:hover,:focus-within,:has(details[open])) {background:#e8d8a0;border-color:#c2a74d;z-index:5}
-.dark #home-advantages .feature-item {background:#2a261c;border-color:#68582d}
-.dark #home-advantages .feature-item:is(:hover,:focus-within,:has(details[open])) {background:#40351f;border-color:#c2a74d}
-#home-advantages .feature-item > div:first-child {background:#c2a74d;color:#080e1f}
-#home-advantages .feature-item > div:first-child svg {color:#080e1f}
-#home-advantages .advantage-detail summary {margin-bottom:0;min-height:2rem;line-height:1.35;color:#17243b}
-.dark #home-advantages .advantage-detail summary {color:#f8edd1}
-#home-advantages .advantage-detail summary::after {color:#846826}
-.dark #home-advantages .advantage-detail summary::after {color:#dfc87b}
-#home-advantages .advantage-detail[open] > p {position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(20rem,100%);max-width:calc(100vw - 2rem);z-index:10;margin:0;padding:.9rem 1rem;background:#fff;color:#475569;border:1px solid #d8c28a;border-radius:.85rem;box-shadow:0 10px 30px rgba(8,14,31,.14);text-align:center;font-size:.8rem;line-height:1.6;cursor:default;animation:none}
-#home-advantages .advantage-detail[open] > p::before {content:"";position:absolute;top:-6px;left:calc(50% - 5px);width:10px;height:10px;transform:rotate(45deg);background:inherit;border-left:1px solid #d8c28a;border-top:1px solid #d8c28a}
-.dark #home-advantages .advantage-detail[open] > p {background:#0d152f;color:#e2e8f0;border-color:#8b7538}
-.dark #home-advantages .advantage-detail[open] > p::before {border-color:#8b7538}
+<style id="eg-hero-trust-popovers">
+/* Existing trust cards stay neutral, with gold used only as an interaction accent. */
+#hero-trust-strip .hero-trust-item {position:relative;min-width:0;transition:border-color .2s ease,box-shadow .2s ease}
+#hero-trust-strip .hero-trust-item summary {cursor:pointer;list-style:none;height:100%;min-height:3.75rem;border-radius:inherit}
+#hero-trust-strip summary::-webkit-details-marker {display:none}
+#hero-trust-strip summary:focus-visible {outline:2px solid #ad872c;outline-offset:3px}
+#hero-trust-strip .hero-trust-item:is(:hover,:focus-within,[open]) {border-color:#c2a74d;z-index:3;box-shadow:0 4px 14px rgba(8,14,31,.08)}
+#hero-trust-strip .hero-trust-item[open] .hero-trust-popover {position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);width:min(18rem,calc(100% + 12px));z-index:5;padding:.8rem .9rem;background:#fff;color:#475569;border:1px solid #d8c28a;border-radius:.8rem;box-shadow:0 10px 30px rgba(8,14,31,.14);font-size:.78rem;line-height:1.55;text-align:center;cursor:default}
+#hero-trust-strip .hero-trust-popover p + p {margin-top:.45rem}
+#hero-trust-strip .hero-trust-popover::before {content:"";position:absolute;top:-6px;left:calc(50% - 5px);width:10px;height:10px;transform:rotate(45deg);background:inherit;border-left:1px solid #d8c28a;border-top:1px solid #d8c28a}
+.dark #hero-trust-strip .hero-trust-popover {background:#0d152f!important;color:#e2e8f0!important;border-color:#8b7538!important}
+.dark #hero-trust-strip .hero-trust-popover::before {border-color:#8b7538}
+html[dir=rtl] #hero-trust-strip summary > span {text-align:right}
 @media(prefers-reduced-motion:no-preference){
-  #home-advantages .advantage-detail[open] > p {animation:eg-advantage-pop .18s ease-out both}
-  @keyframes eg-advantage-pop {from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
+  #hero-trust-strip .hero-trust-item[open] .hero-trust-popover {animation:eg-trust-pop .18s ease-out both}
+  @keyframes eg-trust-pop {from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
 }
-/* Gold primary calls to action, with readable navy text, on the public site. */
+/* Reserve gold for the primary conversion action and current navigation. */
 :is(header,main,#mobile-nav-drawer) a[href*="calendar.app.google"],
-.schedule-cta-container a[target="_blank"],
-#view-home a[href="#home-divisions"]:not([data-division-link]) {background:#c2a74d!important;color:#080e1f!important;border-color:#c2a74d!important;box-shadow:0 4px 12px rgba(173,135,44,.18)}
+.schedule-cta-container a[target="_blank"] {background:#c2a74d!important;color:#080e1f!important;border-color:#c2a74d!important;box-shadow:0 4px 12px rgba(173,135,44,.18)}
 :is(header,main,#mobile-nav-drawer) a[href*="calendar.app.google"]:hover,
-.schedule-cta-container a[target="_blank"]:hover,
-#view-home a[href="#home-divisions"]:not([data-division-link]):hover {background:#dfc87b!important;border-color:#dfc87b!important;color:#080e1f!important}
+.schedule-cta-container a[target="_blank"]:hover {background:#dfc87b!important;border-color:#dfc87b!important;color:#080e1f!important}
+header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="page"] {color:#846826!important}
+.dark header .nav-link[aria-current="page"],.dark #mobile-nav-drawer button[aria-current="page"] {color:#dfc87b!important}
 </style>
 </head>
 
@@ -516,7 +500,7 @@ html[dir=rtl] .site-reading-progress > span {transform-origin:right center}
     <section id="view-home" class="page-view animate-fade-in">
       
       <!-- Hero Section -->
-      <div class="relative overflow-hidden pt-10 pb-10 sm:pt-16 sm:pb-16 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="relative z-20 pt-10 pb-10 sm:pt-16 sm:pb-16 border-b border-slate-200/80 dark:border-slate-800/80">
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-500/10 via-transparent to-transparent pointer-events-none"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           
@@ -551,35 +535,47 @@ html[dir=rtl] .site-reading-progress > span {transform-origin:right center}
           </div>
 
           <!-- Enterprise Trust 4-Pill Metric Strip -->
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
-            <div class="p-3.5 rounded-2xl bg-white dark:bg-brand-carddark border border-slate-200/80 dark:border-slate-800 flex items-center justify-center gap-2.5 shadow-sm">
-              <i data-lucide="clock" class="w-5 h-5 text-brand-blue dark:text-brand-gold shrink-0"></i>
-              <div class="text-left">
-                <div id="hero-pill-1" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">Quote within 24 hours</div>
-                <div class="text-[10px] text-slate-500 dark:text-slate-400">Fast Turnaround</div>
-              </div>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-white dark:bg-brand-carddark border border-slate-200/80 dark:border-slate-800 flex items-center justify-center gap-2.5 shadow-sm">
-              <i data-lucide="calendar-check" class="w-5 h-5 text-brand-blue dark:text-brand-gold shrink-0"></i>
-              <div class="text-left">
-                <div id="hero-pill-2" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">Free Consultation</div>
-                <div class="text-[10px] text-slate-500 dark:text-slate-400">No-Obligation Call</div>
-              </div>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-white dark:bg-brand-carddark border border-slate-200/80 dark:border-slate-800 flex items-center justify-center gap-2.5 shadow-sm">
-              <i data-lucide="shield-check" class="w-5 h-5 text-brand-blue dark:text-brand-gold shrink-0"></i>
-              <div class="text-left">
-                <div id="hero-pill-3" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">Quality Reviewed</div>
-                <div class="text-[10px] text-slate-500 dark:text-slate-400">Double-Checked Delivery</div>
-              </div>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-white dark:bg-brand-carddark border border-slate-200/80 dark:border-slate-800 flex items-center justify-center gap-2.5 shadow-sm">
-              <i data-lucide="building-2" class="w-5 h-5 text-brand-blue dark:text-brand-gold shrink-0"></i>
-              <div class="text-left">
-                <div id="hero-pill-4" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">One Partner</div>
-                <div class="text-[10px] text-slate-500 dark:text-slate-400">Accountable Delivery</div>
-              </div>
-            </div>
+          <div id="hero-trust-strip" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
+            <details class="hero-trust-item rounded-2xl bg-white dark:bg-brand-carddark border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <summary class="p-3.5 flex items-center justify-center gap-2.5">
+                <i data-lucide="clock" class="w-5 h-5 text-brand-blue dark:text-brand-gold shrink-0"></i>
+                <span class="text-left min-w-0">
+                  <span id="hero-pill-1" class="block text-xs sm:text-sm font-black text-slate-900 dark:text-white">Quote within 24 hours</span>
+                  <span class="block text-[10px] text-slate-500 dark:text-slate-400">Fast Turnaround</span>
+                </span>
+              </summary>
+              <div class="hero-trust-popover"><p>A tailored quotation prepared within 24 hours of your request.</p></div>
+            </details>
+            <details class="hero-trust-item rounded-2xl bg-white dark:bg-brand-carddark border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <summary class="p-3.5 flex items-center justify-center gap-2.5">
+                <i data-lucide="calendar-check" class="w-5 h-5 text-brand-blue dark:text-brand-gold shrink-0"></i>
+                <span class="text-left min-w-0">
+                  <span id="hero-pill-2" class="block text-xs sm:text-sm font-black text-slate-900 dark:text-white">Free Consultation</span>
+                  <span class="block text-[10px] text-slate-500 dark:text-slate-400">No-Obligation Call</span>
+                </span>
+              </summary>
+              <div class="hero-trust-popover"><p>Speak with our team to discuss your requirements and the right services for your business.</p></div>
+            </details>
+            <details class="hero-trust-item rounded-2xl bg-white dark:bg-brand-carddark border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <summary class="p-3.5 flex items-center justify-center gap-2.5">
+                <i data-lucide="shield-check" class="w-5 h-5 text-brand-blue dark:text-brand-gold shrink-0"></i>
+                <span class="text-left min-w-0">
+                  <span id="hero-pill-3" class="block text-xs sm:text-sm font-black text-slate-900 dark:text-white">Quality Reviewed</span>
+                  <span class="block text-[10px] text-slate-500 dark:text-slate-400">Double-Checked Delivery</span>
+                </span>
+              </summary>
+              <div class="hero-trust-popover"><p>Relevant experience and feedback checked before we recommend a specialist.</p><p>Complementary expertise, brought together under one coordinated service.</p></div>
+            </details>
+            <details class="hero-trust-item rounded-2xl bg-white dark:bg-brand-carddark border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <summary class="p-3.5 flex items-center justify-center gap-2.5">
+                <i data-lucide="building-2" class="w-5 h-5 text-brand-blue dark:text-brand-gold shrink-0"></i>
+                <span class="text-left min-w-0">
+                  <span id="hero-pill-4" class="block text-xs sm:text-sm font-black text-slate-900 dark:text-white">One Partner</span>
+                  <span class="block text-[10px] text-slate-500 dark:text-slate-400">Accountable Delivery</span>
+                </span>
+              </summary>
+              <div class="hero-trust-popover"><p>One relationship, coordinated execution and reviewed deliverables.</p></div>
+            </details>
           </div>
         </div>
       </div>
@@ -660,34 +656,6 @@ html[dir=rtl] .site-reading-progress > span {transform-origin:right center}
         </div>
       </div>
 
-
-      <!-- Compact service advantage strip: one quiet panel rather than four oversized cards. -->
-      <div id="home-advantages" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12">
-        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1 sm:gap-5 mb-4">
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Why Choose Experts Group Plus?</h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Less searching. Better-fit expertise. One accountable partner.</p>
-        </div>
-        <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/35 px-2 sm:px-3 py-2 shadow-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1">
-            <div class="feature-item flex items-start gap-2.5 px-2.5 py-3 sm:px-3 sm:py-3.5 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-brand-blue/10 dark:bg-brand-gold/10 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-4 h-4 text-brand-blue dark:text-brand-gold"></i></div>
-              <details class="advantage-detail min-w-0 flex-1"><summary class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Expertise Vetted Beforehand</summary><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Relevant experience and feedback checked before we recommend a specialist.</p></details>
-            </div>
-            <div class="feature-item flex items-start gap-2.5 px-2.5 py-3 sm:px-3 sm:py-3.5 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-brand-blue/10 dark:bg-brand-gold/10 flex items-center justify-center shrink-0"><i data-lucide="puzzle" class="w-4 h-4 text-brand-blue dark:text-brand-gold"></i></div>
-              <details class="advantage-detail min-w-0 flex-1"><summary class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Best Fit for Every Deliverable</summary><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Complementary expertise, brought together under one coordinated service.</p></details>
-            </div>
-            <div class="feature-item flex items-start gap-2.5 px-2.5 py-3 sm:px-3 sm:py-3.5 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-brand-blue/10 dark:bg-brand-gold/10 flex items-center justify-center shrink-0"><i data-lucide="clock-3" class="w-4 h-4 text-brand-blue dark:text-brand-gold"></i></div>
-              <details class="advantage-detail min-w-0 flex-1"><summary class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">Quotations in 24 Hours</summary><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">A tailored quotation prepared within 24 hours of your request.</p></details>
-            </div>
-            <div class="feature-item flex items-start gap-2.5 px-2.5 py-3 sm:px-3 sm:py-3.5 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-brand-blue/10 dark:bg-brand-gold/10 flex items-center justify-center shrink-0"><i data-lucide="handshake" class="w-4 h-4 text-brand-blue dark:text-brand-gold"></i></div>
-              <details class="advantage-detail min-w-0 flex-1"><summary class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug mb-1">One Accountable Provider</summary><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">One relationship, coordinated execution and reviewed deliverables.</p></details>
-            </div>
-          </div>
-        </div>
-      </div>
 
       <!-- Schedule Banner Container -->
       <div class="schedule-cta-container" data-service="none"></div>
@@ -1659,11 +1627,14 @@ html[dir=rtl] .site-reading-progress > span {transform-origin:right center}
       const targetView = document.getElementById(`view-${pageId}`);
       if (targetView) targetView.classList.remove('hidden');
 
-      document.querySelectorAll('.nav-link').forEach(btn => {
+      document.querySelectorAll('.nav-link, #mobile-nav-drawer button[onclick*="navigateTo("]').forEach(btn => {
         btn.classList.remove('text-brand-blue', 'dark:text-brand-gold');
+        btn.removeAttribute('aria-current');
+        if (btn.closest('#mobile-nav-drawer') && btn.getAttribute('onclick')?.includes("navigateTo('" + pageId + "')")) btn.setAttribute('aria-current','page');
       });
       const activeBtn = document.getElementById(`nav-btn-${pageId}`);
-      if (activeBtn) activeBtn.classList.add('text-brand-blue', 'dark:text-brand-gold');
+      if (activeBtn) activeBtn.setAttribute('aria-current','page');
+      else if (['training','consultation','operations','bpo'].includes(pageId)) document.querySelector('#services-dropdown-container > button')?.setAttribute('aria-current','page');
 
       if (updateHistory) {
         const nextPath = sitePagePath(pageId, egCurrentLanguage);
@@ -2664,50 +2635,43 @@ window.addEventListener('load', () => {
         if (!preference.matches) entry.target.classList.add('eg-section-arriving');
       });
     },{threshold:.12});
-    document.querySelectorAll('.page-view h2, #home-advantages > div:first-child, .schedule-cta-container, #bpo-service-overview article').forEach(el => {
-      if (el.closest('#bpo-quote-builder') || el.closest('#home-advantages > div:first-child') && el.tagName==='H2') return;
+    document.querySelectorAll('.page-view h2, .schedule-cta-container, #bpo-service-overview article').forEach(el => {
+      if (el.closest('#bpo-quote-builder')) return;
       reveal.observe(el);
     });
   }
 
-  // Native details retain keyboard and touch interaction; mouse hover reveals a floating description.
-  const advantageItems = Array.from(document.querySelectorAll('#home-advantages .feature-item'));
-  const closeAdvantages = except => advantageItems.forEach(item => {
-    const details = item.querySelector('details');
-    if (details !== except) details.open = false;
-  });
-  advantageItems.forEach(item => {
-    const details = item.querySelector('details');
-    const summary = details.querySelector('summary');
+  // Reveal the original trust cards on hover, focus or touch, without changing page height.
+  const trustItems = Array.from(document.querySelectorAll('#hero-trust-strip .hero-trust-item'));
+  const closeTrust = except => trustItems.forEach(item => {if (item !== except) item.open = false;});
+  trustItems.forEach(item => {
+    const summary = item.querySelector('summary');
     let leaveTimer;
     item.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse') return;
       clearTimeout(leaveTimer);
-      closeAdvantages(details);
-      details.open = true;
+      closeTrust(item);
+      item.open = true;
     });
     item.addEventListener('pointerleave', event => {
       if (event.pointerType !== 'mouse') return;
       clearTimeout(leaveTimer);
-      leaveTimer = setTimeout(() => {details.open = false;}, 180);
+      leaveTimer = setTimeout(() => {item.open = false;}, 220);
     });
     summary.addEventListener('click', event => {
-      // The desktop hover already opened this card; keyboard and touch keep native toggling.
-      if (event.detail > 0 && event.pointerType === 'mouse' && details.open) event.preventDefault();
+      if (event.detail > 0 && event.pointerType === 'mouse' && item.open) event.preventDefault();
     });
-    details.addEventListener('toggle', () => {
-      if (details.open) closeAdvantages(details);
-    });
+    item.addEventListener('toggle', () => {if (item.open) closeTrust(item);});
     item.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && details.open) {
-        details.open = false;
+      if (event.key === 'Escape' && item.open) {
+        item.open = false;
         summary.focus();
         event.stopPropagation();
       }
     });
   });
   document.addEventListener('pointerdown', event => {
-    if (!event.target.closest('#home-advantages .feature-item')) closeAdvantages(null);
+    if (!event.target.closest('#hero-trust-strip .hero-trust-item')) closeTrust(null);
   });
 
   // Pointer-following gold highlights on existing service cards, desktop only.
