@@ -385,6 +385,38 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
   #site-header .site-header-row > div:last-child > button {padding:7px}
 }
 </style>
+<style id="eg-sitewide-motion">
+/* Brief, purposeful feedback; no permanent motion outside the hero. */
+.page-view .faq-item {transition:border-color .18s ease,box-shadow .18s ease}
+.page-view .faq-item[open] {border-color:#c2a74d}
+.page-view .faq-item summary:focus-visible {outline:2px solid #ad872c;outline-offset:-3px}
+.page-view .faq-item[open] .faq-chevron {background:#f2ead1}
+.dark .page-view .faq-item[open] .faq-chevron {background:#4a3e25}
+.page-view :is(button,a[href],summary):focus-visible {outline:2px solid #ad872c;outline-offset:3px}
+.page-view :is(input:not([type="radio"]):not([type="checkbox"]),textarea,select):focus-visible {border-color:#154695;box-shadow:0 0 0 2px rgba(21,70,149,.12)}
+.dark .page-view :is(input:not([type="radio"]):not([type="checkbox"]),textarea,select):focus-visible {border-color:#c2a74d;box-shadow:0 0 0 2px rgba(194,167,77,.16)}
+#operations-filter-scroll button[aria-pressed="true"] {box-shadow:0 2px 8px rgba(21,70,149,.14)}
+.dark #operations-filter-scroll button[aria-pressed="true"] {box-shadow:0 2px 8px rgba(194,167,77,.14)}
+@media(prefers-reduced-motion:no-preference){
+  .eg-site-enter {animation:eg-site-enter .34s cubic-bezier(.2,.7,.3,1) backwards}
+  @keyframes eg-site-enter {from{opacity:.65;translate:0 7px}to{opacity:1;translate:0 0}}
+  .page-view .faq-item[open] > div {animation:eg-faq-answer .18s ease-out}
+  @keyframes eg-faq-answer {from{opacity:.5;translate:0 -3px}to{opacity:1;translate:0 0}}
+  .page-view [data-eg-hover-panel] {transition:box-shadow .2s ease,border-color .2s ease}
+  .page-view :is(input,textarea,select) {transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+  #bpo-quote-builder .bpo-option {transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+  .page-view :is(button,a[href])[data-eg-press]:not(:disabled):active {scale:.98}
+  .page-view [data-eg-press] {transition:scale .12s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease}
+  #operations-grid.eg-filter-refresh > * {animation:eg-filter-in .18s ease-out backwards}
+  @keyframes eg-filter-in {from{opacity:.6}to{opacity:1}}
+}
+@media(hover:hover) and (pointer:fine){
+  .page-view .faq-item:not([open]):hover {border-color:#c2a74d}
+  .page-view [data-eg-hover-panel]:hover {box-shadow:0 6px 20px rgba(8,14,31,.07)}
+  .dark .page-view [data-eg-hover-panel]:hover {box-shadow:0 6px 20px rgba(0,0,0,.16)}
+  #bpo-quote-builder .bpo-option:not(:has(input:disabled)):hover {border-color:#c2a74d}
+}
+</style>
 </head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
@@ -1902,6 +1934,15 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
       if (!box) return;
 
 
+      box.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const rtl = document.documentElement.dir === 'rtl';
+        const next = (event.key === 'ArrowRight') !== rtl;
+        event.preventDefault();
+        if (next) nextConsultationSlide(); else prevConsultationSlide();
+      });
+
       box.addEventListener('touchstart', (e) => {
         touchStartX = e.targetTouches[0].clientX;
         touchEndX = null;
@@ -1933,6 +1974,7 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
       categories.forEach(c => {
         const btn = document.getElementById(`op-filter-${c}`);
         if (btn) {
+          btn.setAttribute('aria-pressed',String(c === category));
           if (c === category) {
             btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-brand-blue dark:bg-brand-gold text-white dark:text-slate-950 transition-all shrink-0';
           } else {
@@ -2689,19 +2731,51 @@ window.addEventListener('load', () => {
   if ('ResizeObserver' in window) new ResizeObserver(requestProgress).observe(document.body);
   requestProgress();
 
-  // Animate existing section headers and banners once they enter the viewport.
-  if ('IntersectionObserver' in window) {
-    const reveal = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
+  // Select a few meaningful blocks per page. No hidden content or layout shifts.
+  const panelGroups = [
+    '#view-about > div > .grid > div.rounded-3xl',
+    '#view-about > div > .grid > div.rounded-2xl',
+    '#view-training .grid.items-stretch > div.rounded-3xl',
+    '#view-consultation .grid.items-stretch > div.rounded-3xl',
+    '#view-contact > .grid > div.rounded-3xl',
+    '#view-contact > .grid > div.space-y-4 > div.rounded-3xl'
+  ];
+  const panels = Array.from(document.querySelectorAll(panelGroups.join(',')));
+  panels.forEach(panel => panel.setAttribute('data-eg-hover-panel',''));
+  const entries = new Set([
+    ...document.querySelectorAll('.page-view h2, .service-hero-container h1, #view-contact h1, .schedule-cta-container, #bpo-service-overview article, .page-view [class$="-faq-container"] h3'),
+    ...panels
+  ]);
+  if ('IntersectionObserver' in window && !preference.matches) {
+    const reveal = new IntersectionObserver(records => {
+      records.forEach(entry => {
         if (!entry.isIntersecting) return;
         reveal.unobserve(entry.target);
-        if (!preference.matches) entry.target.classList.add('eg-section-arriving');
+        if (!preference.matches) entry.target.classList.add('eg-site-enter');
       });
-    },{threshold:.12});
-    document.querySelectorAll('.page-view h2, .schedule-cta-container, #bpo-service-overview article').forEach(el => {
+    },{threshold:.08});
+    entries.forEach(el => {
       if (el.closest('#bpo-quote-builder')) return;
+      if (!panels.includes(el) && panels.some(panel => panel.contains(el))) return;
       reveal.observe(el);
     });
+  }
+  document.querySelectorAll('.page-view button[type="submit"], .page-view .schedule-cta-container a, .page-view [data-profile-download], #operations-filter-scroll button').forEach(el=>el.setAttribute('data-eg-press',''));
+  document.querySelectorAll('#operations-filter-scroll button').forEach(el => el.setAttribute('aria-pressed',String(el.id === 'op-filter-'+currentOpFilter)));
+  const opGrid = document.getElementById('operations-grid');
+  if (opGrid && 'MutationObserver' in window) {
+    let clearFilterAnimation, filterFrame;
+    new MutationObserver(records => {
+      if (!records.some(record => record.type === 'childList' && record.target === opGrid)) return;
+      if (preference.matches || opGrid.closest('.page-view.hidden')) return;
+      opGrid.classList.remove('eg-filter-refresh');
+      clearTimeout(clearFilterAnimation);
+      cancelAnimationFrame(filterFrame);
+      filterFrame = requestAnimationFrame(() => {
+        opGrid.classList.add('eg-filter-refresh');
+        clearFilterAnimation = setTimeout(()=>opGrid.classList.remove('eg-filter-refresh'),210);
+      });
+    }).observe(opGrid,{childList:true});
   }
 
   // Reveal the original trust cards on hover, focus or touch, without changing page height.
