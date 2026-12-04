@@ -226,39 +226,94 @@
   ],
   "consultation": [
     {
-      "title": "Financial & Unit Economics Strategy",
-      "category": "FINANCE & MARGIN EXPANSION",
-      "desc": "Build 12-to-36 month dynamic cash flow projections, optimize pricing structures, and improve gross unit margins to ensure long-term stability."
+      "category": "Sales Performance & Strategy",
+      "title": "Getting leads but not closing enough deals?",
+      "desc": "Improve your sales process, increase conversion rates and build a more effective sales team.",
+      "icon": "trending-up"
     },
     {
-      "title": "Operational & Process Diagnostics",
-      "category": "WORKFLOW & SCALABILITY",
-      "desc": "Identify and eliminate departmental bottlenecks, remove redundant software subscriptions, and standardize repeatable SOPs across your company."
+      "category": "Cost Reduction & Profitability",
+      "title": "Growing your revenue but not your profits?",
+      "desc": "Reduce unnecessary expenses, improve profit margins and make better financial decisions.",
+      "icon": "wallet"
     },
     {
-      "title": "Market Expansion & Regional GTM",
-      "category": "GROWTH & MARKET PENETRATION",
-      "desc": "Target high-intent customer segments, test agile go-to-market channels, and outmaneuver regional competition with backed empirical data."
+      "category": "Business Operations Improvement",
+      "title": "Is your team busy but not productive?",
+      "desc": "Identify operational inefficiencies, reduce unnecessary work and improve productivity across departments.",
+      "icon": "settings"
     },
     {
-      "title": "Organizational Structure & Team Scaling",
-      "category": "EXECUTIVE GOVERNANCE",
-      "desc": "Design scalable organizational charts, establish clear accountability matrices, and transition founders smoothly into executive leadership."
+      "category": "Business Growth & Expansion",
+      "title": "Ready to grow but unsure where to start?",
+      "desc": "Identify new business opportunities, enter new markets and develop a practical growth strategy.",
+      "icon": "globe"
     },
     {
-      "title": "Digital Transformation & Tech Stack Audit",
-      "category": "TECHNOLOGY ARCHITECTURE",
-      "desc": "Audit SaaS software expenses, eradicate software bloat, and build unified, automated tech ecosystems across sales and operations."
+      "category": "Organizational Structure",
+      "title": "Does everything still depend on you?",
+      "desc": "Define departments, responsibilities, reporting lines and management structures as your business grows.",
+      "icon": "network"
     },
     {
-      "title": "Sales Pipeline & Revenue Operations",
-      "category": "REVENUE & CONVERSION",
-      "desc": "Re-engineer your sales stages, train high-converting account executives, and institute predictable monthly pipeline forecasting."
+      "category": "Marketing Strategy",
+      "title": "Spending on marketing without seeing results?",
+      "desc": "Identify your target audience, strengthen your market positioning and develop an effective marketing plan.",
+      "icon": "megaphone"
     },
     {
-      "title": "Supply Chain & Vendor Cost Optimization",
-      "category": "PROCUREMENT & FULFILLMENT",
-      "desc": "Audit vendor agreements, renegotiate tier pricing, and streamline end-to-end fulfillment pipelines to maximize bottom-line profit."
+      "category": "Business Planning & Strategy",
+      "title": "Have ambitious goals but no clear roadmap?",
+      "desc": "Turn your business objectives into a clear, achievable plan with measurable milestones.",
+      "icon": "map"
+    },
+    {
+      "category": "Digital Transformation",
+      "title": "Still managing everything manually?",
+      "desc": "Identify the right technologies, automate repetitive tasks and improve how your business operates.",
+      "icon": "monitor"
+    },
+    {
+      "category": "Customer Experience Improvement",
+      "title": "Losing customers after their first purchase?",
+      "desc": "Improve customer satisfaction, retention and the overall quality of your customer journey.",
+      "icon": "heart-handshake"
+    },
+    {
+      "category": "Employee Performance & KPIs",
+      "title": "Unsure how to measure your team's performance?",
+      "desc": "Establish measurable performance indicators, accountability and evaluation systems.",
+      "icon": "chart-no-axes-combined"
+    },
+    {
+      "category": "Process Development & SOPs",
+      "title": "Does everyone do the same task differently?",
+      "desc": "Create standardized procedures that make your business more consistent, efficient and scalable.",
+      "icon": "list-checks"
+    },
+    {
+      "category": "Business Startup Advisory",
+      "title": "Starting a business and unsure what to prioritize?",
+      "desc": "Build the right foundations for a new business, from market positioning to operational planning.",
+      "icon": "rocket"
+    },
+    {
+      "category": "Procurement & Supplier Management",
+      "title": "Are supplier costs eating into your margins?",
+      "desc": "Improve supplier selection, purchasing decisions and vendor cost efficiency.",
+      "icon": "truck"
+    },
+    {
+      "category": "Business Problem Solving",
+      "title": "Facing a recurring problem you cannot resolve?",
+      "desc": "Diagnose specific business challenges and develop practical, actionable solutions.",
+      "icon": "lightbulb"
+    },
+    {
+      "category": "Outsourcing Strategy",
+      "title": "Not sure what to manage internally or outsource?",
+      "desc": "Determine which business functions should remain internal and which could benefit from outsourcing.",
+      "icon": "handshake"
     }
   ]
 }
