@@ -455,6 +455,41 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
 @media(max-width:900px){.practice-card {flex-basis:calc((100% - 28px)/2.15)}}
 @media(max-width:560px){.practice-track {gap:10px}.practice-card {flex-basis:85%;padding:16px;gap:10px}.practice-controls {display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.practice-cta > a {width:100%;max-width:260px}.practice-dots {flex:1;min-width:0}.practice-dot {width:21px}}
 </style>
+<style id="eg-premium-service-heroes">
+/* Refined split hero, shared by the four service divisions only. */
+.eg-service-hero {isolation:isolate;position:relative;overflow:hidden;padding-block:clamp(35px,4.3vw,64px);background:linear-gradient(115deg,#fff 0%,#f8fafc 68%,#f1f4f8 100%);border-bottom-color:#e2e8f0}
+.dark .eg-service-hero {background:linear-gradient(115deg,#080e1f 0%,#0d152f 68%,#101d36 100%);border-bottom-color:#253147}
+.eg-service-hero::before,.eg-service-hero::after {content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid rgba(194,167,77,.36);border-radius:50%}
+.eg-service-hero::before {width:clamp(350px,58vw,980px);height:clamp(200px,29vw,480px);inset-inline-end:-16%;top:-85%;transform:rotate(-17deg);background:rgba(21,70,149,.025);box-shadow:0 0 0 38px rgba(21,70,149,.018)}
+.eg-service-hero::after {width:clamp(330px,55vw,900px);height:clamp(180px,26vw,430px);inset-inline-start:-23%;bottom:-113%;transform:rotate(13deg);background:rgba(21,70,149,.025)}
+.dark .eg-service-hero::before,.dark .eg-service-hero::after {border-color:rgba(194,167,77,.28);background:rgba(194,167,77,.025);box-shadow:none}
+.eg-service-hero .eg-service-inner {position:relative;z-index:1}
+.eg-service-hero .eg-service-layout {gap:clamp(24px,4vw,64px)}
+.eg-service-hero .eg-service-crumbs {flex-wrap:wrap;gap:6px;margin-bottom:18px;font-size:.7rem;letter-spacing:.06em;color:#52637b}
+.dark .eg-service-hero .eg-service-crumbs {color:#a3b2c9}
+.eg-service-hero .eg-service-crumbs svg {color:#927027}
+.dark .eg-service-hero .eg-service-crumbs svg {color:#dfc87b}
+.eg-service-hero .eg-service-copy::before {content:"";display:none}
+.eg-service-hero .eg-service-title {position:relative;font-size:clamp(1.95rem,3.6vw,3.65rem);font-weight:850;line-height:1.12;letter-spacing:-.045em;margin:0 0 16px;color:#0b1933}
+.dark .eg-service-hero .eg-service-title {color:#f8fafc}
+.eg-service-hero .eg-service-title::before {content:"";display:block;width:48px;height:3px;border-radius:4px;background:#c2a74d;margin-bottom:12px}
+.eg-service-hero .eg-service-description {font-size:clamp(.88rem,1.25vw,1.05rem);line-height:1.7;max-width:43rem}
+.eg-service-hero .eg-service-badges {max-width:25rem;gap:12px}
+.eg-service-hero .eg-service-badge {position:relative;min-height:80px;gap:14px;padding:15px 18px;border:1px solid #e0e6ee;background:#fff;box-shadow:0 6px 18px rgba(8,14,31,.055);border-radius:18px}
+.dark .eg-service-hero .eg-service-badge {background:#101a33;border-color:#334155;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.eg-service-hero .eg-service-badge-icon {flex:none;width:43px;height:43px;background:#f3f6fa;color:#154695;border:0}
+.dark .eg-service-hero .eg-service-badge-icon {background:rgba(194,167,77,.09);color:#dfc87b}
+.eg-service-hero .eg-service-badge-copy {min-width:0;padding-inline-start:13px;border-inline-start:1px solid #c2a74d}
+.eg-service-hero .eg-service-badge-label {font-size:.75rem;line-height:1.4;color:#64748b}
+.dark .eg-service-hero .eg-service-badge-label {color:#a3b2c9}
+.eg-service-hero .eg-service-badge-value {font-size:clamp(.9rem,1.1vw,1.12rem);line-height:1.35;font-weight:800;margin-top:3px}
+@media(min-width:1024px){.eg-service-hero .eg-service-layout {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.eg-service-hero .eg-service-layout > div {grid-column:auto}.eg-service-hero .eg-service-badges {max-width:27rem}}
+@media(max-width:1023px){.eg-service-hero .eg-service-badges {max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}.eg-service-hero .eg-service-layout {gap:24px}}
+@media(max-width:540px){.eg-service-hero {padding-block:26px 30px}.eg-service-hero .eg-service-crumbs {margin-bottom:12px;font-size:.65rem}.eg-service-hero .eg-service-title {margin-bottom:12px}.eg-service-hero .eg-service-badges {gap:8px}.eg-service-hero .eg-service-badge {min-height:82px;padding:11px 9px;gap:8px;border-radius:13px}.eg-service-hero .eg-service-badge-icon {width:29px;height:29px}.eg-service-hero .eg-service-badge-icon svg {width:16px;height:16px}.eg-service-hero .eg-service-badge-copy {padding-inline-start:7px}.eg-service-hero .eg-service-badge-label {font-size:.65rem}.eg-service-hero .eg-service-badge-value {font-size:.79rem;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:no-preference){.eg-service-hero .eg-service-badge {transition:border-color .2s ease,box-shadow .2s ease,translate .2s ease}}
+@media(hover:hover) and (pointer:fine){.eg-service-hero .eg-service-badge:hover {border-color:#c2a74d;box-shadow:0 8px 22px rgba(8,14,31,.09)}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.eg-service-hero .eg-service-badge:hover {translate:0 -2px}}
+</style>
 </head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
@@ -2419,30 +2454,30 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
         if (!h) return;
 
         container.innerHTML = `
-          <div class="relative overflow-hidden pt-14 pb-14 border-b border-slate-200/80 dark:border-slate-800/80">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div class="grid lg:grid-cols-12 gap-8 items-center">
-                <div class="lg:col-span-7">
-                  <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">
+          <div class="${key === 'about' ? '' : 'eg-service-hero'} relative overflow-hidden pt-14 pb-14 border-b border-slate-200/80 dark:border-slate-800/80">
+            <div class="eg-service-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="eg-service-layout grid lg:grid-cols-12 gap-8 items-center">
+                <div class="eg-service-copy lg:col-span-7">
+                  <div class="eg-service-crumbs flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">
                     ${h.crumbs.map((c, i) => `<span>${c}</span>${i < h.crumbs.length - 1 ? '<i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>' : ''}`).join('')}
                   </div>
-                  <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight leading-tight">
+                  <h1 class="eg-service-title text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight leading-tight">
                     ${h.title}
                   </h1>
-                  <p class="text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                  <p class="eg-service-description text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
                     ${h.sub}
                   </p>
                 </div>
                 <div class="lg:col-span-5 flex justify-center lg:justify-end">
-                  <div class="grid gap-3 w-full max-w-xs">
+                  <div class="eg-service-badges grid gap-3 w-full max-w-xs">
                     ${h.badges.map(b => `
-                      <div class="p-4 rounded-2xl bg-white dark:bg-brand-carddark border border-slate-200/80 dark:border-slate-800 flex items-center gap-3.5 shadow-sm">
-                        <div class="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-brand-blue dark:text-brand-gold border border-slate-100 dark:border-slate-800">
+                      <div class="eg-service-badge p-4 rounded-2xl bg-white dark:bg-brand-carddark border border-slate-200/80 dark:border-slate-800 flex items-center gap-3.5 shadow-sm">
+                        <div class="eg-service-badge-icon w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-brand-blue dark:text-brand-gold border border-slate-100 dark:border-slate-800">
                           <i data-lucide="${b.icon}" class="w-5 h-5"></i>
                         </div>
-                        <div>
-                          <div class="text-[11px] text-slate-500 font-medium">${b.label}</div>
-                          <div ${b.id ? `id="${b.id}"` : ''} class="text-sm font-bold text-slate-900 dark:text-white">${b.value}</div>
+                        <div class="eg-service-badge-copy">
+                          <div class="eg-service-badge-label text-[11px] text-slate-500 font-medium">${b.label}</div>
+                          <div ${b.id ? `id="${b.id}"` : ''} class="eg-service-badge-value text-sm font-bold text-slate-900 dark:text-white">${b.value}</div>
                         </div>
                       </div>
                     `).join('')}
