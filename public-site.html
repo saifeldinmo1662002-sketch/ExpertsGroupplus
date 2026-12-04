@@ -434,7 +434,10 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
 .dark .practice-card p {color:#cbd5e1}
 .practice-card-foot {margin-top:auto;padding-top:9px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;color:#64748b;font-size:.71rem;font-weight:600}
 .dark .practice-card-foot {border-color:#253147;color:#94a3b8}
-.practice-controls {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 7px 0}
+.practice-controls {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:4px 7px 0}
+.practice-controls > div:first-child {justify-self:start}
+.practice-cta {display:flex;justify-content:center;margin-top:18px;padding-inline:7px}
+.practice-cta > a {min-width:180px}
 .practice-arrow {width:38px;height:38px;border:1px solid #dce4ef;border-radius:50%;display:grid;place-items:center;background:#fff;color:#154695;transition:border-color .18s,background-color .18s}
 .dark .practice-arrow {background:#0d152f;border-color:#334155;color:#dfc87b}
 .practice-arrow:hover:not(:disabled) {border-color:#c2a74d;background:#f9f3e1}
@@ -450,7 +453,7 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
 @media(hover:hover) and (pointer:fine){.practice-card:hover {border-color:#c2a74d;box-shadow:0 8px 20px rgba(8,14,31,.09)}}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.practice-card:hover {translate:0 -3px}}
 @media(max-width:900px){.practice-card {flex-basis:calc((100% - 28px)/2.15)}}
-@media(max-width:560px){.practice-track {gap:10px}.practice-card {flex-basis:85%;padding:16px;gap:10px}.practice-controls {flex-wrap:wrap;justify-content:center;gap:7px}.practice-controls > a {width:100%;max-width:260px}.practice-dots {flex:1;min-width:0}.practice-dot {width:21px}}
+@media(max-width:560px){.practice-track {gap:10px}.practice-card {flex-basis:85%;padding:16px;gap:10px}.practice-controls {display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.practice-cta > a {width:100%;max-width:260px}.practice-dots {flex:1;min-width:0}.practice-dot {width:21px}}
 </style>
 </head>
 
@@ -1076,6 +1079,8 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
               <button id="practice-next" type="button" onclick="nextConsultationSlide()" aria-label="Next slide" class="practice-arrow"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
             </div>
             <div id="slider-dots" class="practice-dots" role="group" aria-label="Practice Areas"></div>
+          </div>
+          <div class="practice-cta">
             <a href="https://calendar.app.google/gs1Xyb9qWsAL15TJ7" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-brand-gold text-slate-950 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2">
               <span>Schedule a Call</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
@@ -1988,9 +1993,44 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
     function prevConsultationSlide(){jumpToConsultationSlide(currentConsultationIdx-1);}
     function setupSliderInteractions() {
       const track=document.getElementById('practice-track');
-      if(!track)return;
+      const box=document.getElementById('consultation-carousel-box');
+      if(!track||!box)return;
+      const motion=matchMedia('(prefers-reduced-motion: reduce)');
+      let autoTimer, hovered=false, touching=false, inView=false, direction=1;
       const schedule=()=>{if(!practiceFrame) practiceFrame=requestAnimationFrame(()=>{practiceFrame=0;updatePracticeControls();});};
-      track.addEventListener('scroll',schedule,{passive:true});
+      function canAutoPlay(){
+        return !motion.matches && !document.hidden && inView && !hovered && !touching &&
+          !box.contains(document.activeElement) && !track.closest('.page-view.hidden') &&
+          track.clientWidth>0;
+      }
+      function restartAutoPlay(){
+        clearTimeout(autoTimer);
+        if(!canAutoPlay())return;
+        autoTimer=setTimeout(()=>{
+          if(!canAutoPlay())return;
+          updatePracticeControls();
+          if(practicePositions.length>1){
+            if(currentConsultationIdx>=practicePositions.length-1)direction=-1;
+            else if(currentConsultationIdx<=0)direction=1;
+            jumpToConsultationSlide(currentConsultationIdx+direction);
+          }
+          restartAutoPlay();
+        },5500);
+      }
+      box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){hovered=true;restartAutoPlay();}});
+      box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){hovered=false;restartAutoPlay();}});
+      box.addEventListener('focusin',restartAutoPlay);
+      box.addEventListener('focusout',()=>requestAnimationFrame(restartAutoPlay));
+      track.addEventListener('touchstart',()=>{touching=true;restartAutoPlay();},{passive:true});
+      const endTouch=()=>{touching=false;restartAutoPlay();};
+      track.addEventListener('touchend',endTouch,{passive:true});
+      track.addEventListener('touchcancel',endTouch,{passive:true});
+      document.addEventListener('visibilitychange',restartAutoPlay);
+      motion.addEventListener('change',restartAutoPlay);
+      if('IntersectionObserver' in window){
+        new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;restartAutoPlay();},{threshold:.15}).observe(track);
+      }else{inView=true;}
+      track.addEventListener('scroll',()=>{schedule();restartAutoPlay();},{passive:true});
       window.addEventListener('resize',schedule,{passive:true});
       if('ResizeObserver' in window)new ResizeObserver(schedule).observe(track);
       new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['dir','lang']});
@@ -2002,8 +2042,10 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
         else if(e.key==='End')jumpToConsultationSlide(practicePositions.length-1);
         else if((e.key==='ArrowRight')!==(document.documentElement.dir==='rtl'))nextConsultationSlide();
         else prevConsultationSlide();
+        restartAutoPlay();
       });
       schedule();
+      restartAutoPlay();
     }
 
     let currentOpFilter = 'all';
