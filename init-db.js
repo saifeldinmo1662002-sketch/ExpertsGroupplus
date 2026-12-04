@@ -88,7 +88,38 @@ const seed = require('./seed-content.json');
     SELECT 'search_favicon_url','https://www.expertsgp.com/assets/egp-favicon.png' FROM applied
     ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value;
   `);
-  for (const [type, rows] of Object.entries({review:seed.reviews, operation:seed.operations, consultation:seed.consultation})) {
+  // Replace only the consultation catalog once. Keep future CMS edits intact.
+  // The transaction makes the marker and all 15 records atomic, even on concurrent startup.
+  const consultationClient = await pool.connect();
+  try {
+    await consultationClient.query('BEGIN');
+    const applied = await consultationClient.query(
+      "INSERT INTO site_preferences(key,value) VALUES ('egp_consultation_challenges_15_v1','1') ON CONFLICT(key) DO NOTHING RETURNING key"
+    );
+    if (applied.rowCount) {
+      const approved = seed.consultation;
+      if (!Array.isArray(approved) || approved.length !== 15 || approved.some(row => !row.category || !row.title || !row.desc || !row.icon)) {
+        throw new Error('Approved consultation seed must contain exactly 15 complete entries.');
+      }
+      await consultationClient.query("DELETE FROM content_items WHERE content_type='consultation'");
+      for (let i=0; i<approved.length; i++) {
+        await consultationClient.query(
+          "INSERT INTO content_items(content_type,item_key,data,sort_order) VALUES('consultation',$1,$2,$3)",
+          ['consultation-'+(i+1),approved[i],i]
+        );
+      }
+      const verified=await consultationClient.query("SELECT COUNT(*)::int AS count FROM content_items WHERE content_type='consultation'");
+      if(verified.rows[0].count!==15)throw new Error('Consultation migration failed count verification.');
+      console.log('Consultation catalog migrated: 15 entries.');
+    }
+    await consultationClient.query('COMMIT');
+  } catch (error) {
+    await consultationClient.query('ROLLBACK');
+    throw error;
+  } finally {
+    consultationClient.release();
+  }
+  for (const [type, rows] of Object.entries({review:seed.reviews, operation:seed.operations})) {
     for (let i=0;i<rows.length;i++) {
       const row=rows[i]; const key=String(row.id || `${type}-${i+1}`);
       const sortOrder=type==='operation'&&key==='crm-platform'?-1:i;
