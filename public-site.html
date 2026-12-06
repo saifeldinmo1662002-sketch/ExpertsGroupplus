@@ -63,23 +63,27 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+    /* Shared EGP scrollbar: blue in light mode, gold in dark mode. */
+    :root {
+      --egp-scroll-thumb:#154695;
+      --egp-scroll-thumb-hover:#2667c6;
+      --egp-scroll-track:rgba(15,23,42,.055);
+      scrollbar-width:thin;
+      scrollbar-color:var(--egp-scroll-thumb) var(--egp-scroll-track);
     }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.05);
+    :root.dark {
+      --egp-scroll-thumb:#C2A74D;
+      --egp-scroll-thumb-hover:#dfc36c;
+      --egp-scroll-track:rgba(8,14,31,.6);
     }
-    .dark ::-webkit-scrollbar-track {
-      background: rgba(8, 14, 31, 0.6);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #C2A74D;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #154695;
+    /* Chromium and Safari use the exact seven-pixel rounded design. */
+    @supports selector(::-webkit-scrollbar) {
+      :root {scrollbar-width:auto;scrollbar-color:auto}
+      *::-webkit-scrollbar {width:7px;height:7px}
+      *::-webkit-scrollbar-track {background:var(--egp-scroll-track)}
+      *::-webkit-scrollbar-thumb {background:var(--egp-scroll-thumb);border-radius:9999px}
+      *::-webkit-scrollbar-thumb:hover {background:var(--egp-scroll-thumb-hover)}
+      *::-webkit-scrollbar-corner {background:transparent}
     }
 
     /* Custom Diamond Cursor (Desktop only, completely non-blocking) */
