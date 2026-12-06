@@ -149,6 +149,9 @@ const seed = require('./seed-content.json');
       social_title=EXCLUDED.social_title,social_description=EXCLUDED.social_description,updated_at=NOW()
       WHERE seo_page_settings.seo_title=$7`,[page,lang,title,description,keyword,keywords,legacyTitle]);
   }
+  // Insert initial CRM SEO once; never overwrite administrator changes on redeploy.
+  const crmSeo=require('./crm-seo').DEFAULTS;
+  await pool.query("INSERT INTO seo_page_settings(page_key,language,seo_title,meta_description,focus_keyword,additional_keywords,social_title,social_description) VALUES('crm','en',$1,$2,$3,$4,$1,$2) ON CONFLICT(page_key,language) DO NOTHING",[crmSeo.title,crmSeo.description,crmSeo.keyword,crmSeo.keywords]);
   const email=(process.env.ADMIN_EMAIL||'').trim().toLowerCase();
   const password=process.env.ADMIN_PASSWORD||'';
   if (!email || !password) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD in Railway before starting.');

@@ -4,6 +4,7 @@
 // public company domain without duplicating its database or authentication.
 const https = require('node:https');
 const zlib = require('node:zlib');
+const { applyCrmSeo } = require('./crm-seo');
 
 const CRM_UPSTREAM = new URL('https://crm-web-production-943c6485.up.railway.app');
 const PREFIX = '/CRM';
@@ -113,8 +114,9 @@ module.exports = function serveCrmUnderCompanyDomain(req, res) {
       try {
         let htmlOrScript = decodedBody(Buffer.concat(chunks), upstreamRes.headers['content-encoding']).toString('utf8');
         htmlOrScript = rewriteRelativeUrls(htmlOrScript);
-        if (mime.includes('text/html') && (proxyPath === '/' || proxyPath.startsWith('/?'))) {
-          htmlOrScript = htmlOrScript.replace('</head>', '<link rel="canonical" href="https://www.expertsgp.com/CRM">\n</head>');
+        if (mime.includes('text/html') && (proxyPath === '/' || proxyPath.startsWith('/?')) && upstreamRes.statusCode === 200) {
+          htmlOrScript = applyCrmSeo(htmlOrScript, req.egpCrmSeo, req.egpCrmFavicon);
+          delete responseHeaders['x-robots-tag'];
         }
         res.set(responseHeaders);
         res.send(htmlOrScript);
