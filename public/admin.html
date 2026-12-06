@@ -348,6 +348,24 @@ td .sub{color:var(--muted)}
 .profile-pdf-card .actions{margin-top:13px;flex-wrap:wrap}
 @media(max-width:600px){.profile-assets-grid{grid-template-columns:1fr}.profile-pdf-card{padding:15px}.profile-pdf-card .actions{display:grid;grid-template-columns:1fr 1fr}.profile-pdf-card .actions .btn{width:100%;white-space:normal}}
 </style>
+<style id="admin-independent-navigation">
+/* Desktop navigation scrolls independently while the workspace remains in document flow. */
+:root{--admin-nav-scroll:#154695;--admin-nav-scroll-hover:#2667c6}
+:root[data-theme="dark"]{--admin-nav-scroll:#C2A74D;--admin-nav-scroll-hover:#dfc36c}
+.admin-sidebar .admin-nav{scrollbar-width:thin;scrollbar-color:var(--admin-nav-scroll) transparent}
+@media(min-width:901px){
+  .admin-sidebar{display:flex;flex-direction:column;align-self:start;max-height:calc(100vh - 116px);max-height:calc(100dvh - 116px);overflow:hidden}
+  .admin-sidebar .sidebar-label,.admin-sidebar .sidebar-foot{flex:0 0 auto}
+  .admin-sidebar .admin-nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-gutter:stable;padding-inline-end:5px}
+}
+@supports selector(::-webkit-scrollbar){
+  .admin-sidebar .admin-nav{scrollbar-width:auto;scrollbar-color:auto}
+  .admin-sidebar .admin-nav::-webkit-scrollbar{width:7px;height:7px}
+  .admin-sidebar .admin-nav::-webkit-scrollbar-track{background:transparent}
+  .admin-sidebar .admin-nav::-webkit-scrollbar-thumb{background:var(--admin-nav-scroll);border-radius:9999px}
+  .admin-sidebar .admin-nav::-webkit-scrollbar-thumb:hover{background:var(--admin-nav-scroll-hover)}
+}
+</style>
 </head><body>
 <div id="auth" class="auth-screen">
   <header class="site-header auth-header"><div class="container header-inner">
