@@ -1,8 +1,7 @@
 (()=> {
 const nav=document.querySelector('.admin-nav'); if(!nav)return;
 const seoButton=nav.querySelector('[data-tab="seo"]');
-const faviconButton=nav.querySelector('[data-tab="favicon"]');
-if(!seoButton||!faviconButton)return;
+if(!seoButton)return;
 const defaultOrder=[...nav.querySelectorAll('button[data-tab]')].map(b=>b.dataset.tab);
 const originalGo=window.go;
 let savedOrder=null;
@@ -68,7 +67,7 @@ window.mountAdminPageOrder=async function(root){
 };
 function openSeo(tab){
  markTab(tab);
- if(tab==='favicon'){renderFaviconPage();return;}
+ if(!window.canEditSeoMetadata?.()){renderFaviconOnly();return;}
  load().catch(err=>{const root=document.querySelector('#content');if(root)root.innerHTML='<section class="panel">'+esc(err.message)+'</section>'});
 }
 
@@ -81,7 +80,7 @@ async function load(){const version=++seoVersion;const data=await request('/api/
 const DEFAULT_ICON='/assets/egp-favicon.png';
 const pageUrl=()=>location.origin+'/'+state.language+'/'+(state.page==='home'?'':state.page);
 function faviconPanel(editable){
- return '<section class="panel seo-compact"><div class="seo-card-head"><div><h2>Search result favicon</h2><p class="note">One icon across the entire website.</p></div><div class="seo-icon"><img data-seo-icon alt="Favicon" src="'+esc(state.faviconUrl||DEFAULT_ICON)+'"></div></div>'+(editable?'<div class="field"><label>Upload square image</label><input id="seo-favicon-file" type="file" accept=".png,.ico,.svg,image/png,image/x-icon,image/svg+xml"></div><div class="actions"><button class="btn primary small" type="button" id="seo-favicon-upload">Upload and save</button><span class="note">48 × 48 px or larger · Max 250 KB</span></div><details class="seo-advanced"><summary>Use image URL instead</summary><div class="field"><label>HTTPS image URL</label><input id="seo-favicon-url" type="url" value="'+esc(state.faviconUrl||'')+'"></div><button type="button" class="btn light small" id="seo-favicon-save">Save URL</button></details><p class="note" id="seo-favicon-status" role="status"></p>':'<p class="note">Favicon changes require permission.</p>')+'</section>';
+ return '<section class="panel seo-compact"><div class="seo-card-head"><div><h2>Search result favicon</h2><p class="note">One icon for browser tabs and Google Search, across the main website.</p></div><div class="seo-icon"><img data-seo-icon alt="Favicon" src="'+esc(state.faviconUrl||DEFAULT_ICON)+'"></div></div>'+(editable?'<div class="field"><label>Upload square image</label><input id="seo-favicon-file" type="file" accept=".png,.ico,.svg,image/png,image/x-icon,image/svg+xml"></div><div class="actions"><button class="btn primary small" type="button" id="seo-favicon-upload">Upload and save</button><span class="note">48 × 48 px or larger · Max 250 KB</span></div><details class="seo-advanced"><summary>Use image URL instead</summary><div class="field"><label>HTTPS image URL</label><input id="seo-favicon-url" type="url" value="'+esc(state.faviconUrl||'')+'"></div><button type="button" class="btn light small" id="seo-favicon-save">Save URL</button></details><p class="note" id="seo-favicon-status" role="status"></p>':'<p class="note">Favicon changes require permission.</p>')+'</section>';
 }
 function updateFavicon(root,url){state.faviconUrl=url||DEFAULT_ICON;root.querySelectorAll('[data-seo-icon]').forEach(img=>{img.onerror=()=>{img.onerror=null;img.src=DEFAULT_ICON};img.src=state.faviconUrl+(state.faviconUrl.includes('/favicon-upload')?'?preview='+Date.now():'')})}
 function initializeFavicon(root){
@@ -92,7 +91,7 @@ function initializeFavicon(root){
  save.onclick=()=>run(save,()=>request('/api/admin/seo/favicon',{method:'PUT',body:JSON.stringify({url:input.value.trim()})}));
  upload.onclick=()=>{const file=root.querySelector('#seo-favicon-file').files[0];if(!file){status.textContent='Choose an image first.';return}if(file.size>250000){status.textContent='Choose a file smaller than 250 KB.';return}run(upload,async()=>{const mimeType=file.name.toLowerCase().endsWith('.ico')?'image/x-icon':file.name.toLowerCase().endsWith('.svg')?'image/svg+xml':file.type;const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('Could not read image.'));reader.readAsDataURL(file)});return request('/api/admin/seo/favicon/upload',{method:'POST',body:JSON.stringify({mimeType,data})})})};
 }
-function renderFaviconPage(){const root=document.querySelector('#content');if(!root)return;root.innerHTML='<div class="heading"><div><h1>Upload favicon</h1><p class="note">Manage the website icon.</p></div></div><div class="seo-top-grid">'+faviconPanel(true)+'</div>';initializeFavicon(root)}
+function renderFaviconOnly(){const root=document.querySelector('#content');if(!root)return;root.innerHTML='<div class="heading"><div><h1>SEO Manager</h1><p class="note">Manage the shared website favicon. Other SEO settings require permission.</p></div></div><div class="seo-top-grid">'+faviconPanel(true)+'</div>';initializeFavicon(root)}
 function render(){
  const root=document.querySelector('#content');if(!root)return;const x=current(),url=pageUrl(),rec=recommendation();
  root.innerHTML='<div class="heading"><div><h1>SEO Manager</h1><p class="note">Control how each page appears in search, in English and Arabic.</p></div></div>'+
@@ -116,7 +115,7 @@ if(typeof originalGo==='function'){
   seoVersion++;
   tab=window.normalizeAdminTab?.(tab)||tab;
   if(window.canAccessAdminPage&&!window.canAccessAdminPage(tab))return;
-  if(tab==='seo'||tab==='favicon'){if(!orderLoaded)loadOrder();openSeo(tab);return}
+  if(tab==='seo'){if(!orderLoaded)loadOrder();openSeo(tab);return}
   if(!orderLoaded)loadOrder();
   return originalGo(tab);
  };

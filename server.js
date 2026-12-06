@@ -126,11 +126,15 @@ const pageMetaAr={
 };
 function canonicalPath(lang,page){return `/${lang}/${page==='home'?'':page}`.replace(/\/$/,'/')}
 function pageFromPath(url){const m=url.match(/^\/(en|ar)(?:\/([^/?#]+))?\/?$/);return m?{lang:m[1],page:slugToPage(m[2]||'home')}:null}
+async function getWebsiteFavicon(){
+ let faviconUrl='https://www.expertsgp.com/assets/egp-favicon.png';
+ try{const f=await pool.query("SELECT value FROM site_preferences WHERE key='search_favicon_url'");const saved=f.rows[0]?.value;if(saved&&/^https:\/\//i.test(saved)){const parsed=new URL(saved);if(!(['www.expertsgp.com','expertsgp.com',new URL(SITE_URL).hostname].includes(parsed.hostname)&&['/favicon.ico','/favicon.png'].includes(parsed.pathname)))faviconUrl=saved}}catch(e){if(e.code!=='42P01')console.error('Favicon preference read failed:',e.message)}
+ return faviconUrl;
+}
 async function addHead(html,lang,page){
  let [title,desc]=(lang==='ar'?pageMetaAr:pageMeta)[page];let seo={};
  try{const q=await pool.query('SELECT * FROM seo_page_settings WHERE page_key=$1 AND language=$2',[page,lang]);if(q.rows[0])seo=q.rows[0]}catch(e){if(e.code!=='42P01')console.error('SEO settings read failed:',e.message)}
- let faviconUrl='https://www.expertsgp.com/assets/egp-favicon.png';
- try{const f=await pool.query("SELECT value FROM site_preferences WHERE key='search_favicon_url'");faviconUrl=f.rows[0]?.value||faviconUrl}catch(e){if(e.code!=='42P01')console.error('Favicon preference read failed:',e.message)}
+ const faviconUrl=await getWebsiteFavicon();
  title=seo.seo_title||title;desc=seo.meta_description||desc;const url=SITE_URL+canonicalPath(lang,page);
  const escMeta=v=>String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const canonical=safeUrl(seo.canonical_url)||url;const robots=seo.robots_directive||'index,follow,max-image-preview:large';const socialTitle=title;const socialDescription=desc;
@@ -150,7 +154,7 @@ async function addHead(html,lang,page){
   const [serviceName,serviceDescription]=serviceMeta[page];
   graph.push({'@type':'Service','@id':url+'#service','name':lang==='ar'?title:serviceName,'description':lang==='ar'?desc:serviceDescription,'url':url,'provider':{'@id':orgId},'mainEntityOfPage':{'@id':url+'#webpage'}});
  }
- const head='\n<link rel="icon" type="image/png" sizes="192x192" href="'+escMeta(faviconUrl)+'">'+
+ const head='\n<link rel="icon" href="'+escMeta(faviconUrl)+'">'+
  '\n<link rel="apple-touch-icon" sizes="192x192" href="/assets/egp-favicon.png">'+'\n<meta name="description" content="'+escMeta(desc)+'">'+
  '\n<meta name="robots" content="'+escMeta(robots)+'">'+
  '\n<link rel="canonical" href="'+escMeta(canonical)+'">'+
@@ -177,13 +181,13 @@ app.post('/api/admin/links/bulk',requireAdmin,async(req,res)=>{try{const items=A
 const SEO_PAGES=[['home','Home'],['about','About'],['training','Training'],['consultation','Consultation'],['operations','Operations'],['bpo','BPO'],['contact','Contact']];
 app.get('/favicon-upload',async(req,res)=>{try{const q=await pool.query('SELECT mime_type,file_data FROM site_favicon_asset WHERE id=1');if(!q.rows.length)return res.status(404).end();res.set('Content-Type',q.rows[0].mime_type);res.set('Cache-Control','public, max-age=300');res.set('X-Content-Type-Options','nosniff');res.send(q.rows[0].file_data)}catch(e){console.error(e);res.status(500).end()}});
 app.post('/api/admin/seo/favicon/upload',requireAdmin,async(req,res)=>{try{const {mimeType,data}=req.body||{};const types=['image/png','image/x-icon','image/vnd.microsoft.icon','image/svg+xml'];if(!types.includes(mimeType)||typeof data!=='string'||data.length>350000||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))return res.status(400).json({error:'Choose a PNG, ICO or SVG image under 250 KB.'});const file=Buffer.from(data,'base64');if(!file.length||file.length>250000)return res.status(400).json({error:'Image must be under 250 KB.'});if(mimeType==='image/png'&&file.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')return res.status(400).json({error:'Invalid PNG file.'});if(mimeType.includes('icon')&&file.subarray(0,4).toString('hex')!=='00000100')return res.status(400).json({error:'Invalid ICO file.'});if(mimeType==='image/svg+xml'){const xml=file.toString('utf8');if(!/<svg[\s>]/i.test(xml)||/<script|onload\s*=|onerror\s*=|<foreignObject|<image|href\s*=/i.test(xml))return res.status(400).json({error:'SVG contains unsupported content.'})}await pool.query('INSERT INTO site_favicon_asset(id,mime_type,file_data) VALUES(1,$1,$2) ON CONFLICT(id) DO UPDATE SET mime_type=EXCLUDED.mime_type,file_data=EXCLUDED.file_data',[mimeType,file]);const url='https://www.expertsgp.com/favicon-upload';await pool.query("INSERT INTO site_preferences(key,value) VALUES('search_favicon_url',$1) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value",[url]);res.json({ok:true,url})}catch(e){console.error(e);res.status(500).json({error:'Could not upload favicon.'})}});
-const ADMIN_NAVIGATION_KEYS=['overview','seo','favicon','leads','analytics','websiteEdit','masterAdmin'];
+const ADMIN_NAVIGATION_KEYS=['overview','seo','leads','analytics','websiteEdit','masterAdmin'];
 function normalizeAdminNavigation(order){
  if(!Array.isArray(order))return ADMIN_NAVIGATION_KEYS.slice();
  const normalized=[];
  for(const raw of order){
   if(raw==='arrange')continue;
-  const key=raw==='admins'||raw==='security'?'masterAdmin':['links','operations','consultation','profilePdfs','reviews'].includes(raw)?'websiteEdit':raw;
+  const key=raw==='favicon'?'seo':raw==='admins'||raw==='security'?'masterAdmin':['links','operations','consultation','profilePdfs','reviews'].includes(raw)?'websiteEdit':raw;
   if(ADMIN_NAVIGATION_KEYS.includes(key)&&!normalized.includes(key))normalized.push(key);
  }
  for(const key of ADMIN_NAVIGATION_KEYS)if(!normalized.includes(key))normalized.push(key);
@@ -191,9 +195,9 @@ function normalizeAdminNavigation(order){
 }
 app.get('/api/admin/navigation',requireAdmin,async(req,res)=>{try{const q=await pool.query("SELECT value FROM site_preferences WHERE key='admin_navigation_order'");res.json({order:normalizeAdminNavigation(q.rows[0]?JSON.parse(q.rows[0].value):[])})}catch(e){console.error(e);res.status(500).json({error:'Could not load navigation order.'})}});
 app.put('/api/admin/navigation',requireAdmin,async(req,res)=>{try{const allowed=ADMIN_NAVIGATION_KEYS;const order=req.body?.order;if(!Array.isArray(order)||order.length!==allowed.length||new Set(order).size!==allowed.length||order.some(x=>!allowed.includes(x)))return res.status(400).json({error:'Invalid navigation order.'});await pool.query("INSERT INTO site_preferences(key,value) VALUES('admin_navigation_order',$1) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value",[JSON.stringify(order)]);res.json({ok:true,order})}catch(e){console.error(e);res.status(500).json({error:'Could not save navigation order.'})}});
-app.get('/api/admin/seo/favicon',requireAdmin,async(req,res)=>{try{const q=await pool.query("SELECT value FROM site_preferences WHERE key='search_favicon_url'");res.json({url:q.rows[0]?.value||''})}catch(e){console.error(e);res.status(500).json({error:'Could not load favicon setting.'})}});
-app.put('/api/admin/seo/favicon',requireAdmin,async(req,res)=>{try{const url=String(req.body?.url||'').trim();if(url&&(!url.startsWith('https://')||url.length>500))return res.status(400).json({error:'Enter a valid HTTPS image URL (maximum 500 characters).'});await pool.query("INSERT INTO site_preferences(key,value) VALUES('search_favicon_url',$1) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value",[url]);res.json({ok:true,url})}catch(e){console.error(e);res.status(500).json({error:'Could not save favicon.'})}});
-app.get('/api/admin/seo',requireAdmin,async(req,res)=>{try{const q=await pool.query('SELECT * FROM seo_page_settings ORDER BY page_key,language');const f=await pool.query("SELECT value FROM site_preferences WHERE key='search_favicon_url'");res.json({pages:SEO_PAGES.map(([key,label])=>({key,label})),settings:q.rows,faviconUrl:f.rows[0]?.value||'/assets/egp-favicon.png'})}catch(e){console.error(e);res.status(500).json({error:'Could not load SEO settings.'})}});
+app.get('/api/admin/seo/favicon',requireAdmin,async(req,res)=>{try{const q=await pool.query("SELECT value FROM site_preferences WHERE key='search_favicon_url'");res.json({url:await getWebsiteFavicon()})}catch(e){console.error(e);res.status(500).json({error:'Could not load favicon setting.'})}});
+app.put('/api/admin/seo/favicon',requireAdmin,async(req,res)=>{try{const url=String(req.body?.url||'').trim();if(url&&(!url.startsWith('https://')||url.length>500||/^https:\/\/(?:www\.)?expertsgp\.com\/favicon\.(?:ico|png)(?:[?#].*)?$/i.test(url)))return res.status(400).json({error:'Enter a valid HTTPS image URL (maximum 500 characters); do not use the website favicon aliases.'});await pool.query("INSERT INTO site_preferences(key,value) VALUES('search_favicon_url',$1) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value",[url]);res.json({ok:true,url})}catch(e){console.error(e);res.status(500).json({error:'Could not save favicon.'})}});
+app.get('/api/admin/seo',requireAdmin,async(req,res)=>{try{const q=await pool.query('SELECT * FROM seo_page_settings ORDER BY page_key,language');res.json({pages:SEO_PAGES.map(([key,label])=>({key,label})),settings:q.rows,faviconUrl:await getWebsiteFavicon()})}catch(e){console.error(e);res.status(500).json({error:'Could not load SEO settings.'})}});
 app.put('/api/admin/seo/:page/:language',requireAdmin,async(req,res)=>{try{const page=String(req.params.page),language=String(req.params.language);if(!SEO_PAGES.some(x=>x[0]===page)||!['en','ar'].includes(language))return res.status(400).json({error:'Invalid page or language.'});const b=req.body||{},clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';const old=(await pool.query('SELECT * FROM seo_page_settings WHERE page_key=$1 AND language=$2',[page,language])).rows[0]||{};const title=clean(b.seo_title,180),description=clean(b.meta_description,500),canonical=clean(b.canonical_url??old.canonical_url,500),image=clean(b.social_image??old.social_image,500);if(!title||!description)return res.status(400).json({error:'SEO title and meta description are required.'});if(canonical&&!/^https:\/\//i.test(canonical))return res.status(400).json({error:'Canonical URL must use HTTPS.'});if(image&&!/^https:\/\//i.test(image))return res.status(400).json({error:'Social image URL must use HTTPS.'});const robots=['index,follow,max-image-preview:large','noindex,follow','index,nofollow','noindex,nofollow'].includes(b.robots_directive)?b.robots_directive:old.robots_directive||'index,follow,max-image-preview:large';const vals=[page,language,title,description,clean(b.focus_keyword,160),clean(b.additional_keywords,1000),canonical||null,robots,title,description,image||null,clean(b.seo_notes??old.seo_notes,4000)];const q=await pool.query('INSERT INTO seo_page_settings(page_key,language,seo_title,meta_description,focus_keyword,additional_keywords,canonical_url,robots_directive,social_title,social_description,social_image,seo_notes,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NOW()) ON CONFLICT(page_key,language) DO UPDATE SET seo_title=EXCLUDED.seo_title,meta_description=EXCLUDED.meta_description,focus_keyword=EXCLUDED.focus_keyword,additional_keywords=EXCLUDED.additional_keywords,canonical_url=EXCLUDED.canonical_url,robots_directive=EXCLUDED.robots_directive,social_title=EXCLUDED.social_title,social_description=EXCLUDED.social_description,social_image=EXCLUDED.social_image,seo_notes=EXCLUDED.seo_notes,updated_at=NOW() RETURNING *',vals);res.json({ok:true,setting:q.rows[0]})}catch(e){console.error(e);res.status(500).json({error:'Could not save SEO settings.'})}});
 async function fetchGscBridge(url,payload){
  let lastError=null;
@@ -544,8 +548,8 @@ app.patch('/api/admin/admins/:id/approval',requireOwner,async(req,res)=>{const s
 
 // The /crm public-only proxy was superseded by the full /CRM reverse proxy above.
 
-app.get('/favicon.ico',(req,res)=>res.redirect(302,'/assets/egp-favicon.png'));
-app.get('/favicon.png',(req,res)=>res.redirect(302,'/assets/egp-favicon.png'));
+app.get('/favicon.ico',async(req,res)=>res.set('Cache-Control','no-cache').redirect(302,await getWebsiteFavicon()));
+app.get('/favicon.png',async(req,res)=>res.set('Cache-Control','no-cache').redirect(302,await getWebsiteFavicon()));
 app.use('/assets',express.static(PUBLIC,{maxAge:'1d',setHeaders:(res,filePath)=>{if(filePath.endsWith('seo-manager.js')||filePath.endsWith('visual-site-editor.js'))res.setHeader('Cache-Control','no-store, max-age=0, must-revalidate')}}));
 app.get(['/admin','/admin/'],(req,res)=>{res.set('Cache-Control','no-store, max-age=0, must-revalidate');res.sendFile(path.join(PUBLIC,'admin.html'))});
 // Match the exact alias; Express string routes also match a trailing slash.

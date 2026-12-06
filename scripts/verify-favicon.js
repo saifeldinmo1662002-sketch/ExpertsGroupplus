@@ -21,8 +21,16 @@ for(const [name,html] of [['English/Arabic site',site],['Root admin',rootAdmin],
 assert.match(server,/let faviconUrl='https:\/\/www\.expertsgp\.com\/assets\/egp-favicon\.png'/);
 assert.match(server,/app\.get\('\/favicon\.ico'/);
 assert.match(server,/app\.get\('\/favicon\.png'/);
-assert.match(server,/faviconUrl=f\.rows\[0\]\?\.value\|\|faviconUrl/);
-assert.match(server,/sizes="192x192"/);
+assert.match(server,/const faviconUrl=await getWebsiteFavicon\(\)/);
+assert(server.includes('const head=\'\\n<link rel="icon" href="\'+escMeta(faviconUrl)'));
+assert(server.includes("redirect(302,await getWebsiteFavicon())"));
+assert(!/data-tab="favicon"/.test(liveAdmin));
+const source=server.slice(server.indexOf('async function getWebsiteFavicon()'),server.indexOf('async function addHead('));
+(async()=>{const get=async value=>vm.runInNewContext(source+';getWebsiteFavicon()', {URL,SITE_URL:'https://www.expertsgp.com',pool:{query:async()=>({rows:[{value}]})},console});
+ assert.equal(await get('https://www.expertsgp.com/favicon-upload'),'https://www.expertsgp.com/favicon-upload');
+ assert.equal(await get('https://www.expertsgp.com/favicon.ico'),'https://www.expertsgp.com/assets/egp-favicon.png');
+ assert.equal(await get(''),'https://www.expertsgp.com/assets/egp-favicon.png');
+})().catch(error=>{console.error(error);process.exitCode=1});
 assert.match(init,/egp_favicon_diamonds_2026_applied/);
 assert.match(init,/ON CONFLICT\(key\) DO NOTHING RETURNING key/);
 assert.match(init,/SELECT 'search_favicon_url','https:\/\/www\.expertsgp\.com\/assets\/egp-favicon\.png' FROM applied/);
