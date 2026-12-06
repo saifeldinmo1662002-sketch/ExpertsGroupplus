@@ -48,4 +48,7 @@ assert(!/data-tab="favicon"/.test(navMarkup));
 assert(html.includes("if(tab==='favicon')return 'seo'"));
 assert(a.allowed({role:'admin',page_access:['favicon']},'PUT','/api/admin/seo/favicon'));assert(!a.allowed({role:'admin',page_access:['favicon']},'PUT','/api/admin/seo/home/en'));
 assert(seoSource.includes("if(!window.canEditSeoMetadata?.()){renderFaviconOnly();return;}"));
+const pdfOnly={role:'admin',page_access:['profileRequests']},analyticsOnly={role:'admin',page_access:['analytics']},leadsOnly={role:'admin',page_access:['leads']};
+assert(a.allowed(pdfOnly,'GET','/api/admin/client-interaction/profile-downloads'));assert(!a.allowed(pdfOnly,'GET','/api/admin/dashboard'));assert(!a.allowed(pdfOnly,'GET','/api/admin/analytics'));assert(!a.allowed(leadsOnly,'GET','/api/admin/client-interaction/profile-downloads'));assert(!a.allowed(analyticsOnly,'GET','/api/admin/client-interaction/profile-downloads'));assert(a.allowed(analyticsOnly,'GET','/api/admin/profile-download-requests'));assert(!a.allowed(pdfOnly,'DELETE','/api/admin/client-interaction/profile-downloads'));
+assert(html.includes('>Client Interaction</button>'));assert(html.includes("clientInteractionSection('inquiries'"));assert(html.includes("clientInteractionSection('downloads'"));assert(html.includes('client-download-search'));assert(server.includes('includeContacts?pool.query("SELECT id,profile_key'));
 console.log('ADMIN_PAGE_PERMISSIONS_AND_SCRIPT_SYNTAX_PASSED');

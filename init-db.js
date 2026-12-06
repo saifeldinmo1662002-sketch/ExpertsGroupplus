@@ -18,6 +18,11 @@ const seed = require('./seed-content.json');
     );
     ALTER TABLE admins ADD COLUMN IF NOT EXISTS page_access JSONB;
     ALTER TABLE admins ALTER COLUMN page_access SET DEFAULT '[]'::jsonb;
+    WITH migrated AS (
+      INSERT INTO site_preferences(key,value) VALUES('client_interaction_profile_permissions_v1','applied') ON CONFLICT(key) DO NOTHING RETURNING key
+    )
+    UPDATE admins SET page_access=page_access || '["profileRequests"]'::jsonb
+    WHERE jsonb_typeof(page_access)='array' AND page_access @> '["analytics"]'::jsonb AND NOT page_access @> '["profileRequests"]'::jsonb AND EXISTS(SELECT 1 FROM migrated);
     CREATE TABLE IF NOT EXISTS content_items (
       id BIGSERIAL PRIMARY KEY, content_type TEXT NOT NULL CHECK (content_type IN ('review','operation','consultation')),
       item_key TEXT NOT NULL, data JSONB NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0,

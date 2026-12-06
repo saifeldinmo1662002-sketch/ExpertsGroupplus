@@ -1,5 +1,5 @@
 'use strict';
-const PAGES=Object.freeze(['overview','seo','favicon','arrange','reviews','operations','consultation','leads','analytics','profilePdfs','links']);
+const PAGES=Object.freeze(['overview','seo','favicon','arrange','reviews','operations','consultation','leads','profileRequests','analytics','profilePdfs','links']);
 function pagesFor(user){
  if(!user)return [];
  if(user.role==='owner')return [...PAGES];
@@ -21,6 +21,7 @@ function allowed(user,method,path){
  if(/^\/api\/admin\/seo(?:\/|$)/.test(p))return has('seo');
  if(/^\/api\/admin\/content\/(reviews|operations|consultation)(?:\/|$)/.test(p))return has(p.split('/')[4]);
  if(/^\/api\/admin\/leads(?:\/|$)/.test(p))return has('leads');
+ if(p==='/api/admin/client-interaction/profile-downloads')return ['GET','HEAD'].includes(method)&&has('profileRequests');
  if(p==='/api/admin/profile-download-requests'||p==='/api/admin/analytics')return has('analytics');
  if(/^\/api\/admin\/profile-downloads(?:\/|$)/.test(p))return has('profilePdfs');
  if(/^\/api\/admin\/links(?:\/|$)/.test(p))return has('links');

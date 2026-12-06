@@ -457,16 +457,17 @@ app.delete('/api/admin/profile-downloads/:key',requireAdmin,async(req,res)=>{
   res.json({ok:true,removed:result.rowCount===1});
  }catch(error){console.error(error);res.status(500).json({error:'Could not remove this PDF.'})}
 });
-app.get('/api/admin/profile-download-requests',requireAdmin,async(req,res)=>{
+app.get(['/api/admin/profile-download-requests','/api/admin/client-interaction/profile-downloads'],requireAdmin,async(req,res)=>{
  try{
-  const days=[7,28,90].includes(Number(req.query.days))?Number(req.query.days):28;
+  const includeContacts=req.path.toLowerCase().replace(/\/+$/,'')==='/api/admin/client-interaction/profile-downloads';
+  const days=(includeContacts?[0,7,28,90]:[7,28,90]).includes(Number(req.query.days))?Number(req.query.days):28;
   const [count,rows,byProfile]=await Promise.all([
-   pool.query("SELECT COUNT(*)::int AS total FROM profile_download_requests WHERE requested_at>=NOW()-($1::int*INTERVAL '1 day')",[days]),
-   pool.query("SELECT id,profile_key,page_key,language,full_name AS name,company_name AS company,email,phone_number AS phone,file_name,file_size,requested_at FROM profile_download_requests WHERE requested_at>=NOW()-($1::int*INTERVAL '1 day') ORDER BY requested_at DESC,id DESC LIMIT 500",[days]),
-   pool.query("SELECT profile_key,COUNT(*)::int AS total FROM profile_download_requests WHERE requested_at>=NOW()-($1::int*INTERVAL '1 day') GROUP BY profile_key ORDER BY total DESC",[days])
+   pool.query("SELECT COUNT(*)::int AS total FROM profile_download_requests WHERE ($1::int=0 OR requested_at>=NOW()-($1::int*INTERVAL '1 day'))",[days]),
+   includeContacts?pool.query("SELECT id,profile_key,page_key,language,full_name AS name,company_name AS company,email,phone_number AS phone,file_name,file_size,requested_at FROM profile_download_requests WHERE ($1::int=0 OR requested_at>=NOW()-($1::int*INTERVAL '1 day')) ORDER BY requested_at DESC,id DESC LIMIT 500",[days]):Promise.resolve({rows:[]}),
+   pool.query("SELECT profile_key,COUNT(*)::int AS total FROM profile_download_requests WHERE ($1::int=0 OR requested_at>=NOW()-($1::int*INTERVAL '1 day')) GROUP BY profile_key ORDER BY total DESC",[days])
   ]);
   const labels=Object.fromEntries(Object.entries(PROFILE_ASSETS).map(([key,value])=>[key,value.label]));
-  res.json({ok:true,days,total:count.rows[0]?.total||0,requests:rows.rows.map(row=>({...row,profile_label:labels[row.profile_key]||row.profile_key})),byProfile:byProfile.rows.map(row=>({...row,profile_label:labels[row.profile_key]||row.profile_key}))});
+  res.set('Cache-Control','no-store').json({ok:true,days,total:count.rows[0]?.total||0,requests:rows.rows.map(row=>({...row,profile_label:labels[row.profile_key]||row.profile_key})),byProfile:byProfile.rows.map(row=>({...row,profile_label:labels[row.profile_key]||row.profile_key}))});
  }catch(error){console.error('Profile download analytics failed:',error.message);res.status(500).json({error:'Could not load profile download analytics.'})}
 });
 // First-party, privacy-conscious analytics. Never store visitor IP addresses.
