@@ -22,6 +22,7 @@ assert(!a.allowed(none,'PUT','/api/admin/navigation'));
 assert(a.allowed({role:'admin',page_access:['seo']},'GET','/api/admin/seo'));
 assert(!a.allowed({role:'admin',page_access:['seo']},'PUT','/api/admin/seo/favicon/'));
 assert(a.allowed({role:'admin',page_access:['leads']},'GET','/api/admin/dashboard'));
+const operationsOnly={role:'admin',page_access:['operations']};assert(a.allowed(operationsOnly,'PUT','/api/admin/content/operations/example'));assert(!a.allowed(operationsOnly,'PUT','/api/admin/content/consultation/example'));assert(!a.allowed(operationsOnly,'PUT','/api/admin/links/example'));assert(!a.allowed(operationsOnly,'PUT','/api/admin/profile-downloads/home_en'));
 const html=fs.readFileSync('public/admin.html','utf8'),server=fs.readFileSync('server.js','utf8');
 for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
 new vm.Script(server);new vm.Script(fs.readFileSync('public/seo-manager.js','utf8'));

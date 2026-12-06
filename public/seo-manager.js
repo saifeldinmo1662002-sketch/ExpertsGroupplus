@@ -127,7 +127,7 @@ root.querySelector('#seo-page').onchange=e=>{state.page=e.target.value;render()}
 }
 if(typeof originalGo==='function'){
  window.go=function(tab){
-  if(tab==='admins'||tab==='security')tab='masterAdmin';
+  tab=window.normalizeAdminTab?.(tab)||tab;
   if(window.canAccessAdminPage&&!window.canAccessAdminPage(tab))return;
   if(tab==='seo'||tab==='favicon'){if(!orderLoaded)loadOrder();openSeo(tab);return}
   if(tab==='arrange'){markTab('arrange');if(orderLoaded)renderArrange();else loadOrder().then(renderArrange);return}
