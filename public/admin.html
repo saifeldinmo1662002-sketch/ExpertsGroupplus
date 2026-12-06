@@ -392,7 +392,7 @@ td .sub{color:var(--muted)}
 @media(max-width:600px){.master-admin-body{padding:12px}.master-admin-accounts>summary{padding:15px}.master-access-form{padding:12px}.master-access-grid{grid-template-columns:1fr}}
 </style>
 <style id="visual-site-editor-styles">
-.visual-editor{padding:16px!important}.visual-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+[hidden]{display:none!important}.visual-editor{padding:16px!important}.visual-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
 .visual-toolbar select{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:700}
 .visual-toolbar .actions{flex-wrap:wrap;gap:8px}.visual-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:11px}
 .visual-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:4px}
@@ -681,4 +681,4 @@ function editAdminAccess(id){
 }
 async function approveAdmin(id,status){if(me?.role!=='owner'||!['approved','rejected'].includes(status))return;if(!confirm(status+' this administrator?'))return;try{await api('/api/admin/admins/'+id+'/approval',{method:'PATCH',body:JSON.stringify({status})});if(activeTab==='masterAdmin')masterAdmin();else if(activeTab==='overview')overview()}catch(e){alert(e.message)}}
 (async()=>{try{const d=await api('/api/auth/me');if(d.user)showApp(d.user)}catch(e){showAuth()}})();
-</script><script src="/assets/visual-site-editor.js?v=20261206-v1" defer></script><script src="/assets/seo-manager.js?v=20261206-access-v1" defer></script></body></html>
+</script><script src="/assets/visual-site-editor.js?v=20261206-v2" defer></script><script src="/assets/seo-manager.js?v=20261206-access-v1" defer></script></body></html>

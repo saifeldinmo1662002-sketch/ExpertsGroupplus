@@ -60,9 +60,9 @@
     [...document.querySelectorAll(selector)].forEach((el,i)=>{
       if(el.closest('[data-eg-editor-ui]'))return;
       const nav=el.matches('[onclick*="navigateTo"], [id^="nav-btn-"]');
-      const legacy=nav?'':keyFor(el,i);
       const original=el.dataset.egVisualOriginal||destination(el);
       if(!original)return;
+      const legacy=nav?'':keyFor(el,i);
       const scope=el.dataset.egVisualScope||el.closest('[data-visual-key]')?.dataset.visualKey||el.closest('.page-view')?.id||el.closest('header')?.id||(el.closest('footer')?'footer':el.closest('#mobile-nav-drawer')?'mobile-nav':'site');
       const normalized=original.replace(/\/(?:en|ar)\//,'/lang/');
       const signature=scope+'|'+(el.id||normalized);
