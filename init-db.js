@@ -38,6 +38,8 @@ const seed = require('./seed-content.json');
       status TEXT NOT NULL DEFAULT 'new', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS contact_submissions_created_idx ON contact_submissions(created_at DESC);
+    CREATE TABLE IF NOT EXISTS website_crm_inquiry_outbox (submission_id BIGINT PRIMARY KEY,payload JSONB NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),retry_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),leased_until TIMESTAMPTZ,attempts INTEGER NOT NULL DEFAULT 0,delivered_at TIMESTAMPTZ,crm_deal_id UUID,error TEXT);
+    CREATE INDEX IF NOT EXISTS website_crm_inquiry_pending ON website_crm_inquiry_outbox(retry_at,submission_id) WHERE delivered_at IS NULL;
     CREATE TABLE IF NOT EXISTS analytics_visitors(visitor_id TEXT PRIMARY KEY,first_seen TIMESTAMPTZ NOT NULL,last_seen TIMESTAMPTZ NOT NULL,first_path TEXT,first_referrer TEXT,country_code TEXT,device_category TEXT,browser TEXT,operating_system TEXT);
     CREATE TABLE IF NOT EXISTS analytics_sessions(session_id TEXT PRIMARY KEY,visitor_id TEXT NOT NULL REFERENCES analytics_visitors(visitor_id) ON DELETE CASCADE,started_at TIMESTAMPTZ NOT NULL,last_seen TIMESTAMPTZ NOT NULL,landing_page TEXT,referrer TEXT,source TEXT,medium TEXT,campaign TEXT,country_code TEXT,device_category TEXT,browser TEXT,operating_system TEXT);
     CREATE TABLE IF NOT EXISTS analytics_events(id BIGSERIAL PRIMARY KEY,session_id TEXT NOT NULL REFERENCES analytics_sessions(session_id) ON DELETE CASCADE,visitor_id TEXT NOT NULL REFERENCES analytics_visitors(visitor_id) ON DELETE CASCADE,event_name TEXT NOT NULL,page_path TEXT,referrer TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
