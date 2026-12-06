@@ -291,7 +291,7 @@ app.get('/api/public/profile-downloads',async(req,res)=>{
 app.post('/api/profile-downloads/:key/request',profileRequestLimiter,async(req,res)=>{
  try{
   const key=String(req.params.key||''),spec=PROFILE_ASSETS[key];
-  if(!spec)return res.status(404).json({error:'Unknown profile.'});
+  if(!validProfileKey(key))return res.status(404).json({error:'Unknown profile.'});
   const b=req.body||{},clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
   const name=clean(b.name,160),company=clean(b.company,180),email=clean(b.email,254),phone=clean(b.phone,32);
   if(name.length<2||company.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||(phone&&!/^[+0-9() .-]{7,32}$/.test(phone))){
@@ -301,7 +301,7 @@ app.post('/api/profile-downloads/:key/request',profileRequestLimiter,async(req,r
   if(!q.rows.length)return res.status(404).json({error:'This profile has not been uploaded yet. Please contact our team.'});
   const asset=q.rows[0],pdf=Buffer.isBuffer(asset.file_data)?asset.file_data:Buffer.from(asset.file_data);
   if(pdf.length<5||pdf.subarray(0,5).toString('ascii')!=='%PDF-')return res.status(500).json({error:'The stored profile PDF is invalid. Please contact the website administrator.'});
-  await pool.query('INSERT INTO profile_download_requests(profile_key,page_key,language,full_name,company_name,email,phone_number,file_name,file_size) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+  await websiteCrmInquiries.savePdf(pool,
    [key,spec.page_key,spec.language,name,company,email,phone,asset.file_name,asset.file_size]);
   res.set({'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="Experts-Group-Plus-${key}.pdf"`,'Content-Length':String(pdf.length),'Cache-Control':'no-store, no-cache, must-revalidate','X-Content-Type-Options':'nosniff'});
   res.status(200).send(pdf);
