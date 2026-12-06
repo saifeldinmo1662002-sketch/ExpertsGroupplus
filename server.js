@@ -8,6 +8,7 @@ const PgSession = require('connect-pg-simple')(session);
 const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
 const pool = require('./db');
+const adminAccess = require('./admin-access');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
@@ -81,6 +82,26 @@ app.use(session({
   cookie:{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',maxAge:8*60*60*1000}
 }));
 app.use((req,res,next)=>{if(['POST','PUT','PATCH','DELETE'].includes(req.method)&&req.get('origin')){try{const origin=new URL(req.get('origin'));if(origin.host!==req.get('host'))return res.status(403).json({error:'Cross-origin request blocked.'})}catch{return res.status(403).json({error:'Invalid request origin.'})}}if(req.path.startsWith('/api/admin'))res.set('Cache-Control','no-store');next()});
+// Always consult the database for privileged requests so revocations apply to existing sessions.
+app.use(async(req,res,next)=>{
+ const route=req.path.replace(/\/+$/,'').toLowerCase();
+ const isAdmin=/^\/api\/admin(?:\/|$)/.test(route);
+ if(!isAdmin&&route!=='/api/auth/me'&&route!=='/api/auth/password')return next();
+ const sessionUser=req.session.admin;
+ if(!sessionUser)return next();
+ try{
+  const q=await pool.query('SELECT id,email,display_name,role,status,page_access FROM admins WHERE id=$1',[sessionUser.id]);
+  const user=q.rows[0];
+  if(!user||user.status!=='approved'){
+   delete req.session.admin;
+   if(route==='/api/auth/me')return res.json({user:null});
+   return res.status(401).json({error:'Your administrator access is no longer approved.'});
+  }
+  req.session.admin=adminAccess.publicUser(user);
+  if(isAdmin&&!adminAccess.allowed(user,req.method,req.path))return res.status(403).json({error:'You do not have access to this administrator page.'});
+  next();
+ }catch(e){console.error('Admin access verification failed',e);res.status(503).json({error:'Could not verify administrator access.'})}
+});
 const authLimiter=rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false,message:{error:'Too many attempts. Try again later.'}});
 const contactLimiter=rateLimit({windowMs:60*60*1000,limit:8,standardHeaders:true,legacyHeaders:false});
 const allowedPages=new Set(['home','about','training','consultation','operations','bpo','contact']);
@@ -362,18 +383,20 @@ app.post('/api/auth/login',authLimiter,async(req,res)=>{try{
  if(!user||!(await bcrypt.compare(password,user.password_hash)))return res.status(401).json({error:'Invalid email or password.'});
  if(user.status!=='approved')return res.status(403).json({error:user.status==='pending'?'Your account is awaiting owner approval.':'This account is not approved.'});
  await new Promise((resolve,reject)=>req.session.regenerate(err=>err?reject(err):resolve()));
- req.session.admin={id:user.id,email:user.email,name:user.display_name,role:user.role};
+ req.session.admin=adminAccess.publicUser(user);
  await pool.query('UPDATE admins SET last_login=NOW() WHERE id=$1',[user.id]);
  res.json({ok:true,user:req.session.admin});
  }catch(e){console.error(e);res.status(500).json({error:'Login failed.'})}});
-app.get('/api/auth/me',(req,res)=>res.json({user:req.session.admin||null}));
+app.get('/api/auth/me',(req,res)=>res.set('Cache-Control','no-store').json({user:req.session.admin||null}));
 app.post('/api/auth/logout',(req,res)=>req.session.destroy(()=>{res.clearCookie('connect.sid');res.json({ok:true})}));
 
 app.get('/api/admin/dashboard',requireAdmin,async(req,res)=>{try{
+ const owner=req.session.admin.role==='owner',pages=req.session.admin.pages||[],has=p=>owner||pages.includes(p);
+ const empty=()=>Promise.resolve({rows:[]});
  const [leads,admins,counts]=await Promise.all([
- pool.query('SELECT id,name,email,company,scope,message,preferred_contact,language,status,created_at,archived_at,notification_status,notification_error,notification_sent_at FROM contact_submissions ORDER BY created_at DESC LIMIT 500'),
- req.session.admin.role==='owner'?pool.query('SELECT id,email,display_name,role,status,created_at,last_login FROM admins ORDER BY created_at DESC'):Promise.resolve({rows:[]}),
- pool.query('SELECT content_type,COUNT(*)::int AS count FROM content_items GROUP BY content_type')]);
+ has('leads')?pool.query('SELECT id,name,email,company,scope,message,preferred_contact,language,status,created_at,archived_at,notification_status,notification_error,notification_sent_at FROM contact_submissions ORDER BY created_at DESC LIMIT 500'):empty(),
+ owner?pool.query('SELECT id,email,display_name,role,status,created_at,last_login,page_access FROM admins ORDER BY created_at DESC'):empty(),
+ has('overview')?pool.query('SELECT content_type,COUNT(*)::int AS count FROM content_items GROUP BY content_type'):empty()]);
  res.json({leads:leads.rows,admins:admins.rows,counts:counts.rows});
  }catch(e){console.error(e);res.status(500).json({error:'Could not load dashboard.'})}});
 app.get('/api/admin/profile-downloads',requireAdmin,async(req,res)=>{
@@ -493,6 +516,16 @@ app.delete('/api/admin/links/:key',requireAdmin,async(req,res)=>{await pool.quer
 app.patch('/api/admin/leads/:id',requireAdmin,async(req,res)=>{const status=['new','contacted','qualified','closed','spam'].includes(req.body.status)?req.body.status:null;if(!status)return res.status(400).json({error:'Invalid status.'});await pool.query('UPDATE contact_submissions SET status=$1 WHERE id=$2',[status,req.params.id]);res.json({ok:true})});
 app.patch('/api/admin/leads/:id/archive',requireAdmin,async(req,res)=>{const archived=req.body.archived===true;if(typeof req.body.archived!=='boolean')return res.status(400).json({error:'Archived must be true or false.'});const q=await pool.query('UPDATE contact_submissions SET archived_at=CASE WHEN $1 THEN COALESCE(archived_at,NOW()) ELSE NULL END WHERE id=$2',[archived,req.params.id]);if(!q.rowCount)return res.status(404).json({error:'Contact submission not found.'});res.json({ok:true,archived})});
 app.delete('/api/admin/leads/:id',requireAdmin,async(req,res)=>{const q=await pool.query('DELETE FROM contact_submissions WHERE id=$1',[req.params.id]);if(!q.rowCount)return res.status(404).json({error:'Contact submission not found.'});res.json({ok:true})});
+app.patch('/api/admin/admins/:id/pages',requireOwner,async(req,res)=>{
+ try{
+  const id=req.params.id,pages=req.body?.pages;
+  if(!/^\d+$/.test(id)||!adminAccess.validPages(pages))return res.status(400).json({error:'Invalid page permissions.'});
+  if(String(req.session.admin.id)===id)return res.status(403).json({error:'Owner access cannot be changed.'});
+  const q=await pool.query("UPDATE admins SET page_access=$1::jsonb WHERE id=$2 AND role<>'owner' AND status='approved' RETURNING id,page_access",[JSON.stringify(pages),id]);
+  if(!q.rowCount)return res.status(404).json({error:'Approved administrator not found.'});
+  res.json({ok:true,pages:q.rows[0].page_access});
+ }catch(e){console.error(e);res.status(500).json({error:'Could not save page permissions.'})}
+});
 app.patch('/api/admin/admins/:id/approval',requireOwner,async(req,res)=>{const status=['approved','rejected'].includes(req.body.status)?req.body.status:null;if(!status)return res.status(400).json({error:'Invalid approval status.'});if(String(req.session.admin.id)===String(req.params.id))return res.status(400).json({error:'You cannot change your own approval.'});await pool.query('UPDATE admins SET status=$1,approved_by=$2,approved_at=CASE WHEN $1=\'approved\' THEN NOW() ELSE NULL END WHERE id=$3 AND role<>\'owner\'',[status,req.session.admin.id,req.params.id]);res.json({ok:true})});
 
 // The /crm public-only proxy was superseded by the full /CRM reverse proxy above.

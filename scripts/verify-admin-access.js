@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const a=require('../admin-access');
+const owner={role:'owner',page_access:[]},legacy={role:'admin',page_access:null},restricted={role:'admin',page_access:['reviews','analytics']},none={role:'admin',page_access:[]};
+assert.equal(a.pagesFor(owner).length,a.PAGES.length);
+assert.equal(a.pagesFor(legacy).length,a.PAGES.length);
+assert.deepEqual(a.pagesFor(none),[]);
+assert(a.validPages([]));assert(!a.validPages(['masterAdmin']));assert(!a.validPages(['reviews','reviews']));
+for(const method of ['GET','POST','PUT','PATCH','DELETE']){
+ assert(a.allowed(restricted,method,'/api/admin/content/reviews'));
+ assert(!a.allowed(restricted,method,'/api/admin/content/operations'));
+ assert(!a.allowed(restricted,method,'/api/admin/admins/12/pages'));
+ assert(!a.allowed(restricted,method,'/api/admin/leads/12'));
+ assert(!a.allowed(restricted,method,'/api/admin/seo/favicon'));
+}
+assert(a.allowed(restricted,'GET','/api/admin/analytics'));
+assert(a.allowed(restricted,'GET','/api/admin/profile-download-requests'));
+assert(!a.allowed(restricted,'GET','/api/admin/profile-downloads'));
+assert(!a.allowed(none,'GET','/api/admin/dashboard'));
+assert(a.allowed(none,'GET','/api/admin/navigation'));
+assert(!a.allowed(none,'PUT','/api/admin/navigation'));
+assert(a.allowed({role:'admin',page_access:['seo']},'GET','/api/admin/seo'));
+assert(!a.allowed({role:'admin',page_access:['seo']},'PUT','/api/admin/seo/favicon/'));
+assert(a.allowed({role:'admin',page_access:['leads']},'GET','/api/admin/dashboard'));
+const html=fs.readFileSync('public/admin.html','utf8'),server=fs.readFileSync('server.js','utf8');
+for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
+new vm.Script(server);new vm.Script(fs.readFileSync('public/seo-manager.js','utf8'));
+assert(html.includes('id="masterAdminSection"'));assert(html.includes('name="pages"'));
+assert(server.includes("app.patch('/api/admin/admins/:id/pages',requireOwner"));
+assert(server.includes("status='approved' RETURNING id,page_access"));
+console.log('ADMIN_PAGE_PERMISSIONS_AND_SCRIPT_SYNTAX_PASSED');

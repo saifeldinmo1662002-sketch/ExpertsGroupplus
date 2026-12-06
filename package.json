@@ -5,7 +5,7 @@
   "description": "Bilingual Experts Group Plus website with Railway PostgreSQL CMS and admin portal",
   "main": "server.js",
   "scripts": {
-    "start": "node scripts/verify-office-route.js && node init-db.js && node scripts/sync-bpo-profiles.js && node server.js",
+    "start": "node scripts/verify-admin-access.js && node scripts/verify-office-route.js && node init-db.js && node scripts/sync-bpo-profiles.js && node server.js",
     "dev": "node --watch server.js",
     "db:init": "node init-db.js",
     "test:crm-route": "node scripts/verify-crm-route.js",
@@ -14,7 +14,8 @@
     "test:business-copy": "node scripts/verify-business-copy.js",
     "test:page-navigation": "node scripts/verify-page-navigation.js",
     "test:bpo-profiles": "node scripts/verify-bpo-profiles.js",
-    "test:bpo-quote": "node scripts/verify-bpo-quote.js"
+    "test:bpo-quote": "node scripts/verify-bpo-quote.js",
+    "test:admin-access": "node scripts/verify-admin-access.js"
   },
   "engines": {
     "node": ">=20"

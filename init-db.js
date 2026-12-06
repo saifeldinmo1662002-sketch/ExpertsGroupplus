@@ -16,6 +16,8 @@ const seed = require('./seed-content.json');
       approved_by BIGINT REFERENCES admins(id), approved_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), last_login TIMESTAMPTZ
     );
+    ALTER TABLE admins ADD COLUMN IF NOT EXISTS page_access JSONB;
+    ALTER TABLE admins ALTER COLUMN page_access SET DEFAULT '[]'::jsonb;
     CREATE TABLE IF NOT EXISTS content_items (
       id BIGSERIAL PRIMARY KEY, content_type TEXT NOT NULL CHECK (content_type IN ('review','operation','consultation')),
       item_key TEXT NOT NULL, data JSONB NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0,

@@ -12,7 +12,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let state={pages:[],settings:[],google:{},page:'home',language:'en'};
 async function request(url,options={}){const r=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...options});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Request failed');return j}
 
-function markTab(tab){nav.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+function markTab(tab){window.setAdminActiveTab?.(tab);nav.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
 function applyOrder(order){
  const elements=new Map([...nav.querySelectorAll('[data-tab]')].map(b=>[b.dataset.tab,b]));
  for(const key of order){const el=elements.get(key);if(el)nav.appendChild(el)}
@@ -37,14 +37,15 @@ function renderArrange(){
   root.innerHTML='<div class="heading"><div><h1>Arrange admin pages</h1><p class="note">Move admin sidebar pages up or down and review the new order before saving. Public website pages are unchanged.</p></div></div>'+
   '<section class="panel"><h2>Page order</h2><div id="arrange-list"></div><div class="actions" style="margin-top:20px"><button class="btn primary" id="arrange-save" type="button">Save order</button> <button class="btn light" id="arrange-reset" type="button">Discard changes</button> <button class="btn light" id="arrange-default" type="button">Restore default</button> <span id="arrange-status" class="note"></span></div></section>';
   const list=root.querySelector('#arrange-list');
-  order.forEach((key,i)=>{
+  const visible=order.filter(key=>!window.canAccessAdminPage||window.canAccessAdminPage(key));
+  visible.forEach((key,i)=>{
    const row=document.createElement('div');
    row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)';
    const label=document.createElement('strong');label.textContent=labels.get(key)||key;
    const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px';
    for(const [delta,name] of [[-1,'↑ Up'],[1,'↓ Down']]){
-    const b=document.createElement('button');b.type='button';b.className='btn light small';b.textContent=name;b.disabled=i+delta<0||i+delta>=order.length;
-    b.onclick=()=>{[order[i],order[i+delta]]=[order[i+delta],order[i]];draw()};
+    const b=document.createElement('button');b.type='button';b.className='btn light small';b.textContent=name;b.disabled=i+delta<0||i+delta>=visible.length;
+    b.onclick=()=>{const a=order.indexOf(key),z=order.indexOf(visible[i+delta]);[order[a],order[z]]=[order[z],order[a]];draw()};
     controls.appendChild(b);
    }
    row.append(label,controls);list.appendChild(row);
@@ -71,6 +72,7 @@ function current(){return state.settings.find(x=>x.page_key===state.page&&x.lang
 async function load(){state=Object.assign(state,await request('/api/admin/seo'));render()}
 
 function initializeFavicon(root){
+if(window.canAccessAdminPage&&!window.canAccessAdminPage('favicon')){root.querySelector('#seo-favicon-file')?.closest('section')?.remove();return;}
 const faviconInput=root.querySelector('#seo-favicon-url');const faviconStatus=root.querySelector('#seo-favicon-status');const faviconPreview=root.querySelector('#seo-favicon-preview');
 function showFavicon(){faviconPreview.replaceChildren();if(faviconInput.value){const img=document.createElement('img');img.src=faviconInput.value.includes('/favicon-upload')?faviconInput.value+'?preview='+Date.now():faviconInput.value;img.alt='Favicon preview';img.width=48;img.height=48;img.style.marginTop='12px';faviconPreview.appendChild(img)}}
 request('/api/admin/seo/favicon').then(d=>{faviconInput.value=d.url||'';showFavicon()}).catch(e=>{faviconStatus.textContent=e.message});
@@ -125,6 +127,8 @@ root.querySelector('#seo-page').onchange=e=>{state.page=e.target.value;render()}
 }
 if(typeof originalGo==='function'){
  window.go=function(tab){
+  if(tab==='admins'||tab==='security')tab='masterAdmin';
+  if(window.canAccessAdminPage&&!window.canAccessAdminPage(tab))return;
   if(tab==='seo'||tab==='favicon'){if(!orderLoaded)loadOrder();openSeo(tab);return}
   if(tab==='arrange'){markTab('arrange');if(orderLoaded)renderArrange();else loadOrder().then(renderArrange);return}
   if(!orderLoaded)loadOrder();
