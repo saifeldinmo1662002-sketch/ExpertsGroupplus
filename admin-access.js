@@ -16,6 +16,7 @@ function allowed(user,method,path){
  if(p==='/api/admin/navigation')return method==='GET'||method==='HEAD'||(method==='PUT'&&has('arrange'));
  if(p==='/api/admin/dashboard')return has('overview')||has('leads');
  if(/^\/api\/admin\/admins(?:\/|$)/.test(p))return false;
+ if(p==='/api/admin/analytics/search-console'||p==='/api/admin/seo/search-console')return has('analytics');
  if(/^\/api\/admin\/seo\/favicon(?:\/|$)/.test(p))return has('favicon');
  if(/^\/api\/admin\/seo(?:\/|$)/.test(p))return has('seo');
  if(/^\/api\/admin\/content\/(reviews|operations|consultation)(?:\/|$)/.test(p))return has(p.split('/')[4]);
