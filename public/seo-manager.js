@@ -2,8 +2,7 @@
 const nav=document.querySelector('.admin-nav'); if(!nav)return;
 const seoButton=nav.querySelector('[data-tab="seo"]');
 const faviconButton=nav.querySelector('[data-tab="favicon"]');
-const arrangeButton=nav.querySelector('[data-tab="arrange"]');
-if(!seoButton||!faviconButton||!arrangeButton)return;
+if(!seoButton||!faviconButton)return;
 const defaultOrder=[...nav.querySelectorAll('button[data-tab]')].map(b=>b.dataset.tab);
 const originalGo=window.go;
 let savedOrder=null;
@@ -20,46 +19,53 @@ function applyOrder(order){
 async function loadOrder(){
  try{
   const result=await request('/api/admin/navigation');
-  if(Array.isArray(result.order)&&result.order.length===defaultOrder.length&&
-     new Set(result.order).size===defaultOrder.length&&
-     result.order.every(key=>defaultOrder.includes(key))){
-    savedOrder=result.order.slice();
-    applyOrder(savedOrder);
-  }
-  orderLoaded=true;
- }catch(err){/* Login may still be pending; retry after authentication. */}
+  if(Array.isArray(result.order)&&result.order.length===defaultOrder.length&&new Set(result.order).size===defaultOrder.length&&result.order.every(key=>defaultOrder.includes(key))){
+   savedOrder=result.order.slice();applyOrder(savedOrder);
+  }else{savedOrder=defaultOrder.slice();applyOrder(savedOrder)}
+  orderLoaded=true;return true;
+ }catch(err){return false}
 }
-function renderArrange(){
- const root=document.querySelector('#content');if(!root)return;
- const order=savedOrder?savedOrder.slice():defaultOrder.slice();
+window.mountAdminPageOrder=async function(root){
+ if(!root?.isConnected||!window.canAccessAdminPage?.('arrange'))return;
+ root.innerHTML='<p class="note">Loading sidebar order…</p>';
+ if(!await loadOrder()){
+  if(!root.isConnected)return;
+  root.innerHTML='<p class="note">Could not load the saved order.</p><button type="button" class="btn light small" data-order-retry>Retry</button>';
+  root.querySelector('[data-order-retry]').onclick=()=>window.mountAdminPageOrder(root);return;
+ }
+ if(!root.isConnected||!window.canAccessAdminPage?.('arrange'))return;
+ let order=savedOrder.slice(),busy=false,message='';
  const labels=new Map([...nav.querySelectorAll('[data-tab]')].map(el=>[el.dataset.tab,el.textContent.trim()]));
+ const visibleKeys=()=>order.filter(key=>window.canAccessAdminPage(key));
+ const dirty=()=>JSON.stringify(order)!==JSON.stringify(savedOrder);
  function draw(){
-  root.innerHTML='<div class="heading"><div><h1>Arrange admin pages</h1><p class="note">Move admin sidebar pages up or down and review the new order before saving. Public website pages are unchanged.</p></div></div>'+
-  '<section class="panel"><h2>Page order</h2><div id="arrange-list"></div><div class="actions" style="margin-top:20px"><button class="btn primary" id="arrange-save" type="button">Save order</button> <button class="btn light" id="arrange-reset" type="button">Discard changes</button> <button class="btn light" id="arrange-default" type="button">Restore default</button> <span id="arrange-status" class="note"></span></div></section>';
-  const list=root.querySelector('#arrange-list');
-  const visible=order.filter(key=>!window.canAccessAdminPage||window.canAccessAdminPage(key));
+  if(!root.isConnected)return;
+  root.innerHTML='<p class="note">Move the current sidebar pages up or down, then save. The order applies across the admin portal; website content and access permissions are unchanged.</p><div class="master-order-list" id="arrange-list"></div><div class="master-order-footer"><button class="btn primary" id="arrange-save" type="button">Save order</button><button class="btn light" id="arrange-reset" type="button">Discard changes</button><button class="btn light" id="arrange-default" type="button">Restore default</button></div><p class="note master-order-status" id="arrange-status" role="status"></p>';
+  const list=root.querySelector('#arrange-list'),visible=visibleKeys();
   visible.forEach((key,i)=>{
-   const row=document.createElement('div');
-   row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)';
+   const row=document.createElement('div');row.className='master-order-row';
+   const number=document.createElement('span');number.className='master-order-number';number.textContent=String(i+1).padStart(2,'0');
    const label=document.createElement('strong');label.textContent=labels.get(key)||key;
-   const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px';
-   for(const [delta,name] of [[-1,'↑ Up'],[1,'↓ Down']]){
-    const b=document.createElement('button');b.type='button';b.className='btn light small';b.textContent=name;b.disabled=i+delta<0||i+delta>=visible.length;
-    b.onclick=()=>{const a=order.indexOf(key),z=order.indexOf(visible[i+delta]);[order[a],order[z]]=[order[z],order[a]];draw()};
-    controls.appendChild(b);
+   const controls=document.createElement('div');controls.className='master-order-controls';
+   for(const [delta,arrow,word] of [[-1,'↑','up'],[1,'↓','down']]){
+    const button=document.createElement('button');button.type='button';button.className='btn light small';button.textContent=arrow;button.title='Move '+label.textContent+' '+word;button.setAttribute('aria-label',button.title);button.disabled=busy||i+delta<0||i+delta>=visible.length;
+    button.onclick=()=>{const a=order.indexOf(key),z=order.indexOf(visible[i+delta]);[order[a],order[z]]=[order[z],order[a]];message='Unsaved changes';draw();const next=root.querySelectorAll('.master-order-controls')[i+delta]?.children[delta<0?0:1];next?.focus()};controls.append(button);
    }
-   row.append(label,controls);list.appendChild(row);
+   row.append(number,label,controls);list.append(row);
   });
-  root.querySelector('#arrange-save').onclick=async()=>{
-   const status=root.querySelector('#arrange-status');status.textContent='Saving…';
-   try{await request('/api/admin/navigation',{method:'PUT',body:JSON.stringify({order})});savedOrder=order.slice();applyOrder(savedOrder);status.textContent='Saved. Your admin sidebar now uses this order.'}
-   catch(err){status.textContent=err.message}
+  const save=root.querySelector('#arrange-save'),reset=root.querySelector('#arrange-reset'),restore=root.querySelector('#arrange-default');
+  root.querySelector('#arrange-status').textContent=message;save.disabled=busy||!dirty();reset.disabled=busy||!dirty();restore.disabled=busy;
+  save.onclick=async()=>{
+   if(busy||!dirty()||!window.canAccessAdminPage('arrange'))return;
+   busy=true;message='Saving…';draw();
+   try{const result=await request('/api/admin/navigation',{method:'PUT',body:JSON.stringify({order})});savedOrder=result.order.slice();order=savedOrder.slice();applyOrder(savedOrder);message='Saved. The admin sidebar has been updated.'}
+   catch(err){message=err.message}finally{busy=false;draw()}
   };
-  root.querySelector('#arrange-reset').onclick=()=>{order.splice(0,order.length,...(savedOrder||defaultOrder));draw()};
-  root.querySelector('#arrange-default').onclick=()=>{order.splice(0,order.length,...defaultOrder);draw()};
+  reset.onclick=()=>{order=savedOrder.slice();message='Unsaved changes discarded.';draw()};
+  restore.onclick=()=>{const visibleSet=new Set(visibleKeys()),defaults=defaultOrder.filter(key=>visibleSet.has(key));let i=0;order=order.map(key=>visibleSet.has(key)?defaults[i++]:key);message=dirty()?'Default order loaded. Save to apply.':'Already in default order.';draw()};
  }
  draw();
-}
+};
 function openSeo(tab){
  markTab(tab);
  if(tab==='favicon'){renderFaviconPage();return;}
@@ -130,7 +136,6 @@ if(typeof originalGo==='function'){
   tab=window.normalizeAdminTab?.(tab)||tab;
   if(window.canAccessAdminPage&&!window.canAccessAdminPage(tab))return;
   if(tab==='seo'||tab==='favicon'){if(!orderLoaded)loadOrder();openSeo(tab);return}
-  if(tab==='arrange'){markTab('arrange');if(orderLoaded)renderArrange();else loadOrder().then(renderArrange);return}
   if(!orderLoaded)loadOrder();
   return originalGo(tab);
  };

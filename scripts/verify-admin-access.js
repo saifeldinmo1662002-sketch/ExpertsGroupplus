@@ -30,4 +30,17 @@ new vm.Script(server);new vm.Script(fs.readFileSync('public/seo-manager.js','utf
 assert(html.includes('id="masterAdminSection"'));assert(html.includes('name="pages"'));
 assert(server.includes("app.patch('/api/admin/admins/:id/pages',requireOwner"));
 assert(server.includes("status='approved' RETURNING id,page_access"));
+const navMarkup=html.slice(html.indexOf('<nav class="admin-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="admin-nav"')));
+const keys=[...navMarkup.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(keys,['overview','seo','favicon','leads','analytics','websiteEdit','masterAdmin']);
+assert(html.includes('id="masterArrangeSection"'));assert(html.includes('window.mountAdminPageOrder(mount)'));assert(html.includes("tab==='arrange')return 'masterAdmin'"));
+const navCode=server.slice(server.indexOf('const ADMIN_NAVIGATION_KEYS='),server.indexOf("app.get('/api/admin/navigation'"));
+const normalize=order=>JSON.parse(vm.runInNewContext(navCode+';JSON.stringify(normalizeAdminNavigation(order))',{order}));
+assert.deepEqual(normalize([]),keys);
+assert.deepEqual(normalize(['arrange','analytics','reviews','operations','leads','overview','favicon','seo','masterAdmin']),['analytics','websiteEdit','leads','overview','favicon','seo','masterAdmin']);
+assert.deepEqual(normalize(['masterAdmin','websiteEdit','seo','favicon','leads','analytics','overview']),['masterAdmin','websiteEdit','seo','favicon','leads','analytics','overview']);
+assert(a.allowed({role:'admin',page_access:['arrange']},'PUT','/api/admin/navigation'));
+assert(!a.allowed({role:'admin',page_access:['reviews']},'PUT','/api/admin/navigation'));
+const seoSource=fs.readFileSync('public/seo-manager.js','utf8');
+assert(seoSource.includes('window.mountAdminPageOrder=async function(root)'));assert(!seoSource.includes('!arrangeButton'));
 console.log('ADMIN_PAGE_PERMISSIONS_AND_SCRIPT_SYNTAX_PASSED');
