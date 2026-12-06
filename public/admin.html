@@ -601,6 +601,8 @@ async function analytics(){
   const dateParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=k=>dateParts.find(x=>x.type===k).value;
   const daily=analyticsDaySeries(d.daily||[],days,part('year')+'-'+part('month')+'-'+part('day'));
   const pages=d.pages||[],buttons=d.buttons||[];
+  const knownPages=['en','ar'].flatMap(lang=>['','about','training','consultation','operations','bpo','contact'].map(page=>'/'+lang+'/'+page)).concat('/CRM');
+  const pageChoices=[...new Set([...knownPages,...pages.map(row=>row.page_path).filter(Boolean)])];
   const metricOptions=[['page_views','Page views'],['visitors','Visitors'],['conversions','Conversions']];
   const stat=(label,value,extra='')=>'<div class="stat dash-kpi"><span class="muted">'+esc(label)+'</span><b>'+esc(value)+'</b>'+extra+'</div>';
   const buttonList=buttons.length?'<div class="dash-click-list">'+buttons.map(x=>'<div><span><strong>'+esc(x.button)+'</strong><small>'+esc(x.page_path||'—')+'</small></span><b>'+fmt(x.presses)+'</b></div>').join('')+'</div>':'<p class="note">No button presses recorded.</p>';
@@ -614,7 +616,7 @@ async function analytics(){
    '<div class="cards analytics-stats dash-kpis">'+stat('Unique visitors',fmt(m.visitors))+stat('Visits',fmt(m.visits))+stat('Page views',fmt(m.page_views))+stat('Average active time',duration(m.average_visit_ms))+buttonCard+stat('Contact conversions',fmt(m.conversions))+stat('Conversion rate',Number(m.conversion_rate||0).toFixed(1)+'%')+'</div>'+
    '<div class="dash-main">'+
    '<section class="panel dash-panel"><div class="dash-section-head"><div><h2>Daily visitor activity</h2><p class="note">Traffic and historical performance over the selected period.</p></div><select id="dash-trend-metric" aria-label="Chart metric">'+metricOptions.map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div><div id="dash-daily-chart"></div>'+analyticsAudience(d.audience||[])+'</section>'+
-   '<section class="panel dash-panel"><div class="dash-section-head"><div><h2>Page performance</h2><p class="note">Select a page or review site-wide averages.</p></div><select id="dash-page-select" aria-label="Website page"><option value="all">All pages</option>'+pages.map(x=>'<option value="'+esc(x.page_path)+'">'+esc(x.page_path)+'</option>').join('')+'</select></div><div id="dash-page-metrics" class="dash-page-metrics"></div><p id="dash-page-note" class="note"></p></section>'+
+   '<section class="panel dash-panel"><div class="dash-section-head"><div><h2>Page performance</h2><p class="note">Select a page or review site-wide averages.</p></div><select id="dash-page-select" aria-label="Website page"><option value="all">All pages</option>'+pageChoices.map(path=>'<option value="'+esc(path)+'">'+esc(path)+'</option>').join('')+'</select></div><div id="dash-page-metrics" class="dash-page-metrics"></div><p id="dash-page-note" class="note"></p></section>'+
    analyticsReport('google-search','Google Search Console','Search clicks and impressions','<div id="analytics-google-search"><p class="note">Open this report to load Google search metrics.</p></div>')+
    analyticsReport('sources','Traffic sources and campaigns','Where visitors come from',analyticsTable(d.sources||[],[['source','Source'],['medium','Medium'],['campaign','Campaign'],['sessions','Visits'],['visitors','Visitors']]))+
    analyticsReport('activity','Recent activity',fmt(total)+' matching events',activityBody)+
@@ -623,8 +625,8 @@ async function analytics(){
   root.querySelector('#dash-refresh').onclick=()=>analytics();
   const trend=root.querySelector('#dash-trend-metric');trend.value=metricOptions.some(x=>x[0]===window.analyticsTrendMetric)?window.analyticsTrendMetric:'page_views';
   const drawTrend=()=>{window.analyticsTrendMetric=trend.value;root.querySelector('#dash-daily-chart').innerHTML=analyticsLineChart(daily,trend.value,metricOptions.find(x=>x[0]===trend.value)[1])};trend.onchange=drawTrend;drawTrend();
-  const selector=root.querySelector('#dash-page-select');selector.value=pages.some(x=>x.page_path===window.analyticsSelectedPage)?window.analyticsSelectedPage:'all';
-  const drawPage=()=>{const key=selector.value,p=analyticsPageMetrics(pages,m,key,days);window.analyticsSelectedPage=key;if(!p)return;
+  const selector=root.querySelector('#dash-page-select');selector.value=pageChoices.includes(window.analyticsSelectedPage)?window.analyticsSelectedPage:'all';
+  const drawPage=()=>{const key=selector.value,p=analyticsPageMetrics(pages,m,key,days);window.analyticsSelectedPage=key;if(!p){root.querySelector('#dash-page-metrics').innerHTML='<div style="grid-column:1/-1"><span>No recorded page views</span><strong>0</strong></div>';root.querySelector('#dash-page-note').textContent='No page-view data for '+key+' in the selected date range.';return;}
    const metric=(label,value)=>'<div><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>';
    root.querySelector('#dash-page-metrics').innerHTML=metric('Total page views',fmt(p.views))+metric('Average views / day',p.dailyViews.toFixed(1))+metric('Average active time / view',p.hasViews?duration(p.averageMs):'—')+metric(key==='all'?'Average views / recorded page':'Total active time',key==='all'?(p.pageCount?p.averagePerPage.toFixed(1):'—'):duration(p.engaged));
    root.querySelector('#dash-page-note').textContent=key==='all'?'All recorded pages · '+p.pageCount+' distinct paths · active time is weighted by page views.':'Performance for '+key+' · selected date range. Active time measures recorded engagement, not total elapsed time.';
