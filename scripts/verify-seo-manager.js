@@ -13,4 +13,38 @@ const fixture='<html lang="en"><head><title>Old</title><meta name="description" 
 const result=applyCrmSeo(fixture,{seo_title:'New & better CRM',meta_description:'Updated description',robots_directive:'noindex,follow'},'https://www.expertsgp.com/favicon-upload');
 assert.equal((result.match(/<title>/g)||[]).length,1);assert(result.includes('<title>New &amp; better CRM</title>'));assert(result.includes('content="Updated description"'));assert(result.includes('content="noindex,follow"'));assert(result.includes('href="https://www.expertsgp.com/CRM"'));assert(result.includes('href="https://www.expertsgp.com/favicon-upload"'));assert(result.includes('<script src="/CRM/landing.js"></script>'));assert(result.includes('<body>Original CRM content</body>'));assert(!result.includes('upstream.invalid'));assert(!result.includes('content="Old"'));assert(applyCrmSeo(fixture).includes(DEFAULTS.title));
 assert(ui.includes('seoRecommendations.en.crm'));assert(ui.includes("state.page==='crm'?location.origin+'/CRM'"));assert(server.includes("['crm','CRM landing page']"));assert(proxy.includes('applyCrmSeo(htmlOrScript, req.egpCrmSeo, req.egpCrmFavicon)'));assert(init.includes("VALUES('crm','en',$1,$2,$3,$4,$1,$2) ON CONFLICT(page_key,language) DO NOTHING"));
+// Run the actual SEO renderer and its change handlers against a minimal DOM harness.
+const section=ui.slice(ui.indexOf('const seoRecommendations='),ui.indexOf("if(typeof originalGo==='function')"));
+const harness=String.raw`
+let nodes={},markup='';
+const root={querySelector(selector){return nodes[selector]},querySelectorAll(){return []},set innerHTML(value){
+ markup=value;nodes={};
+ const node=(value='')=>({value,disabled:false,textContent:'',innerHTML:'',addEventListener(type,fn){this[type]=fn},closest(){return {insertAdjacentHTML(){}}},add(option){this.value=option.value},querySelector(){return {disabled:false}}});
+ for(const id of ['seo-page','seo-language','seo-status','seo-tc','seo-dc','seo-preview-title','seo-preview-desc','seo-checks','seo-use-recommendation'])nodes['#'+id]=node();
+ const decode=s=>s.replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+ const formFields={};for(const name of ['seo_title','meta_description','focus_keyword','additional_keywords','robots_directive','canonical_url','seo_notes']){
+  const input=value.match(new RegExp('<input name="'+name+'"[^>]*value="([^"]*)"'));
+  const area=value.match(new RegExp('<textarea name="'+name+'"[^>]*>([\\\\s\\\\S]*?)</textarea>'));
+  formFields[name]=node(decode(input?.[1]||area?.[1]||''));
+ }
+ nodes['#seo-form']={querySelector(selector){const m=selector.match(/name="([^"]+)"/);return m?formFields[m[1]]:node()},addEventListener(type,fn){this[type]=fn}};
+ }};
+const document={querySelector:()=>root},window={canAccessAdminPage:()=>false,confirm:()=>true},location={origin:'https://www.expertsgp.com'};
+const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+const state={page:'home',language:'en',pages:[{key:'home',label:'Home'},{key:'about',label:'About'},{key:'crm',label:'CRM landing page'}],settings:[{page_key:'crm',language:'en',seo_title:'Custom CRM saved title',meta_description:'Custom CRM saved description'}]};
+`;
+const run=vm.runInNewContext(harness+section+String.raw`
+render();
+nodes['#seo-page'].value='crm';nodes['#seo-page'].change();
+if(state.page!=='crm'||state.language!=='en'||!nodes['#seo-language'].disabled||!markup.includes('https://www.expertsgp.com/CRM')||nodes['#seo-preview-title'].textContent!=='Custom CRM saved title')throw Error('CRM selection did not refresh every SEO section');
+nodes['#seo-use-recommendation'].onclick();
+if(nodes['#seo-preview-title'].textContent!==seoRecommendations.en.crm[0])throw Error('Wrong CRM recommendation');
+nodes['#seo-page'].value='about';nodes['#seo-page'].change();
+if(state.page!=='about'||nodes['#seo-language'].disabled||!markup.includes('/en/about'))throw Error('Switch back to website failed');
+nodes['#seo-language'].value='ar';nodes['#seo-language'].change();
+if(state.language!=='ar'||!markup.includes('/ar/about'))throw Error('Arabic selection failed');
+nodes['#seo-page'].value='crm';nodes['#seo-page'].change();
+if(state.language!=='en'||!nodes['#seo-language'].disabled||nodes['#seo-preview-title'].textContent!=='Custom CRM saved title')throw Error('Switch from Arabic to CRM failed');
+true;
+`);assert.equal(run,true);
 console.log('SEO_MANAGER_LAYOUT_AND_METADATA_CHECKS_PASSED');
