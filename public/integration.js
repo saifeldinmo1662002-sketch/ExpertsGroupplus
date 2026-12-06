@@ -7,21 +7,24 @@
     const hash=location.hash.replace(/^#/, '');return {lang:m?m[1]:(document.documentElement.lang==='ar'?'ar':'en'),page:m&&m[2]?m[2]:(pageNames.includes(hash)?hash:'home')};
   };
   const pathFor = (lang,page) => `/${lang}/${page==='home'?'':page}`.replace(/\/$/,'/') ;
-  function updateSeo(lang,page){
-    const meta={
-      home:['Experts Group Plus | Managed Business Services','Integrated training, consulting, operations and BPO services for growing businesses.'],
-      about:['About Experts Group Plus | Our Company','Learn about Experts Group Plus, our approach, service model and business capabilities.'],
-      training:['Corporate Training Services | Experts Group Plus','Practical employee, department and management training programs for business performance.'],
-      consultation:['Business Consultation & Strategy | Experts Group Plus','Business diagnostics, operational strategy and advisory services for sustainable growth.'],
-      operations:['Business Operations Services | Experts Group Plus','Specialist operational services across marketing, creative, technology and corporate functions.'],
-      bpo:['Business Process Outsourcing | Experts Group Plus','Scalable customer support, sales support and back-office outsourcing solutions.'],
-      contact:['Contact Experts Group Plus | Start a Conversation','Contact Experts Group Plus to discuss training, consulting, operations and outsourcing.']
-    };
-    const arMeta={home:['خبراء جروب بلس | حلول متكاملة للأعمال','حلول متكاملة في التدريب والاستشارات والعمليات وخدمات التعهيد لدعم نمو الشركات.'],about:['من نحن | خبراء جروب بلس','تعرّف على خبراء جروب بلس ومنهجية العمل والخدمات التي نقدمها للشركات.'],training:['التدريب المؤسسي | خبراء جروب بلس','برامج تدريب عملية للموظفين والإدارات والقيادات لتحسين أداء الأعمال.'],consultation:['الاستشارات الإدارية والاستراتيجية | خبراء جروب بلس','تشخيص الأعمال وتطوير الاستراتيجيات وتحسين العمليات لتحقيق نمو مستدام.'],operations:['خدمات العمليات | خبراء جروب بلس','خدمات تشغيل متخصصة في التسويق والإبداع والتقنية والوظائف المؤسسية.'],bpo:['خدمات تعهيد العمليات التجارية | خبراء جروب بلس','حلول مرنة لدعم العملاء والمبيعات والعمليات الإدارية والمساندة.'],contact:['تواصل مع خبراء جروب بلس','تواصل مع فريق خبراء جروب بلس لمناقشة خدماتنا.']};const p=(lang==='ar'?arMeta:meta)[page]||meta.home;document.title=p[0];
-    let d=document.querySelector('meta[name="description"]');if(!d){d=document.createElement('meta');d.name='description';document.head.appendChild(d)}d.content=p[1];
-    let c=document.querySelector('link[rel="canonical"]');if(!c){c=document.createElement('link');c.rel='canonical';document.head.appendChild(c)}c.href=location.origin+pathFor(lang,page);
-    [['en','en'],['ar','ar'],['x-default','en']].forEach(([hreflang,l])=>{let el=document.querySelector(`link[rel="alternate"][hreflang="${hreflang}"]`);if(!el){el=document.createElement('link');el.rel='alternate';el.hreflang=hreflang;document.head.appendChild(el)}el.href=location.origin+pathFor(l,page)});
-    document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';[['og:title',p[0]],['og:description',p[1]],['og:url',location.origin+pathFor(lang,page)]].forEach(([prop,value])=>{let el=document.querySelector(`meta[property="${prop}"]`);if(!el){el=document.createElement('meta');el.setAttribute('property',prop);document.head.appendChild(el)}el.content=value});
+  let seoRequestVersion=0;
+  const initialSeoRoute=routeInfo();
+  let currentSeoRoute=initialSeoRoute.lang+'/'+initialSeoRoute.page;
+  function setSeoMeta(attr,key,value){let el=document.querySelector('meta['+attr+'="'+key+'"]');if(!value){el?.remove();return}if(!el){el=document.createElement('meta');el.setAttribute(attr,key);document.head.appendChild(el)}el.content=value}
+  async function updateSeo(lang,page){
+    const key=lang+'/'+page,version=++seoRequestVersion;
+    // Initial response already has the authoritative published server metadata.
+    if(key===currentSeoRoute)return;
+    try{
+      const response=await fetch('/api/public/seo/'+lang+'/'+page,{cache:'no-store'});if(!response.ok)return;
+      const data=await response.json();if(version!==seoRequestVersion)return;
+      document.title=data.title;
+      setSeoMeta('name','description',data.description);setSeoMeta('name','robots',data.robots);
+      let canonical=document.querySelector('link[rel="canonical"]');if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical)}canonical.href=data.canonical;
+      [['en','en'],['ar','ar'],['x-default','en']].forEach(([hreflang,l])=>{let el=document.querySelector('link[rel="alternate"][hreflang="'+hreflang+'"]');if(!el){el=document.createElement('link');el.rel='alternate';el.hreflang=hreflang;document.head.appendChild(el)}el.href=location.origin+pathFor(l,page)});
+      setSeoMeta('property','og:title',data.title);setSeoMeta('property','og:description',data.description);setSeoMeta('property','og:url',data.canonical);setSeoMeta('property','og:image',data.image);setSeoMeta('property','og:locale',lang==='ar'?'ar_EG':'en_US');setSeoMeta('property','og:locale:alternate',lang==='ar'?'en_US':'ar_EG');setSeoMeta('name','twitter:title',data.title);setSeoMeta('name','twitter:description',data.description);
+      currentSeoRoute=key;
+    }catch(e){/* Retain the last published metadata if a request fails. */}
   }
   function showPage(page){if(!pageNames.includes(page))page='home';document.querySelectorAll('.page-view').forEach(view=>view.classList.add('hidden'));const target=document.getElementById('view-'+page);if(target)target.classList.remove('hidden');document.querySelectorAll('.nav-link').forEach(btn=>btn.classList.remove('text-brand-blue','dark:text-brand-gold'));const active=document.getElementById('nav-btn-'+page);if(active)active.classList.add('text-brand-blue','dark:text-brand-gold');window.scrollTo({top:0,behavior:'auto'});return page;}
   function route(lang,page,replace=false){if(!pageNames.includes(page))page='home';const url=pathFor(lang,page);history[replace?'replaceState':'pushState']({page,lang},'',url);showPage(page);document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';try{localStorage.setItem('eg_language',lang)}catch(e){}updateSeo(lang,page);if(typeof window.egApplyTranslations==='function')window.egApplyTranslations(lang,false);}
@@ -208,7 +211,7 @@
     });
   });
   document.addEventListener('DOMContentLoaded',()=>{
-    const r=routeInfo();route(r.lang,r.page,true);updateSeo(r.lang,r.page);
+    const r=routeInfo();route(r.lang,r.page,true);
     loadPublicContent();refineArabic();
     const observer=new MutationObserver(records=>{if(document.documentElement.lang==='ar')records.forEach(rec=>rec.addedNodes.forEach(node=>{if(node.nodeType===1&&!node.closest('[data-eg-editor-ui]'))refineArabic(node)}));if(records.some(rec=>!rec.target.closest?.('[data-eg-editor-ui]')))applyLinks();});observer.observe(document.body,{childList:true,subtree:true});
   });

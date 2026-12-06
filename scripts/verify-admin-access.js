@@ -43,4 +43,5 @@ assert(a.allowed({role:'admin',page_access:['arrange']},'PUT','/api/admin/naviga
 assert(!a.allowed({role:'admin',page_access:['reviews']},'PUT','/api/admin/navigation'));
 const seoSource=fs.readFileSync('public/seo-manager.js','utf8');
 assert(seoSource.includes('window.mountAdminPageOrder=async function(root)'));assert(!seoSource.includes('!arrangeButton'));
+assert(a.allowed({role:'admin',page_access:['analytics']},'GET','/api/admin/analytics/search-console'));assert(!a.allowed({role:'admin',page_access:['seo']},'GET','/api/admin/analytics/search-console'));
 console.log('ADMIN_PAGE_PERMISSIONS_AND_SCRIPT_SYNTAX_PASSED');

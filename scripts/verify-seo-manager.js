@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const ui=fs.readFileSync('public/seo-manager.js','utf8'),html=fs.readFileSync('public/admin.html','utf8'),server=fs.readFileSync('server.js','utf8'),client=fs.readFileSync('public/integration.js','utf8');
+for(const source of [ui,server,client])new vm.Script(source);
+assert(ui.includes('seo-top-grid'));assert(ui.includes('Google search preview'));assert(ui.includes('View on Google'));
+assert(!ui.includes('/api/admin/seo/search-console'));assert(!ui.includes('name="social_title"'));assert(!ui.includes('name="social_description"'));
+assert(ui.includes('name="robots_directive"'));assert(ui.includes('name="canonical_url"'));assert(ui.includes('name="seo_notes"'));
+assert(server.includes('const socialTitle=title;const socialDescription=desc;'));assert(server.includes('title,description,image||null'));assert(server.includes('b.social_image??old.social_image'));
+assert(html.includes('/api/admin/analytics/search-console'));assert(client.includes('/api/public/seo/'));assert(client.includes('if(key===currentSeoRoute)return'));
+console.log('SEO_MANAGER_LAYOUT_AND_METADATA_CHECKS_PASSED');

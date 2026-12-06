@@ -251,6 +251,15 @@ app.get('/sitemap.xml',(req,res)=>{
  res.set('Cache-Control','public, max-age=3600').type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+urls+'<url><loc>'+SITE_URL+'/CRM</loc><changefreq>weekly</changefreq><priority>0.8</priority></url></urlset>');
 });
 
+// Published metadata for client-side page navigation; no internal notes.
+app.get('/api/public/seo/:language/:page',async(req,res)=>{
+ try{
+  const {language,page}=req.params;if(!['en','ar'].includes(language)||!allowedPages.has(page))return res.status(404).json({error:'Page not found.'});
+  const [defaultTitle,defaultDescription]=(language==='ar'?pageMetaAr:pageMeta)[page];
+  const q=await pool.query('SELECT seo_title,meta_description,canonical_url,robots_directive,social_image FROM seo_page_settings WHERE page_key=$1 AND language=$2',[page,language]),x=q.rows[0]||{};
+  res.set('Cache-Control','no-store').json({title:x.seo_title||defaultTitle,description:x.meta_description||defaultDescription,canonical:safeUrl(x.canonical_url)||SITE_URL+canonicalPath(language,page),robots:x.robots_directive||'index,follow,max-image-preview:large',image:x.social_image||''});
+ }catch(e){res.status(503).json({error:'Could not load published SEO.'})}
+});
 // Public content consumed by the bilingual website.
 app.get('/api/public/content',async(req,res)=>{try{
  const [items,links]=await Promise.all([pool.query('SELECT content_type,item_key,data FROM content_items ORDER BY sort_order,id'),pool.query('SELECT link_key,url FROM site_links')]);
