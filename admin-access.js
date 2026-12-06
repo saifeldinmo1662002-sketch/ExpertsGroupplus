@@ -1,5 +1,5 @@
 'use strict';
-const PAGES=Object.freeze(['overview','seo','favicon','arrange','reviews','operations','consultation','leads','profileRequests','analytics','profilePdfs','links']);
+const PAGES=Object.freeze(['seo','favicon','arrange','reviews','operations','consultation','leads','profileRequests','analytics','profilePdfs','links']);
 function pagesFor(user){
  if(!user)return [];
  if(user.role==='owner')return [...PAGES];
@@ -14,7 +14,7 @@ function allowed(user,method,path){
  const p=path.toLowerCase().replace(/\/+$/,'');
  const pages=pagesFor(user),has=k=>pages.includes(k);
  if(p==='/api/admin/navigation')return method==='GET'||method==='HEAD'||(method==='PUT'&&has('arrange'));
- if(p==='/api/admin/dashboard')return has('overview')||has('leads');
+ if(p==='/api/admin/dashboard')return has('leads');
  if(/^\/api\/admin\/admins(?:\/|$)/.test(p))return false;
  if(p==='/api/admin/analytics/search-console'||p==='/api/admin/seo/search-console')return has('analytics');
  if(/^\/api\/admin\/seo\/favicon(?:\/|$)/.test(p))return has('favicon');
