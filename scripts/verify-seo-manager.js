@@ -24,7 +24,7 @@ const root={querySelector(selector){return nodes[selector]},querySelectorAll(){r
  const decode=s=>s.replace(/&quot;/g,'"').replace(/&amp;/g,'&');
  const formFields={};for(const name of ['seo_title','meta_description','focus_keyword','additional_keywords','robots_directive','canonical_url','seo_notes']){
   const input=value.match(new RegExp('<input name="'+name+'"[^>]*value="([^"]*)"'));
-  const area=value.match(new RegExp('<textarea name="'+name+'"[^>]*>([\\\\s\\\\S]*?)</textarea>'));
+  const area=value.match(new RegExp('<textarea name="'+name+'"[^>]*>([\\s\\S]*?)</textarea>'));
   formFields[name]=node(decode(input?.[1]||area?.[1]||''));
  }
  nodes['#seo-form']={querySelector(selector){const m=selector.match(/name="([^"]+)"/);return m?formFields[m[1]]:node()},addEventListener(type,fn){this[type]=fn}};
@@ -36,9 +36,9 @@ const state={page:'home',language:'en',pages:[{key:'home',label:'Home'},{key:'ab
 const run=vm.runInNewContext(harness+section+String.raw`
 render();
 nodes['#seo-page'].value='crm';nodes['#seo-page'].change();
-if(state.page!=='crm'||state.language!=='en'||!nodes['#seo-language'].disabled||!markup.includes('https://www.expertsgp.com/CRM')||nodes['#seo-preview-title'].textContent!=='Custom CRM saved title')throw Error('CRM selection did not refresh every SEO section');
+if(state.page!=='crm'||state.language!=='en'||!nodes['#seo-language'].disabled||!markup.includes('https://www.expertsgp.com/CRM')||nodes['#seo-preview-title'].textContent!=='Custom CRM saved title'||nodes['#seo-preview-desc'].textContent!=='Custom CRM saved description')throw Error('CRM selection did not refresh every SEO section');
 nodes['#seo-use-recommendation'].onclick();
-if(nodes['#seo-preview-title'].textContent!==seoRecommendations.en.crm[0])throw Error('Wrong CRM recommendation');
+if(nodes['#seo-preview-title'].textContent!==seoRecommendations.en.crm[0]||nodes['#seo-preview-desc'].textContent!==seoRecommendations.en.crm[1])throw Error('Wrong CRM recommendation');
 nodes['#seo-page'].value='about';nodes['#seo-page'].change();
 if(state.page!=='about'||nodes['#seo-language'].disabled||!markup.includes('/en/about'))throw Error('Switch back to website failed');
 nodes['#seo-language'].value='ar';nodes['#seo-language'].change();
