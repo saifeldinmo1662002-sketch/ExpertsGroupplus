@@ -299,11 +299,15 @@ html[dir=rtl] #hero-trust-strip summary > span {text-align:right}
 header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="page"] {color:#846826!important}
 .dark header .nav-link[aria-current="page"],.dark #mobile-nav-drawer button[aria-current="page"] {color:#dfc87b!important}
 </style>
-<style id="eg-static-header">
-/* Full-width navigation in normal document flow; no scroll-driven layout changes. */
-#site-header-shell {position:relative;z-index:40;flex:0 0 auto;width:100%}
-#site-header {position:relative;width:100%;margin:0;border-radius:0;background:#fff;border:0!important;border-bottom:1px solid #e2e8f0!important;box-shadow:0 2px 8px rgba(8,14,31,.04)}
-.dark #site-header {background:#080e1f;border-bottom-color:#263248!important}
+<style id="eg-fixed-header">
+/* Fixed, full-width navigation with a reserved layout slot and no morphing. */
+#site-header-shell {position:relative;z-index:40;flex:0 0 73px;height:73px;width:100%}
+#site-header {position:fixed;top:0;inset-inline:0;width:100%;margin:0;border-radius:0;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0!important;border-bottom:1px solid rgba(148,163,184,.26)!important;box-shadow:0 2px 8px rgba(8,14,31,.04)}
+.dark #site-header {background:rgba(8,14,31,.9);border-bottom-color:rgba(148,163,184,.2)!important}
+#site-header .site-reading-progress {position:absolute;inset-inline:0;bottom:-1px;height:2px;pointer-events:none;overflow:hidden}
+#site-header .site-reading-progress span {display:block;width:100%;height:100%;background:#c2a74d;transform:scaleX(var(--reading-progress,0));transform-origin:left center}
+html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right center}
+@media(prefers-reduced-motion:reduce){#site-header .site-reading-progress {display:none}}
 #site-header > .max-w-7xl {max-width:1440px;width:100%;padding-inline:clamp(18px,2.3vw,38px)}
 #site-header .site-header-row {height:72px;gap:clamp(8px,1.5vw,24px)}
 #site-header .site-header-brand {align-items:center;gap:9px;min-width:max-content;flex:0 0 auto;line-height:1}
@@ -319,6 +323,7 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
   #site-header > .max-w-7xl {padding-inline:20px}
 }
 @media(max-width:1023px){
+  #site-header-shell {height:65px;flex-basis:65px}
   #site-header > .max-w-7xl {padding-inline:13px}
   #site-header .site-header-row {height:64px}
   #site-header .site-header-brand {gap:6px}
@@ -337,8 +342,6 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
   #site-header .site-header-row > div:last-child > button {padding:7px}
   #site-header #language-toggle-mobile {padding-inline:7px}
 }
-/* The quote summary no longer needs to clear a sticky site header. */
-#bpo-quote-builder {--bpo-sticky-top:10px!important}
 </style>
 <style id="eg-sitewide-motion">
 /* Brief, purposeful feedback; no permanent motion outside the hero. */
@@ -580,6 +583,7 @@ header .nav-link[aria-current="page"],#mobile-nav-drawer button[aria-current="pa
         </div>
       </div>
     </div>
+    <div class="site-reading-progress" aria-hidden="true"><span></span></div>
   </header>
 </div>
 
@@ -2888,6 +2892,26 @@ window.addEventListener('load', () => {
       observer.observe(card);
     });
   }
+  // Gold reading progress; no header geometry changes on scroll.
+  const progress = document.querySelector('.site-reading-progress');
+  let scrollFrame = 0;
+  function updateProgress() {
+    scrollFrame = 0;
+    if (!progress) return;
+    const root = document.scrollingElement || document.documentElement;
+    const range = root.scrollHeight - root.clientHeight;
+    const fraction = range > 0 ? Math.max(0, Math.min(1, root.scrollTop / range)) : 0;
+    progress.style.setProperty('--reading-progress', String(fraction));
+  }
+  function requestProgress() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateProgress);
+  }
+  window.addEventListener('scroll',requestProgress,{passive:true});
+  window.addEventListener('resize',requestProgress,{passive:true});
+  window.addEventListener('pageshow',requestProgress);
+  if ('ResizeObserver' in window) new ResizeObserver(requestProgress).observe(document.body);
+  requestProgress();
+
   // Select a few meaningful blocks per page. No hidden content or layout shifts.
   const panelGroups = [
     '#view-about .eg-about-intro-panel',
