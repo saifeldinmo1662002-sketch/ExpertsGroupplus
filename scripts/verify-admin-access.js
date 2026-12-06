@@ -22,6 +22,7 @@ assert(!a.allowed(none,'PUT','/api/admin/navigation'));
 assert(a.allowed({role:'admin',page_access:['seo']},'GET','/api/admin/seo'));
 assert(!a.allowed({role:'admin',page_access:['seo']},'PUT','/api/admin/seo/favicon/'));
 assert(a.allowed({role:'admin',page_access:['leads']},'GET','/api/admin/dashboard'));
+const reviewsOnly={role:'admin',page_access:['reviews']};assert(a.allowed(reviewsOnly,'POST','/api/admin/content/reviews'));assert(a.allowed(reviewsOnly,'PUT','/api/admin/content/reviews/example'));assert(a.allowed(reviewsOnly,'DELETE','/api/admin/content/reviews/example'));assert(!a.allowed(reviewsOnly,'POST','/api/admin/content/operations'));assert(!a.allowed(none,'POST','/api/admin/content/reviews'));
 const operationsOnly={role:'admin',page_access:['operations']};assert(a.allowed(operationsOnly,'PUT','/api/admin/content/operations/example'));assert(!a.allowed(operationsOnly,'PUT','/api/admin/content/consultation/example'));assert(!a.allowed(operationsOnly,'PUT','/api/admin/links/example'));assert(!a.allowed(operationsOnly,'PUT','/api/admin/profile-downloads/home_en'));
 const html=fs.readFileSync('public/admin.html','utf8'),server=fs.readFileSync('server.js','utf8');
 for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);

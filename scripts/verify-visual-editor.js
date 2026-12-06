@@ -4,8 +4,18 @@ for(const file of ['public/visual-site-editor.js','public/integration.js','serve
 for(const file of ['public/admin.html','public-site.html']){const source=fs.readFileSync(file,'utf8');for(const m of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){if(m[1].trim())new vm.Script(m[1],{filename:file})}}
 const site=fs.readFileSync('public-site.html','utf8'),admin=fs.readFileSync('public/admin.html','utf8'),server=fs.readFileSync('server.js','utf8'),editor=fs.readFileSync('public/visual-site-editor.js','utf8');
 assert(site.includes('data-visual-content="operations"'));assert(site.includes("card.dataset.visualContent='consultation'"));
-assert(admin.includes('Website Edit'));assert(!/data-tab="(?:links|operations|consultation|profilePdfs)"/.test(admin));assert(admin.includes('data-tab="websiteEdit"'));assert(admin.includes('window.openVisualSiteEditor()'));
+assert(admin.includes('Website Edit'));assert(!/data-tab="(?:links|operations|consultation|profilePdfs|reviews)"/.test(admin));assert(admin.includes('data-tab="websiteEdit"'));assert(admin.includes('window.openVisualSiteEditor()'));
 assert(server.includes("req.query.eg_editor==='1'&&req.session.admin"));assert(server.includes('_key:r.item_key'));
 assert(editor.includes("sandbox=\"allow-scripts allow-same-origin\""));assert(editor.includes("allowed('profilePdfs')"));
 assert(editor.includes("allowed('websiteEdit')"));assert(editor.includes('visual-expand'));assert(editor.includes("'/api/admin/links/'"));assert(editor.includes("'/api/admin/content/'"));
+assert(site.includes('data-visual-content="reviews"'));assert(site.includes('id="visual-review-heading"'));
+assert(editor.includes("['role','Reviewer role']"));assert(editor.includes("['rating','Star rating','rating']"));
+assert(editor.includes("contentEditor('reviews',null)"));assert(editor.includes('visual-review-search'));
+assert(admin.includes("WEBSITE_EDIT_PERMISSIONS=['links','operations','consultation','profilePdfs','reviews']"));
+const renderSource=site.slice(site.indexOf("function renderTestimonials("),site.indexOf("function nextReviewSlide("));
+const renderContainer={innerHTML:'',className:''},counter={textContent:''};
+const ctx={document:{getElementById:id=>id==='testimonials-container'?renderContainer:counter},window:{},reviewsData:[{_key:'review-test-key',rating:4,quote:'Example',role:'Manager',company:'Test',initials:'T'}],currentReviewStartIdx:0};
+vm.runInNewContext(renderSource+';renderTestimonials()',ctx);
+assert(renderContainer.innerHTML.includes('data-visual-key="review-test-key"'));assert.equal((renderContainer.innerHTML.match(/data-lucide="star"/g)||[]).length,4);
+ctx.reviewsData=[];vm.runInNewContext('renderTestimonials()',ctx);assert(renderContainer.innerHTML.includes('No client reviews'));
 console.log('VISUAL_SITE_EDITOR_SYNTAX_AND_WIRING_PASSED');

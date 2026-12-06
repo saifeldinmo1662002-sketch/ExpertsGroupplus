@@ -967,7 +967,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
               <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
               <span>Verified Client Testimonials</span>
             </div>
-            <h2 class="eg-about-heading">Enterprise Client Reviews</h2>
+            <h2 id="visual-review-heading" class="eg-about-heading">Enterprise Client Reviews</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Real operational feedback from executives scaling with Experts Group Plus.</p>
           </div>
           
@@ -2391,10 +2391,10 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
       container.className = `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 transition-all ${animClass}`;
 
       container.innerHTML = visibleReviews.map(rev => `
-        <div class="bg-white dark:bg-brand-carddark p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div data-visual-content="reviews" data-visual-key="${rev._key || rev.id || ''}" class="bg-white dark:bg-brand-carddark p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
           <div>
             <div class="flex text-brand-gold gap-0.5 mb-3">
-              ${Array(rev.rating || 5).fill(0).map(() => `<i data-lucide="star" class="w-4 h-4 fill-current"></i>`).join('')}
+              ${Array(Math.max(1,Math.min(5,Math.round(Number(rev.rating)||5)))).fill(0).map(() => `<i data-lucide="star" class="w-4 h-4 fill-current"></i>`).join('')}
             </div>
             <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 italic mb-4 leading-relaxed line-clamp-4">"${rev.quote}"</p>
           </div>

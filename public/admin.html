@@ -405,7 +405,7 @@ td .sub{color:var(--muted)}
 .visual-dialog-head{position:sticky;top:0;background:var(--surface);padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:1}
 .visual-dialog-head h2{font-size:17px;margin:0;color:var(--navy)}.visual-dialog-body{padding:18px 20px}.visual-dialog-footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
 .visual-dialog-body .field label{display:block}.visual-dialog-body .field input,.visual-dialog-body .field textarea{width:100%}.visual-dialog-body textarea{min-height:90px}
-.visual-dialog-body .note{overflow-wrap:anywhere}.visual-editor-dialog [role=status]{min-height:18px;margin-top:10px;overflow-wrap:anywhere}
+ .review-editor-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.review-editor-tools input{flex:1;min-width:160px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}.review-editor-row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.review-editor-row>div{min-width:0;flex:1}.review-editor-row strong,.review-editor-row span{display:block}.review-editor-row span{font-size:12px;color:var(--muted);margin:4px 0}.review-editor-row p{font-size:12px;line-height:1.5;margin:4px 0;overflow-wrap:anywhere}.visual-dialog-body select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}.visual-dialog-body .note{overflow-wrap:anywhere}.visual-editor-dialog [role=status]{min-height:18px;margin-top:10px;overflow-wrap:anywhere}
 @media(max-width:650px){.visual-editor{padding:6px!important}.visual-tablet-stage{padding:2px}.visual-tablet{border-width:2px;border-radius:9px}.visual-tablet iframe{height:72dvh}.app-main:has(.website-edit-active){width:calc(100% - 16px)}}
 </style>
 </head><body>
@@ -453,7 +453,6 @@ td .sub{color:var(--muted)}
           <button type="button" data-tab="seo"><span class="nav-dot"></span>SEO Manager</button>
           <button type="button" data-tab="favicon"><span class="nav-dot"></span>Upload favicon</button>
           <button type="button" data-tab="arrange"><span class="nav-dot"></span>Reorder admin pages</button>
-          <button type="button" data-tab="reviews"><span class="nav-dot"></span>Reviews</button>
           <button type="button" data-tab="leads"><span class="nav-dot"></span>Inquiries</button>
 <button type="button" data-tab="analytics"><span class="nav-dot"></span>Website analytics</button>
           <button type="button" data-tab="websiteEdit"><span class="nav-dot"></span>Website Edit</button>
@@ -475,9 +474,9 @@ td .sub{color:var(--muted)}
 
 <script>
 const $=s=>document.querySelector(s);let me=null,activeTab='overview',cache={},showArchivedLeads=false,masterAdminRows=[];
-const ADMIN_PAGE_LABELS={"overview":"Overview","seo":"SEO Manager","favicon":"Upload favicon","arrange":"Reorder admin pages","reviews":"Reviews","operations":"Website Edit · Operations services","consultation":"Website Edit · Consultation capabilities","leads":"Inquiries","analytics":"Website analytics","profilePdfs":"Website Edit · Profile PDFs","links":"Website Edit · Links"};
+const ADMIN_PAGE_LABELS={"overview":"Overview","seo":"SEO Manager","favicon":"Upload favicon","arrange":"Reorder admin pages","reviews":"Website Edit · Reviews","operations":"Website Edit · Operations services","consultation":"Website Edit · Consultation capabilities","leads":"Inquiries","analytics":"Website analytics","profilePdfs":"Website Edit · Profile PDFs","links":"Website Edit · Links"};
 const ADMIN_PAGE_KEYS=Object.keys(ADMIN_PAGE_LABELS);
-const WEBSITE_EDIT_PERMISSIONS=['links','operations','consultation','profilePdfs'];
+const WEBSITE_EDIT_PERMISSIONS=['links','operations','consultation','profilePdfs','reviews'];
 function normalizeAdminTab(tab){if(tab==='admins'||tab==='security')return 'masterAdmin';return WEBSITE_EDIT_PERMISSIONS.includes(tab)?'websiteEdit':tab}
 window.normalizeAdminTab=normalizeAdminTab;
 function canAccessAdminPage(tab){return !!me&&(tab==='masterAdmin'||me.role==='owner'||(tab==='websiteEdit'?WEBSITE_EDIT_PERMISSIONS.some(key=>(me.pages||[]).includes(key)):(me.pages||[]).includes(tab)))}
@@ -512,7 +511,7 @@ $('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.tar
 $('#requestForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{const d=await api('/api/auth/request-access',{method:'POST',body:JSON.stringify(Object.fromEntries(f))});alertAuth(d.message);e.target.reset()}catch(err){alertAuth(err.message,true)}};
 $('#logout').onclick=async()=>{await api('/api/auth/logout',{method:'POST'});showAuth()};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
-function go(tab){tab=normalizeAdminTab(tab);if(!canAccessAdminPage(tab))return;window.setAdminActiveTab(tab);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));({overview:overview,reviews:()=>contentList('reviews'),leads:leads,analytics:analytics,websiteEdit:()=>window.openVisualSiteEditor(),masterAdmin:masterAdmin}[tab]||overview)()}
+function go(tab){tab=normalizeAdminTab(tab);if(!canAccessAdminPage(tab))return;window.setAdminActiveTab(tab);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));({overview:overview,leads:leads,analytics:analytics,websiteEdit:()=>window.openVisualSiteEditor(),masterAdmin:masterAdmin}[tab]||overview)()}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function heading(title,sub,action=''){return `<div class="heading"><div><h1>${title}</h1><div class="muted">${sub}</div></div>${action}</div>`}
 async function overview(){try{const d=await api('/api/admin/dashboard');$('#content').innerHTML=heading('Overview','Your website content and incoming business inquiries.')+`<div class="cards"><div class="stat"><span class="muted">Contact submissions</span><b>${canAccessAdminPage('leads')?d.leads.length:'—'}</b></div><div class="stat"><span class="muted">Published reviews</span><b>${(d.counts.find(x=>x.content_type==='review')||{}).count||0}</b></div><div class="stat"><span class="muted">Operation services</span><b>${(d.counts.find(x=>x.content_type==='operation')||{}).count||0}</b></div></div>${canAccessAdminPage('leads')?`<section class="panel"><h2>Recent contact submissions</h2>${leadTable(d.leads.slice(0,8))}</section>`:''}${me.role==='owner'?`<section class="panel"><h2>Pending admin approvals</h2>${adminTable(d.admins.filter(a=>a.status==='pending'))}</section>`:''}`}catch(e){$('#content').textContent=e.message}}
@@ -681,4 +680,4 @@ function editAdminAccess(id){
 }
 async function approveAdmin(id,status){if(me?.role!=='owner'||!['approved','rejected'].includes(status))return;if(!confirm(status+' this administrator?'))return;try{await api('/api/admin/admins/'+id+'/approval',{method:'PATCH',body:JSON.stringify({status})});if(activeTab==='masterAdmin')masterAdmin();else if(activeTab==='overview')overview()}catch(e){alert(e.message)}}
 (async()=>{try{const d=await api('/api/auth/me');if(d.user)showApp(d.user)}catch(e){showAuth()}})();
-</script><script src="/assets/visual-site-editor.js?v=20261206-v3" defer></script><script src="/assets/seo-manager.js?v=20261206-website-edit-v2" defer></script></body></html>
+</script><script src="/assets/visual-site-editor.js?v=20261206-v4" defer></script><script src="/assets/seo-manager.js?v=20261206-website-edit-v2" defer></script></body></html>
