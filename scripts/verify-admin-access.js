@@ -51,4 +51,14 @@ assert(seoSource.includes("if(!window.canEditSeoMetadata?.()){renderFaviconOnly(
 const pdfOnly={role:'admin',page_access:['profileRequests']},analyticsOnly={role:'admin',page_access:['analytics']},leadsOnly={role:'admin',page_access:['leads']};
 assert(a.allowed(pdfOnly,'GET','/api/admin/client-interaction/profile-downloads'));assert(!a.allowed(pdfOnly,'GET','/api/admin/dashboard'));assert(!a.allowed(pdfOnly,'GET','/api/admin/analytics'));assert(!a.allowed(leadsOnly,'GET','/api/admin/client-interaction/profile-downloads'));assert(!a.allowed(analyticsOnly,'GET','/api/admin/client-interaction/profile-downloads'));assert(a.allowed(analyticsOnly,'GET','/api/admin/profile-download-requests'));assert(!a.allowed(pdfOnly,'DELETE','/api/admin/client-interaction/profile-downloads'));
 assert(html.includes('>Client Interaction</button>'));assert(html.includes("clientInteractionSection('inquiries'"));assert(html.includes("clientInteractionSection('downloads'"));assert(html.includes('client-download-search'));assert(server.includes('includeContacts?pool.query("SELECT id,profile_key'));
+const dashboardCode=html.slice(html.indexOf('function analyticsNumber('),html.indexOf('async function analytics(){'));
+const metrics=vm.runInNewContext(dashboardCode+";JSON.stringify(analyticsPageMetrics([{page_path:'/en/',views:2,engaged_ms:4000},{page_path:'/en/about',views:8,engaged_ms:8000}],{page_views:10,engaged_ms:12000},'all',7))");
+assert.equal(JSON.parse(metrics).averageMs,1200);assert.equal(JSON.parse(metrics).averagePerPage,5);
+const specific=vm.runInNewContext(dashboardCode+";JSON.stringify(analyticsPageMetrics([{page_path:'/en/about',views:8,engaged_ms:8000}],{},'/en/about',7))");
+assert.equal(JSON.parse(specific).averageMs,1000);assert.equal(JSON.parse(specific).views,8);
+const series=vm.runInNewContext(dashboardCode+";JSON.stringify(analyticsDaySeries([{day:'2026-12-04',page_views:4}],7,'2026-12-05'))");
+assert.equal(JSON.parse(series).length,8);assert.equal(JSON.parse(series).at(-2).page_views,4);assert.equal(JSON.parse(series).at(-1).page_views,0);
+const dashboard=html.slice(html.indexOf('async function analytics(){'),html.indexOf('let clientInteractionVersion'));
+assert(!dashboard.includes("analyticsReport('profiles'"));assert(!dashboard.includes("analyticsReport('devices'"));assert(!dashboard.includes("analyticsReport('buttons'"));assert(dashboard.includes('dash-button-popover'));assert(dashboard.includes('dash-page-select'));assert(dashboard.includes("analyticsReport('google-search'"));assert(dashboard.includes("analyticsReport('sources'"));assert(dashboard.includes("analyticsReport('activity'"));
+assert(server.includes("ORDER BY v.views DESC,v.page_path"));assert(server.includes("created_at AT TIME ZONE 'Africa/Cairo'"));
 console.log('ADMIN_PAGE_PERMISSIONS_AND_SCRIPT_SYNTAX_PASSED');
