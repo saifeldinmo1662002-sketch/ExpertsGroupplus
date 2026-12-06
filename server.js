@@ -8,6 +8,7 @@ const PgSession = require('connect-pg-simple')(session);
 const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
 const pool = require('./db');
+const websiteCrmInquiries = require('./website-crm-inquiries');
 const adminAccess = require('./admin-access');
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -386,7 +387,7 @@ app.post('/api/contact',contactLimiter,async(req,res)=>{try{
  if(typeof name!=='string'||name.trim().length<2||name.length>160||typeof email!=='string'||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return res.status(400).json({error:'Please provide a valid name and email.'});
  if(scope==='Expert BPO — Custom Quotation')return res.status(400).json({error:'Use the BPO quotation form.'});
  const clean=v=>typeof v==='string'?v.trim().slice(0,5000):'';
- const result=await pool.query(`INSERT INTO contact_submissions(name,email,company,scope,message,preferred_contact,language) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,[clean(name),clean(email),clean(company),clean(scope),clean(message),clean(preferredContact),language==='ar'?'ar':'en']);
+ const result=await websiteCrmInquiries.save(pool,[clean(name),clean(email),clean(company),clean(scope),clean(message),clean(preferredContact),language==='ar'?'ar':'en']);
  const id=result.rows[0].id;
  const lead={id,name:clean(name),email:clean(email),company:clean(company),scope:clean(scope),message:clean(message),preferred_contact:clean(preferredContact),language:language==='ar'?'ar':'en'};
  await sendContactNotification(id,lead); // Failure is tracked; it never removes or rejects the saved lead.
@@ -563,4 +564,4 @@ app.get(/^\/en$/,(req,res)=>res.redirect(301,'/en/'+req.originalUrl.slice(req.pa
 app.get(['/','/en/','/ar','/ar/','/en/:page','/ar/:page'],async(req,res,next)=>{const route=pageFromPath(req.path);if(!route)return next();let html=fs.readFileSync(path.join(ROOT,'public-site.html'),'utf8');if(req.query.eg_editor==='1'&&req.session.admin){html=html.replace('<script src="/assets/analytics.js" defer></script>','').replace('</head>', '<script>window.__EGP_VISUAL_PREVIEW=true;(()=>{const original=window.fetch.bind(window);window.fetch=(input,options)=>{const method=String(options?.method||input?.method||"GET").toUpperCase();return ["GET","HEAD"].includes(method)?original(input,options):Promise.reject(new Error("Submissions are disabled in the editor preview"))};document.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation()},true);window.open=()=>null;})();</script></head>');res.set('X-Robots-Tag','noindex, nofollow')}res.set('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate').set('Pragma','no-cache').set('Expires','0');res.type('html').send(await addHead(html,route.lang,route.page))});
 app.get('*',(req,res)=>{if(req.path.includes('.'))return res.status(404).send('Not found');res.redirect(302,'/en/')});
 
-app.listen(PORT,()=>console.log(`Experts Group Plus platform listening on ${PORT}`));
+app.listen(PORT,()=>{console.log(`Experts Group Plus platform listening on ${PORT}`);websiteCrmInquiries.start(pool)});
