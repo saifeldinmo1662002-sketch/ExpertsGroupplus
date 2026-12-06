@@ -248,9 +248,9 @@ app.get('/sitemap.xml',(req,res)=>{
 
 // Public content consumed by the bilingual website.
 app.get('/api/public/content',async(req,res)=>{try{
- const [items,links]=await Promise.all([pool.query('SELECT content_type,data FROM content_items ORDER BY sort_order,id'),pool.query('SELECT link_key,url FROM site_links')]);
+ const [items,links]=await Promise.all([pool.query('SELECT content_type,item_key,data FROM content_items ORDER BY sort_order,id'),pool.query('SELECT link_key,url FROM site_links')]);
  const out={reviews:[],operations:[],consultation:[],links:{}};
- for(const r of items.rows){const k=r.content_type==='review'?'reviews':r.content_type==='operation'?'operations':'consultation';out[k].push(r.data)}
+ for(const r of items.rows){const k=r.content_type==='review'?'reviews':r.content_type==='operation'?'operations':'consultation';out[k].push({...r.data,_key:r.item_key})}
  for(const r of links.rows)out.links[r.link_key]=r.url;
  res.set('Cache-Control','public, max-age=60');res.json(out);
  }catch(e){console.error(e);res.status(500).json({error:'Unable to load site content.'})}});
@@ -532,11 +532,11 @@ app.patch('/api/admin/admins/:id/approval',requireOwner,async(req,res)=>{const s
 
 app.get('/favicon.ico',(req,res)=>res.redirect(302,'/assets/egp-favicon.png'));
 app.get('/favicon.png',(req,res)=>res.redirect(302,'/assets/egp-favicon.png'));
-app.use('/assets',express.static(PUBLIC,{maxAge:'1d',setHeaders:(res,filePath)=>{if(filePath.endsWith('seo-manager.js'))res.setHeader('Cache-Control','no-store, max-age=0, must-revalidate')}}));
+app.use('/assets',express.static(PUBLIC,{maxAge:'1d',setHeaders:(res,filePath)=>{if(filePath.endsWith('seo-manager.js')||filePath.endsWith('visual-site-editor.js'))res.setHeader('Cache-Control','no-store, max-age=0, must-revalidate')}}));
 app.get(['/admin','/admin/'],(req,res)=>{res.set('Cache-Control','no-store, max-age=0, must-revalidate');res.sendFile(path.join(PUBLIC,'admin.html'))});
 // Match the exact alias; Express string routes also match a trailing slash.
 app.get(/^\/en$/,(req,res)=>res.redirect(301,'/en/'+req.originalUrl.slice(req.path.length)));
-app.get(['/','/en/','/ar','/ar/','/en/:page','/ar/:page'],async(req,res,next)=>{const route=pageFromPath(req.path);if(!route)return next();const html=fs.readFileSync(path.join(ROOT,'public-site.html'),'utf8');res.set('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate').set('Pragma','no-cache').set('Expires','0');res.type('html').send(await addHead(html,route.lang,route.page))});
+app.get(['/','/en/','/ar','/ar/','/en/:page','/ar/:page'],async(req,res,next)=>{const route=pageFromPath(req.path);if(!route)return next();let html=fs.readFileSync(path.join(ROOT,'public-site.html'),'utf8');if(req.query.eg_editor==='1'&&req.session.admin){html=html.replace('<script src="/assets/analytics.js" defer></script>','').replace('</head>', '<script>window.__EGP_VISUAL_PREVIEW=true;(()=>{const original=window.fetch.bind(window);window.fetch=(input,options)=>{const method=String(options?.method||input?.method||"GET").toUpperCase();return ["GET","HEAD"].includes(method)?original(input,options):Promise.reject(new Error("Submissions are disabled in the editor preview"))};document.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation()},true);window.open=()=>null;})();</script></head>');res.set('X-Robots-Tag','noindex, nofollow')}res.set('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate').set('Pragma','no-cache').set('Expires','0');res.type('html').send(await addHead(html,route.lang,route.page))});
 app.get('*',(req,res)=>{if(req.path.includes('.'))return res.status(404).send('Not found');res.redirect(302,'/en/')});
 
 app.listen(PORT,()=>console.log(`Experts Group Plus platform listening on ${PORT}`));

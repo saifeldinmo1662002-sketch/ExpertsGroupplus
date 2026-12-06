@@ -391,6 +391,23 @@ td .sub{color:var(--muted)}
 .master-access-footer{justify-content:flex-start}
 @media(max-width:600px){.master-admin-body{padding:12px}.master-admin-accounts>summary{padding:15px}.master-access-form{padding:12px}.master-access-grid{grid-template-columns:1fr}}
 </style>
+<style id="visual-site-editor-styles">
+.visual-editor{padding:16px!important}.visual-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.visual-toolbar select{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:700}
+.visual-toolbar .actions{flex-wrap:wrap;gap:8px}.visual-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:11px}
+.visual-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:4px}
+.visual-tablet-stage{background:var(--canvas);border:1px solid var(--line);border-radius:16px;padding:16px;overflow:auto}
+.visual-tablet{width:820px;max-width:100%;margin:auto;background:#182335;border:9px solid #182335;border-top-width:19px;border-bottom-width:15px;border-radius:24px;box-shadow:0 12px 34px rgba(0,0,0,.17);position:relative}
+.visual-tablet:before{content:'';position:absolute;top:-12px;left:50%;width:6px;height:6px;border-radius:100%;background:#5c6879;transform:translateX(-50%)}
+.visual-tablet iframe{display:block;width:100%;height:clamp(480px,70vh,780px);border:0;border-radius:10px;background:#fff}
+.visual-editor-note{margin:12px 0 0}.visual-editor-dialog{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0;width:min(620px,calc(100% - 28px));max-height:85vh;box-shadow:var(--shadow-lg)}
+.visual-editor-dialog::backdrop{background:rgba(5,12,28,.60);backdrop-filter:blur(3px)}
+.visual-dialog-head{position:sticky;top:0;background:var(--surface);padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:1}
+.visual-dialog-head h2{font-size:17px;margin:0;color:var(--navy)}.visual-dialog-body{padding:18px 20px}.visual-dialog-footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.visual-dialog-body .field label{display:block}.visual-dialog-body .field input,.visual-dialog-body .field textarea{width:100%}.visual-dialog-body textarea{min-height:90px}
+.visual-dialog-body .note{overflow-wrap:anywhere}.visual-editor-dialog [role=status]{min-height:18px;margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:650px){.visual-editor{padding:10px!important}.visual-tablet-stage{padding:7px}.visual-tablet{border-width:5px;border-top-width:13px;border-radius:15px}.visual-tablet iframe{height:68vh}}
+</style>
 </head><body>
 <div id="auth" class="auth-screen">
   <header class="site-header auth-header"><div class="container header-inner">
@@ -442,7 +459,7 @@ td .sub{color:var(--muted)}
           <button type="button" data-tab="leads"><span class="nav-dot"></span>Inquiries</button>
 <button type="button" data-tab="analytics"><span class="nav-dot"></span>Website analytics</button>
           <button type="button" data-tab="profilePdfs"><span class="nav-dot"></span>Profile PDFs</button>
-          <button type="button" data-tab="links"><span class="nav-dot"></span>Website links</button>
+          <button type="button" data-tab="links"><span class="nav-dot"></span>Links Edit</button>
           <button type="button" data-tab="masterAdmin" id="masterAdminNav"><span class="nav-dot"></span><span id="masterAdminLabel">Master Admin</span></button>
         </nav>
         <div class="sidebar-foot">Experts Group Plus<br><span>Administration workspace</span></div>
@@ -461,7 +478,7 @@ td .sub{color:var(--muted)}
 
 <script>
 const $=s=>document.querySelector(s);let me=null,activeTab='overview',cache={},showArchivedLeads=false,masterAdminRows=[];
-const ADMIN_PAGE_LABELS={"overview":"Overview","seo":"SEO Manager","favicon":"Upload favicon","arrange":"Reorder admin pages","reviews":"Reviews","operations":"Operations","consultation":"Consultation","leads":"Inquiries","analytics":"Website analytics","profilePdfs":"Profile PDFs","links":"Website links"};
+const ADMIN_PAGE_LABELS={"overview":"Overview","seo":"SEO Manager","favicon":"Upload favicon","arrange":"Reorder admin pages","reviews":"Reviews","operations":"Operations","consultation":"Consultation","leads":"Inquiries","analytics":"Website analytics","profilePdfs":"Profile PDFs","links":"Links Edit"};
 const ADMIN_PAGE_KEYS=Object.keys(ADMIN_PAGE_LABELS);
 function canAccessAdminPage(tab){return !!me&&(tab==='masterAdmin'||me.role==='owner'||(me.pages||[]).includes(tab))}
 window.canAccessAdminPage=canAccessAdminPage;
@@ -495,7 +512,7 @@ $('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.tar
 $('#requestForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{const d=await api('/api/auth/request-access',{method:'POST',body:JSON.stringify(Object.fromEntries(f))});alertAuth(d.message);e.target.reset()}catch(err){alertAuth(err.message,true)}};
 $('#logout').onclick=async()=>{await api('/api/auth/logout',{method:'POST'});showAuth()};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
-function go(tab){if(tab==='admins'||tab==='security')tab='masterAdmin';if(!canAccessAdminPage(tab))return;activeTab=tab;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));({overview:overview,reviews:()=>contentList('reviews'),operations:()=>contentList('operations'),consultation:()=>contentList('consultation'),leads:leads,analytics:analytics,profilePdfs:profilePdfs,links:links,masterAdmin:masterAdmin}[tab]||overview)()}
+function go(tab){if(tab==='admins'||tab==='security')tab='masterAdmin';if(!canAccessAdminPage(tab))return;activeTab=tab;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));({overview:overview,reviews:()=>contentList('reviews'),operations:()=>contentList('operations'),consultation:()=>contentList('consultation'),leads:leads,analytics:analytics,profilePdfs:profilePdfs,links:()=>window.openVisualSiteEditor(),masterAdmin:masterAdmin}[tab]||overview)()}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function heading(title,sub,action=''){return `<div class="heading"><div><h1>${title}</h1><div class="muted">${sub}</div></div>${action}</div>`}
 async function overview(){try{const d=await api('/api/admin/dashboard');$('#content').innerHTML=heading('Overview','Your website content and incoming business inquiries.')+`<div class="cards"><div class="stat"><span class="muted">Contact submissions</span><b>${canAccessAdminPage('leads')?d.leads.length:'—'}</b></div><div class="stat"><span class="muted">Published reviews</span><b>${(d.counts.find(x=>x.content_type==='review')||{}).count||0}</b></div><div class="stat"><span class="muted">Operation services</span><b>${(d.counts.find(x=>x.content_type==='operation')||{}).count||0}</b></div></div>${canAccessAdminPage('leads')?`<section class="panel"><h2>Recent contact submissions</h2>${leadTable(d.leads.slice(0,8))}</section>`:''}${me.role==='owner'?`<section class="panel"><h2>Pending admin approvals</h2>${adminTable(d.admins.filter(a=>a.status==='pending'))}</section>`:''}`}catch(e){$('#content').textContent=e.message}}
@@ -664,4 +681,4 @@ function editAdminAccess(id){
 }
 async function approveAdmin(id,status){if(me?.role!=='owner'||!['approved','rejected'].includes(status))return;if(!confirm(status+' this administrator?'))return;try{await api('/api/admin/admins/'+id+'/approval',{method:'PATCH',body:JSON.stringify({status})});if(activeTab==='masterAdmin')masterAdmin();else if(activeTab==='overview')overview()}catch(e){alert(e.message)}}
 (async()=>{try{const d=await api('/api/auth/me');if(d.user)showApp(d.user)}catch(e){showAuth()}})();
-</script><script src="/assets/seo-manager.js?v=20261206-access-v1" defer></script></body></html>
+</script><script src="/assets/visual-site-editor.js?v=20261206-v1" defer></script><script src="/assets/seo-manager.js?v=20261206-access-v1" defer></script></body></html>

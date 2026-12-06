@@ -2033,6 +2033,8 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
         consultationOptions.forEach((item,idx)=>{
           const card=document.createElement('article');
           card.className='practice-card';
+           card.dataset.visualContent='consultation';
+           card.dataset.visualKey=String(item._key||item.id||'');
           const top=document.createElement('div');
           top.className='practice-card-top';
           const iconBox=document.createElement('div');
@@ -2241,7 +2243,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
       grid.innerHTML = filtered.map((op, idx) => {
         const globalIdx = operationsData.findIndex(item => item.title === op.title);
         return `
-          <article class="operation-card relative bg-white dark:bg-brand-carddark p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-brand-blue/40 dark:hover:border-brand-gold/40 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
+          <article data-visual-content="operations" data-visual-key="${op._key || op.id || ''}" class="operation-card relative bg-white dark:bg-brand-carddark p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-brand-blue/40 dark:hover:border-brand-gold/40 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
             <div>
               <div class="flex items-center justify-between mb-4">
                 <div class="w-11 h-11 bg-slate-50 dark:bg-slate-900 rounded-2xl flex items-center justify-center text-brand-blue dark:text-brand-gold group-hover:bg-brand-blue dark:group-hover:bg-brand-gold group-hover:text-white dark:group-hover:text-slate-950 transition-colors border border-slate-100 dark:border-slate-800">
@@ -2311,7 +2313,10 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
           } catch (_) {}
         }
         if (destination) {
-          externalLink.href = destination;
+          externalLink.removeAttribute('data-eg-visual-key');
+           externalLink.removeAttribute('data-eg-visual-original');
+           externalLink.dataset.egVisualScope='operation-'+String(op._key||op.id||index);
+           externalLink.href = destination;
           externalLink.querySelector('span').textContent = isCrmPlatform ? 'Open CRM Page' : (op.externalLabel || 'Open Service Page');
           externalLink.classList.remove('hidden');
           externalLink.classList.add('inline-flex');
@@ -2830,7 +2835,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
   </div>
 </div>
 <script src="/assets/analytics.js" defer></script>
-<script src="/assets/integration.js?v=20261112-profile-download-1" defer></script>
+<script src="/assets/integration.js?v=visual-links-20261206-v1" defer></script>
 <script src="/assets/bpo-quote.js?v=public-ux-v1" defer></script>
 <script>
 window.addEventListener('load', () => {
