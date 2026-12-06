@@ -85,6 +85,8 @@ const seed = require('./seed-content.json');
     );
     CREATE INDEX IF NOT EXISTS profile_download_requests_requested_idx ON profile_download_requests(requested_at DESC);
     CREATE INDEX IF NOT EXISTS profile_download_requests_profile_idx ON profile_download_requests(profile_key,requested_at DESC);
+    CREATE TABLE IF NOT EXISTS website_crm_pdf_outbox (submission_id BIGINT PRIMARY KEY,payload JSONB NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),retry_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),leased_until TIMESTAMPTZ,attempts INTEGER NOT NULL DEFAULT 0,delivered_at TIMESTAMPTZ,crm_deal_id UUID,error TEXT);
+    CREATE INDEX IF NOT EXISTS website_crm_pdf_pending ON website_crm_pdf_outbox(retry_at,submission_id) WHERE delivered_at IS NULL;
   `);
   // One-time, non-destructive favicon update: apply the approved brand icon now,
   // while preserving any future favicon changed through the SEO admin interface.
