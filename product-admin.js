@@ -14,6 +14,10 @@ function register(app,{requireAdmin,requireOwner}){
   }catch(e){return res.status(502).json({error:'E-Sign administration is temporarily unavailable.'})}
  }
  app.get('/api/admin/products/sign/accounts',...gates,(req,res)=>forward(req,res,''));
+ app.get('/api/admin/products/sign/accounts/:id/audit',...gates,(req,res)=>{
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.id))return res.status(400).json({error:'Invalid account ID.'});
+  return forward(req,res,'/'+req.params.id+'/audit');
+ });
  app.patch('/api/admin/products/sign/accounts/:id',...gates,(req,res)=>{
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.id))return res.status(400).json({error:'Invalid account ID.'});
   return forward(req,res,'/'+req.params.id);
