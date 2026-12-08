@@ -12,6 +12,7 @@ function proxy(req,res){
  const upstream=https.request({hostname:UPSTREAM,port:443,method:req.method,path,headers,timeout:45000},r=>{
   res.statusCode=r.statusCode||502;
   for(const k of ['content-type','content-length','content-encoding','content-disposition','content-security-policy','referrer-policy','x-content-type-options','x-frame-options','etag','last-modified','accept-ranges','content-range'])if(r.headers[k]!==undefined)res.setHeader(k,r.headers[k]);
+  if(r.headers.location&&/^https:\/\/www\.expertsgp\.com\/eSign\/\?mail=(connected|invalid|cancelled|mismatch|permission|failed)$/.test(r.headers.location))res.setHeader('Location',r.headers.location);
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');r.pipe(res);
  });
  upstream.on('timeout',()=>upstream.destroy(Error('upstream timeout')));
