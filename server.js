@@ -75,6 +75,8 @@ app.get(/^\/CRM\/?$/,async(req,res,next)=>{
  req.egpCrmFavicon=await getWebsiteFavicon();next();
 });
 app.all(/^\/CRM(?:\/|$)/,require('./crm-proxy'));
+// Public eSign product page; the existing case-sensitive /eSign/ remains the app.
+app.get(/^\/e-sign\/?$/,(req,res)=>res.sendFile(path.join(PUBLIC,'esign-landing.html')));
 // Standalone e-sign workspace, routed before body parsers and site sessions.
 app.get(/^\/(?:eSign|e-sign)\/?$/i,(req,res,next)=>{if(req.path==='/eSign/')return next();const query=req.originalUrl.includes('?')?'?'+req.originalUrl.split('?').slice(1).join('?'):'';res.redirect(308,'/eSign/'+query);});
 app.all(/^\/(?:eSign|e-sign)(?:\/|$)/i,require('./sign-proxy'));
