@@ -20,6 +20,7 @@ function register(app,{requireAdmin,requireOwner}){
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.id))return res.status(400).json({error:'Invalid account ID.'});
   return forward(req,res,'/'+req.params.id+'/audit');
  });
+ app.patch('/api/admin/products/sign/accounts/pricing',...gates,(req,res)=>forward(req,res,'/pricing'));
  app.patch('/api/admin/products/sign/accounts/:id',...gates,(req,res)=>{
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.id))return res.status(400).json({error:'Invalid account ID.'});
   return forward(req,res,'/'+req.params.id);

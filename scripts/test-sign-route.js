@@ -9,3 +9,5 @@ const service=JSON.parse(fs.readFileSync('seed-content.json','utf8')).operations
 assert(page.includes("openOperationsModal(\${globalIdx})"));assert(page.includes("file-signature"));assert(!page.includes('<img src="/eSign/favicon.svg"'));assert(landing.includes('$9.99'));assert(landing.includes('$7.99'));assert(landing.includes('$95.88'));assert(landing.includes('14-day free trial'));assert(landing.includes('data-billing="annual"'));assert(landing.includes('data-demo="templates"'));console.log('eSign modal, signature icon, product demo and pricing checks passed.');
 
 assert(landing.includes('ecosystem-pair'));assert(landing.includes('Settings → Integrations'));assert(/\.ecosystem-pair\s*\{[^}]*grid-template-columns\s*:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(brandingCss));console.log('Compact side-by-side product ecosystem checks passed.');
+
+{const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');const code=fs.readFileSync('public/esign-landing.js','utf8');new vm.Script(code);assert(code.includes('/eSign/api/pricing'));assert(code.includes('data-live-price'));console.log('Live eSign pricing binding checks passed.');}
