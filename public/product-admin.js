@@ -6,7 +6,7 @@
  async function request(url,opts={}){const r=await fetch(url,{credentials:'same-origin',...opts,headers:{'Content-Type':'application/json'}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Request failed');return j}
  const select=(name,values,current)=>'<select name="'+name+'" aria-label="'+name+'">'+values.map(x=>'<option value="'+safe(x)+'"'+(x===current?' selected':'')+'>'+safe(x.replace('_',' '))+'</option>').join('')+'</select>';
  function crm(){
-  root().innerHTML=title('CRM Owner Console','Manage CRM workspaces, customers, subscriptions, pricing and backups.')+'<section class="crm-owner-embedded"><iframe title="CRM Owner Console" src="/CRM/owner.html?portal=1" style="width:100%;height:85vh;min-height:600px;border:0;border-radius:10px"></iframe></section>';
+  root().innerHTML=title('CRM Owner Console','Manage CRM workspaces, customers, subscriptions, pricing and backups.')+'<section id="crmNativeOwner"><p class="note">Loading CRM accounts…</p></section>';window.mountNativeCrmOwner(document.getElementById('crmNativeOwner'));
  }
  const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(cents||0)/100);
  const date=v=>v?new Date(v).toLocaleDateString():'—';
