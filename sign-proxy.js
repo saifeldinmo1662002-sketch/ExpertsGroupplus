@@ -6,12 +6,22 @@ function proxy(req,res){
  const path=target(req.originalUrl);if(!path)return res.sendStatus(404);
  if(!['GET','HEAD','POST','PATCH','DELETE'].includes(req.method))return res.sendStatus(405);
  if(!path.startsWith('/api/')&&!['GET','HEAD'].includes(req.method))return res.sendStatus(405);
- // Never forward main-site cookies or unrelated headers to the independent service.
+ // Forward only the scoped eSign browser-session cookie, never other website cookies.
  const headers={host:UPSTREAM,'accept-encoding':'identity'};
  for(const k of ['authorization','content-type','content-length','accept','user-agent','range','if-none-match','if-modified-since'])if(req.headers[k]!==undefined)headers[k]=req.headers[k];
+ if(path.split('?')[0]==='/api/browser-session'){
+  const cookie=String(req.headers.cookie||'').split(';').map(v=>v.trim()).find(v=>/^egp_sign_session=[\w-]{43}$/.test(v));
+  if(cookie)headers.cookie=cookie;
+  if(req.headers['sec-fetch-site'])headers['sec-fetch-site']=req.headers['sec-fetch-site'];
+ }
  const upstream=https.request({hostname:UPSTREAM,port:443,method:req.method,path,headers,timeout:45000},r=>{
   res.statusCode=r.statusCode||502;
   for(const k of ['content-type','content-length','content-encoding','content-disposition','content-security-policy','referrer-policy','x-content-type-options','x-frame-options','etag','last-modified','accept-ranges','content-range'])if(r.headers[k]!==undefined)res.setHeader(k,r.headers[k]);
+  if(['/api/login','/api/account/complete','/api/browser-session','/api/logout'].includes(path.split('?')[0])){
+   const prefix=req.originalUrl.match(/^\/(?:eSign|e-sign)/i)?.[0]||'/eSign';
+   const cookies=(r.headers['set-cookie']||[]).filter(v=>/^egp_sign_session=(?:[\w-]{43})?;/i.test(v)).map(v=>v.replace(/Path=\/api\/browser-session(?=;|$)/i,'Path='+prefix+'/api/browser-session'));
+   if(cookies.length)res.setHeader('Set-Cookie',cookies);
+  }
   if(r.headers.location&&/^https:\/\/www\.expertsgp\.com\/eSign\/\?mail=(connected|invalid|cancelled|mismatch|permission|failed)$/.test(r.headers.location))res.setHeader('Location',r.headers.location);
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');r.pipe(res);
  });
