@@ -801,4 +801,4 @@ function editAdminAccess(id){
 }
 async function approveAdmin(id,status){if(me?.role!=='owner'||!['approved','rejected'].includes(status))return;if(!confirm(status+' this administrator?'))return;try{await api('/api/admin/admins/'+id+'/approval',{method:'PATCH',body:JSON.stringify({status})});if(activeTab==='masterAdmin')masterAdmin()}catch(e){alert(e.message)}}
 (async()=>{try{const d=await api('/api/auth/me');if(d.user)showApp(d.user)}catch(e){showAuth()}})();
-</script><script src="/assets/product-admin.js?v=2" defer></script><script src="/assets/visual-site-editor.js?v=20261206-v4" defer></script><script src="/assets/seo-manager.js?v=20261206-crm-selector-v7" defer></script></body></html>
+</script><script src="/assets/product-admin.js?v=3" defer></script><script src="/assets/visual-site-editor.js?v=20261206-v4" defer></script><script src="/assets/seo-manager.js?v=20261206-crm-selector-v7" defer></script></body></html>

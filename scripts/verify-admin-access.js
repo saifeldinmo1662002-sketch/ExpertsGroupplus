@@ -101,3 +101,5 @@ async function verifyAnalyticsSnapshot(){
  fail=true;r=await call();assert.equal(r.status,500);assert.equal(commands.at(-1),'ROLLBACK');
 }
 verifyAnalyticsSnapshot().then(()=>console.log('ADMIN_PAGE_PERMISSIONS_AND_ANALYTICS_SNAPSHOT_PASSED')).catch(error=>{console.error(error);process.exitCode=1});
+
+{const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');const script=fs.readFileSync('public/product-admin.js','utf8');new vm.Script(script);assert(script.includes('Accounts &amp; users'));assert(script.includes('Download account export'));assert(script.includes('Record payment'));const registered=[];const app={get:(...args)=>registered.push(args),post:(...args)=>registered.push(args),patch:(...args)=>registered.push(args),delete:(...args)=>registered.push(args)};const requireAdmin=()=>{},requireOwner=()=>{};require('../product-admin').register(app,{requireAdmin,requireOwner});assert.equal(registered.length,7);for(const route of registered){assert.equal(route[1],requireAdmin);assert.equal(route[2],requireOwner);}console.log('eSign owner console controls and website owner authorization checks passed.');}
