@@ -2243,13 +2243,12 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
 
       grid.innerHTML = filtered.map((op, idx) => {
         const globalIdx = operationsData.indexOf(op);
-        const isESign = op.id === 'esign-platform' || op._key === 'esign-platform';
         return `
           <article data-visual-content="operations" data-visual-key="${op._key || op.id || ''}" class="operation-card relative bg-white dark:bg-brand-carddark p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-brand-blue/40 dark:hover:border-brand-gold/40 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
             <div>
               <div class="flex items-center justify-between mb-4">
                 <div class="w-11 h-11 bg-slate-50 dark:bg-slate-900 rounded-2xl flex items-center justify-center text-brand-blue dark:text-brand-gold group-hover:bg-brand-blue dark:group-hover:bg-brand-gold group-hover:text-white dark:group-hover:text-slate-950 transition-colors border border-slate-100 dark:border-slate-800">
-                  ${isESign ? '<img src="/eSign/favicon.svg" alt="" class="w-7 h-7 object-contain">' : `<i data-lucide="${op.icon}" class="w-5 h-5"></i>`}
+                  <i data-lucide="${op.id === 'esign-platform' || op._key === 'esign-platform' ? 'file-signature' : op.icon}" class="w-5 h-5"></i>
                 </div>
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                   ${op.tag}
@@ -2263,7 +2262,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
               </p>
             </div>
             <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-bold text-brand-blue dark:text-brand-gold">
-              ${isESign ? '<a href="/e-sign" class="text-start" aria-label="Visit eSign Landing Page">Visit eSign Landing Page</a>' : `<button type="button" class="operation-card-button text-start" aria-haspopup="dialog" aria-describedby="operation-title-${globalIdx}" onclick="openOperationsModal(${globalIdx})">View Details</button>`}
+              <button type="button" class="operation-card-button text-start" aria-haspopup="dialog" aria-describedby="operation-title-${globalIdx}" onclick="openOperationsModal(${globalIdx})">View Details</button>
               <i data-lucide="chevron-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
             </div>
           </article>
@@ -2285,7 +2284,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
       const benefitsEl = document.getElementById('modal-op-benefits');
       const advEl = document.getElementById('modal-op-advantage');
 
-      if (iconEl) iconEl.innerHTML = `<i data-lucide="${op.icon}" class="w-6 h-6"></i>`;
+      if (iconEl) iconEl.innerHTML = `<i data-lucide="${op.id === 'esign-platform' || op._key === 'esign-platform' ? 'file-signature' : op.icon}" class="w-6 h-6"></i>`;
       if (tagEl) tagEl.textContent = op.tag;
       if (titleEl) titleEl.textContent = op.title;
       if (descEl) descEl.textContent = op.detailedDesc || op.desc;
