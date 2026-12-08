@@ -172,6 +172,23 @@
       "advantage": "A dedicated CRM platform designed to help teams stay organized and move opportunities forward.",
       "externalUrl": "https://www.expertsgp.com/CRM",
       "externalLabel": "Open CRM Page"
+    },
+    {
+      "id": "esign-platform",
+      "icon": "file-signature",
+      "tag": "Tech",
+      "title": "eSign Platform",
+      "desc": "Prepare, send and track contracts with electronic signatures and reusable templates.",
+      "detailedDesc": "Experts GP eSign brings document preparation, reusable templates, signing invitations, electronic consent and completed PDF records into one workspace. Explore the product and create your account.",
+      "benefits": [
+        "Reusable contract templates and automatic draft saving",
+        "PDF field placement and electronic signatures",
+        "Branded email invitations and expiring signing links",
+        "Signing progress, audit history and completed PDF downloads"
+      ],
+      "advantage": "A connected document workspace for preparing and managing business agreements.",
+      "externalUrl": "https://www.expertsgp.com/e-sign",
+      "externalLabel": "Visit eSign Landing Page"
     }
   ],
   "reviews": [

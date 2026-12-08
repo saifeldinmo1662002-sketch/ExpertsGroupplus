@@ -133,10 +133,11 @@ const seed = require('./seed-content.json');
   for (const [type, rows] of Object.entries({review:seed.reviews, operation:seed.operations})) {
     for (let i=0;i<rows.length;i++) {
       const row=rows[i]; const key=String(row.id || `${type}-${i+1}`);
-      const sortOrder=type==='operation'&&key==='crm-platform'?-1:i;
+      const sortOrder=type==='operation'&&key==='crm-platform'?-2:type==='operation'&&key==='esign-platform'?-1:i;
       await pool.query(`INSERT INTO content_items(content_type,item_key,data,sort_order) VALUES($1,$2,$3,$4) ON CONFLICT(content_type,item_key) DO NOTHING`,[type,key,row,sortOrder]);
     }
   }
+  await pool.query("UPDATE content_items SET sort_order=-2 WHERE content_type='operation' AND item_key='crm-platform' AND sort_order=-1");
   // Redirect the originally seeded CRM card to our company domain while
   // keeping any later administrator-customized destinations unchanged.
   await pool.query(`UPDATE content_items SET data=jsonb_set(data,'{externalUrl}',to_jsonb($1::text),true)
