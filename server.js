@@ -75,6 +75,9 @@ app.get(/^\/CRM\/?$/,async(req,res,next)=>{
  req.egpCrmFavicon=await getWebsiteFavicon();next();
 });
 app.all(/^\/CRM(?:\/|$)/,require('./crm-proxy'));
+// Standalone e-sign workspace, routed before body parsers and site sessions.
+app.get('/e-sign',(req,res,next)=>{if(req.path.endsWith('/'))return next();res.redirect(308,'/e-sign/'+(req.originalUrl.includes('?')?'?'+req.originalUrl.split('?').slice(1).join('?'):''));});
+app.all(/^\/e-sign(?:\/|$)/,require('./sign-proxy'));
 // Route AI Office at the same company domain while retaining its separate
 // Railway service, database, admin session and employee time clock.
 // Install before body parsers so upload streams pass through untouched.
