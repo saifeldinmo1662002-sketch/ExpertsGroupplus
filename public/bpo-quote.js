@@ -43,6 +43,7 @@ form.addEventListener('submit',async e=>{
  try{
   const response=await fetch('/api/bpo-quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const result=await response.json();if(!response.ok||!result.ok)throw Error('request');
+  if(result.id&&window.EGPAnalytics)window.EGPAnalytics.track('contact_submit','BPO quotation submitted');
   form.reset();refresh();
   if(wantsMeeting){redirecting=true;show(result.notification==='pending'?'meetingSaved':'meetingSuccess');booking.href=meetingUrl();booking.classList.remove('hidden');status.scrollIntoView({block:'nearest'});setTimeout(()=>window.location.assign(booking.href),1700);}
   else show(result.notification==='pending'?'saved':'success');

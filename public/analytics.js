@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  if (location.pathname.startsWith('/admin')) return;
+  if (location.pathname.startsWith('/admin') || window.__EGP_VISUAL_PREVIEW || new URLSearchParams(location.search).get('eg_editor')==='1') return;
   const makeId = () => {
     if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
@@ -41,6 +41,7 @@
   history.replaceState=(...args)=>{const result=replaceState(...args);setTimeout(()=>recordPageView(),0);return result};
   addEventListener('popstate',()=>recordPageView());addEventListener('hashchange',()=>recordPageView());
   document.addEventListener('click',event=>{
+    if(!event.isTrusted)return;
     const target=event.target&&event.target.closest?event.target.closest('button,a[href],input[type="button"],input[type="submit"]'):null;
     if(!target)return;
     const text=(target.getAttribute('aria-label')||target.getAttribute('data-analytics-name')||target.innerText||target.value||target.textContent||target.id||'').trim();

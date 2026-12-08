@@ -60,8 +60,38 @@ const series=vm.runInNewContext(dashboardCode+";JSON.stringify(analyticsDaySerie
 assert.equal(JSON.parse(series).length,8);assert.equal(JSON.parse(series).at(-2).page_views,4);assert.equal(JSON.parse(series).at(-1).page_views,0);
 const dashboard=html.slice(html.indexOf('async function analytics(){'),html.indexOf('let clientInteractionVersion'));
 assert(!dashboard.includes("analyticsReport('profiles'"));assert(!dashboard.includes("analyticsReport('devices'"));assert(!dashboard.includes("analyticsReport('buttons'"));assert(dashboard.includes('dash-button-popover'));assert(dashboard.includes('dash-page-select'));assert(dashboard.includes('const pageChoices='));assert(dashboard.includes('No recorded page views'));assert(dashboard.includes("analyticsReport('google-search'"));assert(dashboard.includes("analyticsReport('sources'"));assert(dashboard.includes("analyticsReport('activity'"));
-assert(server.includes("ORDER BY v.views DESC,v.page_path"));assert(server.includes("created_at AT TIME ZONE 'Africa/Cairo'"));
+assert(server.includes("ORDER BY views DESC,page_path"));assert(server.includes("created_at AT TIME ZONE 'Africa/Cairo'"));
 assert(!a.PAGES.includes('overview'));assert(!a.validPages(['overview']));assert(!a.allowed({role:'admin',page_access:['overview']},'GET','/api/admin/dashboard'));assert.deepEqual(a.pagesFor({role:'admin',page_access:['overview','leads']}),['leads']);assert(!html.includes('async function overview()'));assert(html.includes("if(tab==='overview')return firstAdminPage()"));assert(html.includes("return canAccessAdminPage('analytics')?'analytics'"));
-assert(dashboard.includes('dash-contact-popover'));assert(dashboard.includes("bindKpiPopover('contact')"));assert(dashboard.includes('esc(x.email'));assert(dashboard.includes('contactData.total'));assert(server.includes("pool.query(contactRowsSql,[days,canViewContacts])"));assert(server.includes("admin.role==='owner'||(admin.pages||[]).includes('leads')"));assert(server.includes('contactBreakdown:canViewContacts?'));assert(server.includes('FROM contact_submissions WHERE created_at>=NOW()'));assert(server.includes("COUNT(DISTINCT session_id) FILTER(WHERE event_name='contact_submit')"));
+assert(dashboard.includes('dash-contact-popover'));assert(dashboard.includes("bindKpiPopover('contact')"));assert(dashboard.includes('esc(x.email'));assert(dashboard.includes('contactData.total'));assert(server.includes("client.query(contactRowsSql,[days,canViewContacts])"));assert(server.includes("admin.role==='owner'||(admin.pages||[]).includes('leads')"));assert(server.includes('contactBreakdown:canViewContacts?'));assert(server.includes('FROM contact_submissions WHERE created_at>=NOW()'));assert(server.includes("COUNT(DISTINCT session_id) FILTER(WHERE event_name='contact_submit' AND session_id IN (SELECT session_id FROM viewed_sessions))"));
 assert(server.includes('conversions:contactData.total'));assert(server.includes('total:contactData.total,rows:contactData.rows'));assert(server.includes('CASE WHEN $2::boolean THEN'));assert(server.includes('counts_by_day'));assert(dashboard.includes('Session conversion rate'));assert(!dashboard.includes('saved inquiries may differ'));
-console.log('ADMIN_PAGE_PERMISSIONS_AND_SCRIPT_SYNTAX_PASSED');
+assert(server.includes('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY'));
+assert(server.includes("COUNT(DISTINCT visitor_id) FILTER(WHERE event_name='page_view')"));
+assert(server.includes("COUNT(DISTINCT e.visitor_id)::int AS visitors FROM analytics_events e"));
+assert(!server.split('\n').find(line=>line.includes('const buttonsSql=')).includes('LIMIT'));
+assert(dashboard.includes("m.conversion_rate==null?'—'"));
+assert(dashboard.includes('tracked_session_conversions'));
+assert(fs.readFileSync('public/integration.js','utf8').includes("if(data.id&&window.EGPAnalytics)"));
+assert(fs.readFileSync('public/bpo-quote.js','utf8').includes("if(result.id&&window.EGPAnalytics)"));
+assert(fs.readFileSync('public/analytics.js','utf8').includes('if(!event.isTrusted)return;'));
+async function verifyAnalyticsSnapshot(){
+ const route=server.slice(server.indexOf("app.get('/api/admin/analytics',"),server.indexOf("});app.post('/api/admin/leads/:id/notify'")+3);
+ let handler;
+ const app={get:(_path,_middleware,fn)=>{handler=fn}};
+ let visits=100,converted=1,fail=false,allow=true,commands=[],released=false;
+ const client={release(){released=true},async query(sql,args){
+  commands.push(sql);
+  if(sql.startsWith('BEGIN')||sql==='COMMIT'||sql==='ROLLBACK')return {rows:[]};
+  if(fail)throw Error('simulated database failure');
+  if(sql.includes('WITH period_events'))return {rows:[{visitors:Math.min(visits,70),visits,page_views:visits,button_presses:35,tracked_session_conversions:converted,engaged_ms:12000,average_visit_ms:120,end_day:'2026-12-07'}]};
+  if(sql.includes('WITH selected AS')){assert.equal(args[1],allow);return {rows:[{total:3,daily:[{day:'2026-12-06',conversions:3}],rows:allow?[{name:'One'},{name:'Two'},{name:'Three'}]:[]}]};}
+  if(sql.includes('AS presses'))return {rows:Array.from({length:35},(_,j)=>({button:'Button '+j,presses:1}))};
+  if(sql.includes('DATE_TRUNC'))return {rows:[{day:'2026-12-07',visitors:Math.min(visits,70),page_views:visits}]};
+  return {rows:[]};
+ }};
+ vm.runInNewContext(route,{app,requireAdmin:()=>{},pool:{connect:async()=>client},analyticsText:x=>x,console:{error:()=>{}}});
+ async function call(){commands=[];released=false;let body,status=200;const res={json:x=>{body=x},status:n=>{status=n;return res}};await handler({query:{days:28},session:{admin:{role:'admin',pages:allow?['analytics','leads']:['analytics']}}},res);assert(released);return {body,status};}
+ let r=await call();assert.equal(r.status,200);assert.equal(r.body.summary.conversions,3);assert.equal(r.body.contactBreakdown.rows.length,3);assert.equal(r.body.summary.conversion_rate,1);assert.equal(r.body.daily.reduce((sum,x)=>sum+x.conversions,0),3);assert.equal(r.body.buttons.reduce((sum,x)=>sum+x.presses,0),r.body.summary.button_presses);assert.equal(commands[0],'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');assert.equal(commands.at(-1),'COMMIT');
+ visits=0;converted=0;allow=false;r=await call();assert.equal(r.body.summary.conversion_rate,null);assert.equal(r.body.contactBreakdown,null);assert.equal(r.body.summary.conversions,3);
+ fail=true;r=await call();assert.equal(r.status,500);assert.equal(commands.at(-1),'ROLLBACK');
+}
+verifyAnalyticsSnapshot().then(()=>console.log('ADMIN_PAGE_PERMISSIONS_AND_ANALYTICS_SNAPSHOT_PASSED')).catch(error=>{console.error(error);process.exitCode=1});
