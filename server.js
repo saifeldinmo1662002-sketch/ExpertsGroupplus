@@ -84,6 +84,10 @@ app.all(/^\/(?:eSign|e-sign)(?:\/|$)/i,require('./sign-proxy'));
 // Railway service, database, admin session and employee time clock.
 // Install before body parsers so upload streams pass through untouched.
 app.all(/^\/office(?:\/|$)/,require('./office-proxy'));
+// Experts GP People: independent HR service, routed before website sessions and body parsing.
+app.get(/^\/People$/,(req,res)=>res.redirect(308,'/People/'+req.originalUrl.slice('/People'.length)));
+app.all(/^\/People(?:\/|$)/,require('./people-proxy'));
+app.all(/^\/people(?:\/|$)/i,(req,res)=>res.redirect(308,'/People'+(req.originalUrl.slice(7)||'/')));
 // Serve Desk under the company domain before body parsers and website sessions.
 app.all(/^\/desk(?:\/|$)/,require('./desk-proxy'));
 app.get(/^\/Desk\/?$/,(req,res)=>res.redirect(308,'/desk'));
