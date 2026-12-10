@@ -486,7 +486,9 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
 @media(hover:hover) and (pointer:fine){#view-about :is(.eg-about-value,.eg-about-step):hover {border-color:#c2a74d;box-shadow:0 6px 18px rgba(8,14,31,.06)}}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){#view-about .eg-about-service-link:hover {translate:0 -2px}#view-about .eg-about-service-link:hover .eg-about-link-arrow {translate:3px 0}html[dir=rtl] #view-about .eg-about-service-link:hover .eg-about-link-arrow {translate:-3px 0}}
 </style>
-</head>
+<style id="suite-mobile-drawer-refined">
+@media(max-width:1023px){#mobile-nav-drawer{width:min(360px,calc(100vw - 20px));max-width:none;top:10px;right:10px;bottom:10px;height:calc(100vh - 20px);height:calc(100dvh - 20px);border:1px solid #dce4ee;border-radius:20px;padding:16px;overscroll-behavior:contain;box-shadow:0 20px 65px #07132b44;gap:16px}html.dark #mobile-nav-drawer{border-color:#2b3a50}#mobile-nav-drawer.translate-x-full{transform:translateX(calc(100% + 20px))}#mobile-nav-drawer>div:first-child>div:first-child{position:sticky;top:0;background:inherit;padding-bottom:12px;z-index:1}#mobile-nav-drawer>div:first-child>div:nth-child(2){padding-block:12px;gap:4px}#mobile-nav-drawer button{min-height:44px}#mobile-nav-drawer button[aria-label="Close menu"]{width:44px;display:grid;place-items:center}#mobile-nav-drawer>div:last-child{padding-top:12px}#mobile-nav-toggle{min-width:44px;min-height:44px;display:grid;place-items:center}}
+</style></head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
   
@@ -596,7 +598,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
   <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[90] hidden transition-opacity duration-300" onclick="closeMobileMenu()"></div>
 
   <!-- Mobile Solid Slide-Out Drawer (Positioned completely outside header to avoid CSS clipping) -->
-  <div id="mobile-nav-drawer" inert class="fixed top-0 right-0 w-[84%] max-w-sm h-screen h-[100dvh] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 z-[100] transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between p-6 shadow-2xl overflow-y-auto">
+  <div id="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Site navigation" inert class="fixed top-0 right-0 w-[84%] max-w-sm h-screen h-[100dvh] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 z-[100] transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between p-6 shadow-2xl overflow-y-auto">
     <div>
       <div class="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-slate-800">
         <div class="brand-lockup flex items-center gap-2.5">
@@ -1899,9 +1901,11 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
       const drawer = document.getElementById('mobile-nav-drawer');
       const backdrop = document.getElementById('mobile-menu-backdrop');
       if (drawer && backdrop) {
+        if (!drawer.inert) return closeMobileMenu();
         drawer.inert = false;
         drawer.classList.remove('translate-x-full');
         document.getElementById('mobile-nav-toggle').setAttribute('aria-expanded', 'true');
+        document.getElementById('mobile-nav-toggle').setAttribute('aria-label', 'Close navigation menu');
         drawer.querySelector('button')?.focus();
         backdrop.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
@@ -1917,7 +1921,8 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
         drawer.classList.add('translate-x-full');
         const toggle = document.getElementById('mobile-nav-toggle');
         toggle.setAttribute('aria-expanded', 'false');
-        toggle.focus();
+        toggle.setAttribute('aria-label', 'Open navigation menu');
+        if (toggle.getClientRects().length) toggle.focus();
         backdrop.classList.add('hidden');
         document.body.style.overflow = '';
       }
@@ -1925,8 +1930,12 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
 
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') closeMobileMenu();
+      const drawer=document.getElementById('mobile-nav-drawer');
+      if(event.key==='Tab'&&drawer&&!drawer.inert){const items=[...drawer.querySelectorAll('a[href],button:not([disabled])')].filter(el=>el.getClientRects().length);if(!items.length)return;const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}
     });
 
+    window.matchMedia('(min-width:1024px)').addEventListener('change',event=>{if(event.matches)closeMobileMenu()});
+    window.addEventListener('pageshow',closeMobileMenu);
     function initTheme() {
       const savedTheme = localStorage.getItem('theme');
       if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
