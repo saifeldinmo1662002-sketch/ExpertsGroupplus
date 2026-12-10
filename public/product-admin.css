@@ -48,3 +48,25 @@
 .desk-owner-dialog .table-wrap{overflow-x:auto}
 .desk-owner-dialog table{min-width:560px}
 @media(max-width:650px){.desk-owner-shell .desk-owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.desk-owner-heading h1{font-size:22px}.desk-owner-shell .sign-owner-body{padding:10px}.desk-owner-filters{grid-template-columns:minmax(0,1fr)}.desk-owner-shell .sign-metric strong{font-size:21px}}
+
+/* People uses the native Desk layout with six HR-specific metrics. */
+.people-owner-shell .people-owner-metrics{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.people-owner-shell .people-owner-filters{grid-template-columns:minmax(140px,320px) minmax(125px,180px) auto;justify-content:start;margin-bottom:14px}
+.people-owner-filters .btn{min-height:36px;padding:7px 12px;box-shadow:none;white-space:normal}
+.people-owner-shell table{min-width:780px}
+.people-owner-shell td .sub{display:block;font-size:11px;color:var(--owner-muted);margin-top:4px;overflow-wrap:anywhere}
+.people-owner-shell .suite-package .sign-manage-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.people-owner-shell .suite-package [data-annual]{display:block;margin:0}
+.people-owner-dialog{width:min(620px,calc(100% - 24px))}
+.people-owner-dialog:has([data-users]){width:min(850px,calc(100% - 24px))}
+.people-owner-dialog input,.people-owner-dialog select{font:inherit;font-size:12px;color:var(--owner-ink);background:var(--owner-surface);border:1px solid var(--owner-border);border-radius:8px;width:100%;min-width:0;min-height:36px;padding:8px 10px}
+.people-owner-dialog .field{margin:5px 0 10px;font-size:12px}
+.people-owner-dialog [data-permanent-workspace]{color:#b42335!important}
+:root[data-theme="dark"] .people-owner-dialog [data-permanent-workspace]{color:#fca5a5!important}
+.people-owner-dialog [data-result]:empty,.people-owner-shell #peoplePricingResult:empty{display:none}
+.people-health-card{border:1px solid var(--owner-border);border-radius:10px;background:var(--owner-canvas);padding:12px;margin-bottom:15px}
+.people-health-card h3,.people-health-card p{margin:0 0 7px}
+.people-health-card p{font-size:12px}
+@media(max-width:1000px){.people-owner-shell .people-owner-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.people-owner-shell .people-owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.people-owner-shell .people-owner-filters{grid-template-columns:1fr 1fr}.people-owner-filters #peopleSearch{grid-column:1/-1}.people-owner-shell .suite-package .sign-manage-fields{grid-template-columns:1fr}}
+@media(max-width:420px){.people-owner-shell .people-owner-filters{grid-template-columns:1fr}.people-owner-dialog .sign-manage-fields{grid-template-columns:1fr}}
