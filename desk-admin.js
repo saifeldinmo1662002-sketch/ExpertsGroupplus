@@ -1,7 +1,7 @@
 'use strict';
 const BASE='https://desk-web-production-3c9ef1dd.up.railway.app';
 const uuid='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
-function allowed(suffix,method){return(suffix==='workspaces'&&method==='GET')||(new RegExp('^workspaces/'+uuid+'$').test(suffix)&&['PATCH','DELETE'].includes(method))||(new RegExp('^workspaces/'+uuid+'/users$').test(suffix)&&method==='GET')||(new RegExp('^users/'+uuid+'$').test(suffix)&&['PATCH','DELETE'].includes(method));}
+function allowed(suffix,method){return(suffix==='settings'&&['GET','PATCH'].includes(method))||(suffix==='workspaces'&&method==='GET')||(new RegExp('^workspaces/'+uuid+'$').test(suffix)&&['PATCH','DELETE'].includes(method))||(new RegExp('^workspaces/'+uuid+'/users$').test(suffix)&&method==='GET')||(new RegExp('^users/'+uuid+'$').test(suffix)&&['PATCH','DELETE'].includes(method));}
 function permitted(admin){return Boolean(admin&&(admin.role==='owner'||admin.pages?.includes('deskOwner')));}
 function register(app,{requireAdmin,request=fetch}){
  app.all('/api/admin/products/desk/*',requireAdmin,async(req,res)=>{

@@ -6,7 +6,7 @@ function target(raw){
  if(!m)return null;
  const rest=input.slice(m[0].length),path=rest.startsWith('/')?rest:'/'+rest,plain=path.split('?')[0];
  if(plain.includes('%')||plain.includes('\\')||plain.startsWith('//')||plain.split('/').some(p=>p==='.'||p==='..'))return null;
- if(!/^(?:\/|\/(?:app\/?|business-email\.js|landing\.js|landing\.css|style\.css|app\.js|health)|\/assets\/(?:logo-light\.svg|logo-dark\.svg|egp-favicon\.png)|\/api\/(?:auth\/(?:register|login|logout|verify|resend-verification|forgot-password|reset-password)|me|stats|customers|integrations\/crm(?:\/(?:connect|disconnect))?|tickets(?:\/[0-9a-fA-F-]{36}(?:\/notes)?)?))$/.test(plain))return null;
+ if(!/^(?:\/|\/(?:app\/?|business-email\.js|landing\.js|landing\.css|style\.css|app\.js|health)|\/assets\/(?:logo-light\.svg|logo-dark\.svg|egp-favicon\.png)|\/api\/(?:auth\/(?:register|login|logout|verify|resend-verification|forgot-password|reset-password)|public\/config|me|stats|customers|integrations\/crm(?:\/(?:connect|disconnect))?|tickets(?:\/[0-9a-fA-F-]{36}(?:\/notes)?)?))$/.test(plain))return null;
  return path;
 }
 function proxy(req,res){
