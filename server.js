@@ -84,6 +84,9 @@ app.all(/^\/(?:eSign|e-sign)(?:\/|$)/i,require('./sign-proxy'));
 // Railway service, database, admin session and employee time clock.
 // Install before body parsers so upload streams pass through untouched.
 app.all(/^\/office(?:\/|$)/,require('./office-proxy'));
+// Serve Desk under the company domain before body parsers and website sessions.
+app.all(/^\/desk(?:\/|$)/,require('./desk-proxy'));
+app.get(/^\/Desk\/?$/,(req,res)=>res.redirect(308,'/desk'));
 app.use(express.json({limit:'1mb'}));
 app.use(express.urlencoded({extended:false,limit:'20kb'}));
 app.use(session({
