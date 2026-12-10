@@ -189,6 +189,40 @@
       "advantage": "A connected document workspace for preparing and managing business agreements.",
       "externalUrl": "https://www.expertsgp.com/e-sign",
       "externalLabel": "Visit eSign Landing Page"
+    },
+    {
+      "id": "people-platform",
+      "icon": "users-round",
+      "tag": "Tech",
+      "title": "People Platform",
+      "desc": "Manage employee records, attendance, leave and HR workflows in one organized workspace.",
+      "detailedDesc": "Experts GP People centralizes employee information, departments, attendance, leave requests and HR administration in a dedicated workspace. Explore the platform and create your business account.",
+      "benefits": [
+        "Centralized employee records and departments",
+        "Attendance, shifts and leave management",
+        "Employee onboarding and performance tracking",
+        "HR requests, announcements and expense records"
+      ],
+      "advantage": "A dedicated HR workspace designed to keep people operations organized.",
+      "externalUrl": "https://www.expertsgp.com/people",
+      "externalLabel": "Visit People Landing Page"
+    },
+    {
+      "id": "desk-platform",
+      "icon": "headset",
+      "tag": "Tech",
+      "title": "Desk Platform",
+      "desc": "Manage customer support tickets, requests and team follow-ups from a dedicated help desk.",
+      "detailedDesc": "Experts GP Desk brings customer support requests, ticket tracking and team coordination into one workspace. Explore the platform and create your business account.",
+      "benefits": [
+        "Centralized support tickets and customer records",
+        "Ticket assignment, status and priority tracking",
+        "Internal notes and support team coordination",
+        "CRM integration for connected customer support"
+      ],
+      "advantage": "A dedicated help desk for organizing customer requests and tracking their resolution.",
+      "externalUrl": "https://www.expertsgp.com/desk",
+      "externalLabel": "Visit Desk Landing Page"
     }
   ],
   "reviews": [
