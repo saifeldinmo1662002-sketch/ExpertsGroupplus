@@ -173,7 +173,7 @@
     }
     html[dir="rtl"] .brand-lockup { font-family: 'Inter', sans-serif; }
 
-    /* Center the two Operations tabs on every viewport. */
+    /* Center the Operations tabs on every viewport. */
     #operations-filter-scroll {
       min-width: 0;
       max-width: 100%;
@@ -190,7 +190,8 @@
       scroll-snap-align: start;
     }
     @media (max-width: 380px) {
-      #operations-filter-scroll > button { padding-inline: .75rem; }
+      #operations-filter-scroll { gap: .25rem; flex-wrap: wrap; }
+      #operations-filter-scroll > button { padding-inline: .625rem; }
     }
 
     /* Arabic-only refinements: preserve the original logo artwork/order and improve hero rhythm. */
@@ -1198,7 +1199,10 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
 
         <!-- Operations category tabs -->
         <div id="operations-filter-scroll" class="flex w-full min-w-0 flex-nowrap items-center justify-center gap-2 pb-6 mb-4 px-1" role="group" aria-label="Operational service filters">
-          <button type="button" onclick="filterOperations('services')" id="op-filter-services" aria-pressed="true" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-blue dark:bg-brand-gold text-white dark:text-slate-950 transition-all shrink-0 whitespace-nowrap">
+          <button type="button" onclick="filterOperations('all')" id="op-filter-all" aria-pressed="true" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-blue dark:bg-brand-gold text-white dark:text-slate-950 transition-all shrink-0 whitespace-nowrap">
+            All
+          </button>
+          <button type="button" onclick="filterOperations('services')" id="op-filter-services" aria-pressed="false" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-brand-carddark text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white transition-all shrink-0 whitespace-nowrap">
             Operations Services
           </button>
           <button type="button" onclick="filterOperations('tools')" id="op-filter-tools" aria-pressed="false" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-brand-carddark text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white transition-all shrink-0 whitespace-nowrap">
@@ -2159,13 +2163,13 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
       return operationToolIds.has(op.id) || operationToolIds.has(op._key) ||
         operationToolTitles.has(String(op.title || '').trim().toLowerCase());
     }
-    let currentOpFilter = 'services';
+    let currentOpFilter = 'all';
     let opSearchQuery = '';
 
     function filterOperations(category) {
-      if (!['services', 'tools'].includes(category)) return;
+      if (!['all', 'services', 'tools'].includes(category)) return;
       currentOpFilter = category;
-      const categories = ['services', 'tools'];
+      const categories = ['all', 'services', 'tools'];
       categories.forEach(c => {
         const btn = document.getElementById(`op-filter-${c}`);
         if (btn) {
@@ -2209,7 +2213,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
       const filtered = operationsData.filter(op => {
         if (op.hidden) return false;
 
-        const matchesCat = currentOpFilter === 'tools' ? isOperationTool(op) : !isOperationTool(op);
+        const matchesCat = currentOpFilter === 'all' || (currentOpFilter === 'tools' ? isOperationTool(op) : !isOperationTool(op));
 
         let matchesSearch = true;
         if (opSearchQuery) {
@@ -2226,7 +2230,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
             <i data-lucide="search-x" class="w-10 h-10 mx-auto text-slate-400 mb-2"></i>
             <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">No operational pods match your search</h4>
             <p class="text-xs text-slate-500 mt-1 mb-4">Try a different search or switch Operations tabs.</p>
-            <button onclick="clearOperationsSearch();" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-blue text-white hover:bg-brand-darkblue">
+            <button onclick="clearOperationsSearch(); filterOperations('all');" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-blue text-white hover:bg-brand-darkblue">
               Reset Filters
             </button>
           </div>
@@ -2703,7 +2707,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
     Object.assign(EG_AR, {"eSign Platform":"منصة التوقيع الإلكتروني eSign","Prepare, send and track contracts with electronic signatures and reusable templates.":"جهّز العقود وأرسلها وتابعها باستخدام التوقيع الإلكتروني والقوالب القابلة لإعادة الاستخدام.","Experts GP eSign brings document preparation, reusable templates, signing invitations, electronic consent and completed PDF records into one workspace. Explore the product and create your account.":"تجمع منصة eSign من خبراء جروب بلس إعداد المستندات والقوالب ودعوات التوقيع والموافقة الإلكترونية وملفات PDF المكتملة في مساحة عمل واحدة. اكتشف المنصة وأنشئ حسابك.","Reusable contract templates and automatic draft saving":"قوالب عقود قابلة لإعادة الاستخدام وحفظ تلقائي للمسودات","PDF field placement and electronic signatures":"إضافة حقول إلى ملفات PDF والتوقيع الإلكتروني","Branded email invitations and expiring signing links":"دعوات بريد إلكتروني بعلامة المنصة وروابط توقيع محددة الصلاحية","Signing progress, audit history and completed PDF downloads":"متابعة التوقيع وسجل التدقيق وتنزيل ملفات PDF المكتملة","A connected document workspace for preparing and managing business agreements.":"مساحة عمل متكاملة لإعداد اتفاقيات الأعمال وإدارتها.","Visit eSign Landing Page":"زيارة صفحة منصة التوقيع الإلكتروني"});
     Object.assign(EG_AR, {"CRM Platform":"منصة إدارة علاقات العملاء (CRM)","A connected customer relationship management workspace for sales pipelines, contacts, follow-ups and team activities.":"منصة متكاملة لإدارة علاقات العملاء، وتنظيم فرص البيع وجهات الاتصال والمتابعات وأنشطة فريق المبيعات.","Experts Group Plus CRM brings customer information, deals, sales activities and workflow management into one organized workspace. Explore the platform, compare plans and start with a 14-day free trial.":"تجمع منصة CRM من خبراء جروب بلس بيانات العملاء والصفقات وأنشطة المبيعات وإدارة سير العمل في مكان واحد منظم. اكتشف خصائص المنصة وقارن الباقات وابدأ بتجربة مجانية لمدة 14 يومًا.","Customizable sales pipelines and deal stages":"مسارات مبيعات ومراحل صفقات قابلة للتخصيص","Centralized contacts and client records":"إدارة موحدة لجهات الاتصال وملفات العملاء","Activities, follow-ups and team coordination":"متابعة الأنشطة والمهام والتنسيق بين أعضاء الفريق","Workflow automations and sales visibility":"أتمتة سير العمل ورؤية أوضح لأداء المبيعات","A dedicated CRM platform designed to help teams stay organized and move opportunities forward.":"منصة CRM مخصصة لتنظيم عمل فرق المبيعات ومساعدتها على متابعة الفرص وتطويرها.","Open CRM Page":"افتح صفحة CRM"});
     Object.assign(EG_AR, {"People Platform":"منصة People لإدارة الموارد البشرية","Manage employee records, attendance, leave and HR workflows in one organized workspace.":"إدارة سجلات الموظفين والحضور والإجازات وإجراءات الموارد البشرية في مساحة عمل منظمة.","Experts GP People centralizes employee information, departments, attendance, leave requests and HR administration in a dedicated workspace. Explore the platform and create your business account.":"تجمع منصة People من خبراء جروب بلس بيانات الموظفين والأقسام والحضور وطلبات الإجازات وإدارة الموارد البشرية في مساحة عمل مخصصة. اكتشف المنصة وأنشئ حساب شركتك.","Centralized employee records and departments":"سجلات موحدة للموظفين والأقسام","Attendance, shifts and leave management":"إدارة الحضور والمناوبات والإجازات","Employee onboarding and performance tracking":"تهيئة الموظفين الجدد ومتابعة الأداء","HR requests, announcements and expense records":"طلبات الموارد البشرية والإعلانات وسجلات المصروفات","A dedicated HR workspace designed to keep people operations organized.":"مساحة عمل مخصصة لتنظيم عمليات الموارد البشرية.","Visit People Landing Page":"زيارة صفحة منصة People","Desk Platform":"منصة Desk لإدارة الدعم الفني","Manage customer support tickets, requests and team follow-ups from a dedicated help desk.":"إدارة تذاكر الدعم وطلبات العملاء ومتابعات الفريق من خلال منصة دعم مخصصة.","Experts GP Desk brings customer support requests, ticket tracking and team coordination into one workspace. Explore the platform and create your business account.":"تجمع منصة Desk من خبراء جروب بلس طلبات دعم العملاء وتتبع التذاكر والتنسيق بين الفرق في مساحة عمل واحدة. اكتشف المنصة وأنشئ حساب شركتك.","Centralized support tickets and customer records":"تذاكر دعم وسجلات عملاء موحدة","Ticket assignment, status and priority tracking":"إسناد التذاكر وتتبع حالتها وأولويتها","Internal notes and support team coordination":"الملاحظات الداخلية والتنسيق بين فريق الدعم","CRM integration for connected customer support":"التكامل مع CRM لربط دعم العملاء","A dedicated help desk for organizing customer requests and tracking their resolution.":"منصة دعم مخصصة لتنظيم طلبات العملاء ومتابعة حلها.","Visit Desk Landing Page":"زيارة صفحة منصة Desk"});
-    Object.assign(EG_AR, {"Operations Services":"الخدمات التشغيلية","Operations Tools":"أدوات التشغيل","Try a different search or switch Operations tabs.":"جرّب البحث بكلمات أخرى أو انتقل إلى تبويب آخر."});
+    Object.assign(EG_AR, {"All":"الكل","Operations Services":"الخدمات التشغيلية","Operations Tools":"أدوات التشغيل","Try a different search or switch Operations tabs.":"جرّب البحث بكلمات أخرى أو انتقل إلى تبويب آخر."});
     let egCurrentLanguage = (function(){
       const route = window.location.pathname.match(/^\/(en|ar)(?:\/|$)/);
       try {
