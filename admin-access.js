@@ -1,9 +1,9 @@
 'use strict';
-const PAGES=Object.freeze(['seo','favicon','arrange','reviews','operations','consultation','leads','profileRequests','analytics','profilePdfs','links']);
+const PAGES=Object.freeze(['seo','favicon','arrange','reviews','operations','consultation','leads','profileRequests','analytics','profilePdfs','links','peopleOwner']);
 function pagesFor(user){
  if(!user)return [];
  if(user.role==='owner')return [...PAGES];
- if(user.page_access==null)return [...PAGES]; // Preserve legacy administrator access until edited.
+ if(user.page_access==null)return PAGES.filter(p=>p!=='peopleOwner'); // Preserve legacy administrator access until edited.
  return Array.isArray(user.page_access)?PAGES.filter(p=>user.page_access.includes(p)):[];
 }
 function publicUser(user){return {id:user.id,email:user.email,name:user.display_name,role:user.role,pages:pagesFor(user)}}
@@ -16,6 +16,7 @@ function allowed(user,method,path){
  if(p==='/api/admin/navigation')return method==='GET'||method==='HEAD'||(method==='PUT'&&has('arrange'));
  if(p==='/api/admin/dashboard')return has('leads');
  if(/^\/api\/admin\/admins(?:\/|$)/.test(p))return false;
+ if(/^\/api\/admin\/products\/people(?:\/|$)/.test(p))return has('peopleOwner');
  if(p==='/api/admin/analytics/search-console'||p==='/api/admin/seo/search-console')return has('analytics');
  if(/^\/api\/admin\/seo\/favicon(?:\/|$)/.test(p))return has('favicon');
  if(/^\/api\/admin\/seo(?:\/|$)/.test(p))return has('seo');

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const a=require('../admin-access');
 const owner={role:'owner',page_access:[]},legacy={role:'admin',page_access:null},restricted={role:'admin',page_access:['reviews','analytics']},none={role:'admin',page_access:[]};
 assert.equal(a.pagesFor(owner).length,a.PAGES.length);
-assert.equal(a.pagesFor(legacy).length,a.PAGES.length);
+assert.equal(a.pagesFor(legacy).length,a.PAGES.length-1);assert(!a.pagesFor(legacy).includes('peopleOwner'));
 assert.deepEqual(a.pagesFor(none),[]);
 assert(a.validPages([]));assert(!a.validPages(['masterAdmin']));assert(!a.validPages(['reviews','reviews']));
 for(const method of ['GET','POST','PUT','PATCH','DELETE']){
@@ -38,13 +38,13 @@ assert(html.includes("if(['crmOwner','signOwner'].includes(tab))return me?.role=
 assert(server.includes("require('./product-admin').register(app,{requireAdmin,requireOwner})"));
 const navMarkup=html.slice(html.indexOf('<nav class="admin-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="admin-nav"')));
 const keys=[...navMarkup.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(keys,['seo','leads','analytics','websiteEdit','crmOwner','signOwner','masterAdmin']);
+assert.deepEqual(keys,['seo','leads','analytics','websiteEdit','crmOwner','signOwner','peopleOwner','masterAdmin']);
 assert(html.includes('id="masterArrangeSection"'));assert(html.includes('window.mountAdminPageOrder(mount)'));assert(html.includes("tab==='arrange')return 'masterAdmin'"));
 const navCode=server.slice(server.indexOf('const ADMIN_NAVIGATION_KEYS='),server.indexOf("app.get('/api/admin/navigation'"));
 const normalize=order=>JSON.parse(vm.runInNewContext(navCode+';JSON.stringify(normalizeAdminNavigation(order))',{order}));
 assert.deepEqual(normalize([]),keys);
-assert.deepEqual(normalize(['arrange','analytics','reviews','operations','leads','overview','favicon','seo','masterAdmin']),['analytics','websiteEdit','leads','seo','masterAdmin','crmOwner','signOwner']);
-assert.deepEqual(normalize(['masterAdmin','websiteEdit','seo','favicon','leads','analytics','overview']),['masterAdmin','websiteEdit','seo','leads','analytics','crmOwner','signOwner']);
+assert.deepEqual(normalize(['arrange','analytics','reviews','operations','leads','overview','favicon','seo','masterAdmin']),['analytics','websiteEdit','leads','seo','masterAdmin','crmOwner','signOwner','peopleOwner']);
+assert.deepEqual(normalize(['masterAdmin','websiteEdit','seo','favicon','leads','analytics','overview']),['masterAdmin','websiteEdit','seo','leads','analytics','crmOwner','signOwner','peopleOwner']);
 assert(a.allowed({role:'admin',page_access:['arrange']},'PUT','/api/admin/navigation'));
 assert(!a.allowed({role:'admin',page_access:['reviews']},'PUT','/api/admin/navigation'));
 const seoSource=fs.readFileSync('public/seo-manager.js','utf8');

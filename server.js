@@ -86,6 +86,7 @@ app.all(/^\/(?:eSign|e-sign)(?:\/|$)/i,require('./sign-proxy'));
 app.all(/^\/office(?:\/|$)/,require('./office-proxy'));
 // Experts GP People: independent HR service, routed before website sessions and body parsing.
 app.get(/^\/People$/,(req,res)=>res.redirect(308,'/People/'+req.originalUrl.slice('/People'.length)));
+app.get(/^\/People\/app\/$/,(req,res)=>res.redirect(308,'/People/app'+(req.originalUrl.includes('?')?'?'+req.originalUrl.split('?').slice(1).join('?'):'')));
 app.all(/^\/People(?:\/|$)/,require('./people-proxy'));
 app.all(/^\/people(?:\/|$)/i,(req,res)=>res.redirect(308,'/People'+(req.originalUrl.slice(7)||'/')));
 // Serve Desk under the company domain before body parsers and website sessions.
@@ -200,7 +201,8 @@ const SEO_PAGES=[['home','Home'],['about','About'],['training','Training'],['con
 app.get('/favicon-upload',async(req,res)=>{try{const q=await pool.query('SELECT mime_type,file_data FROM site_favicon_asset WHERE id=1');if(!q.rows.length)return res.status(404).end();res.set('Content-Type',q.rows[0].mime_type);res.set('Cache-Control','public, max-age=300');res.set('X-Content-Type-Options','nosniff');res.send(q.rows[0].file_data)}catch(e){console.error(e);res.status(500).end()}});
 app.post('/api/admin/seo/favicon/upload',requireAdmin,async(req,res)=>{try{const {mimeType,data}=req.body||{};const types=['image/png','image/x-icon','image/vnd.microsoft.icon','image/svg+xml'];if(!types.includes(mimeType)||typeof data!=='string'||data.length>350000||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))return res.status(400).json({error:'Choose a PNG, ICO or SVG image under 250 KB.'});const file=Buffer.from(data,'base64');if(!file.length||file.length>250000)return res.status(400).json({error:'Image must be under 250 KB.'});if(mimeType==='image/png'&&file.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')return res.status(400).json({error:'Invalid PNG file.'});if(mimeType.includes('icon')&&file.subarray(0,4).toString('hex')!=='00000100')return res.status(400).json({error:'Invalid ICO file.'});if(mimeType==='image/svg+xml'){const xml=file.toString('utf8');if(!/<svg[\s>]/i.test(xml)||/<script|onload\s*=|onerror\s*=|<foreignObject|<image|href\s*=/i.test(xml))return res.status(400).json({error:'SVG contains unsupported content.'})}await pool.query('INSERT INTO site_favicon_asset(id,mime_type,file_data) VALUES(1,$1,$2) ON CONFLICT(id) DO UPDATE SET mime_type=EXCLUDED.mime_type,file_data=EXCLUDED.file_data',[mimeType,file]);const url='https://www.expertsgp.com/favicon-upload';await pool.query("INSERT INTO site_preferences(key,value) VALUES('search_favicon_url',$1) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value",[url]);res.json({ok:true,url})}catch(e){console.error(e);res.status(500).json({error:'Could not upload favicon.'})}});
 require('./product-admin').register(app,{requireAdmin,requireOwner});
-const ADMIN_NAVIGATION_KEYS=['seo','leads','analytics','websiteEdit','crmOwner','signOwner','masterAdmin'];
+require('./people-admin').register(app,{requireAdmin});
+const ADMIN_NAVIGATION_KEYS=['seo','leads','analytics','websiteEdit','crmOwner','signOwner','peopleOwner','masterAdmin'];
 function normalizeAdminNavigation(order){
  if(!Array.isArray(order))return ADMIN_NAVIGATION_KEYS.slice();
  const normalized=[];
