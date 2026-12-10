@@ -1,7 +1,7 @@
 'use strict';
 const BASE='https://people-web-production-08e86a4c.up.railway.app';
 const uuid='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
-function allowed(suffix,method){return (['overview','integrations'].includes(suffix)&&method==='GET')||(suffix==='settings'&&method==='PATCH')||(suffix==='invite'&&method==='POST')||(new RegExp('^workspaces/'+uuid+'$').test(suffix)&&method==='PATCH')||(new RegExp('^workspaces/'+uuid+'/users$').test(suffix)&&method==='GET')||(new RegExp('^workspaces/'+uuid+'/users/'+uuid+'$').test(suffix)&&method==='PATCH')}
+function allowed(suffix,method){return (['overview','integrations'].includes(suffix)&&method==='GET')||(suffix==='settings'&&['PATCH','DELETE'].includes(method))||(suffix==='invite'&&method==='POST')||(new RegExp('^workspaces/'+uuid+'$').test(suffix)&&['PATCH','DELETE'].includes(method))||(new RegExp('^workspaces/'+uuid+'/users$').test(suffix)&&method==='GET')||(new RegExp('^workspaces/'+uuid+'/users/'+uuid+'$').test(suffix)&&['PATCH','DELETE'].includes(method))}
 function permitted(admin){return Boolean(admin&&(admin.role==='owner'||(admin.pages||[]).includes('peopleOwner')))}
 function register(app,{requireAdmin,request=fetch}){
  app.all('/api/admin/products/people/*',requireAdmin,async(req,res)=>{

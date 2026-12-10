@@ -1,13 +1,14 @@
 'use strict';
 const https=require('node:https');
 const UPSTREAM='sign-web-production-6236b704.up.railway.app';
-function target(raw){const input=String(raw||''),prefix=input.match(/^\/(?:eSign|e-sign)(?=\/|\?|$)/i);if(!prefix)return null;const path=input.slice(prefix[0].length)||'/';const plain=path.split('?')[0];if(!plain.startsWith('/')||plain.startsWith('//')||plain.includes('\\')||plain.includes('%')||plain.split('/').some(p=>p==='.'||p==='..'))return null;return /^(?:\/|\/sign|\/(?:app\.js|startup\.js|styles\.css|favicon\.svg|logo-(?:light|dark)\.svg)|\/api(?:\/[a-zA-Z0-9_-]+)*|\/pdfjs-legacy\/(?:pdf|pdf\.worker)\.mjs|\/pdfjs-(?:fonts|cmaps)\/[a-zA-Z0-9_.-]+)$/.test(plain)?path:null;}
+function target(raw){const input=String(raw||''),prefix=input.match(/^\/(?:eSign|e-sign)(?=\/|\?|$)/i);if(!prefix)return null;const path=input.slice(prefix[0].length)||'/';const plain=path.split('?')[0];if(!plain.startsWith('/')||plain.startsWith('//')||plain.includes('\\')||plain.includes('%')||plain.split('/').some(p=>p==='.'||p==='..'))return null;return /^(?:\/|\/sign|\/(?:app\/?|business-email\.js|app\.js|startup\.js|styles\.css|favicon\.svg|logo-(?:light|dark)\.svg)|\/api(?:\/[a-zA-Z0-9_-]+)*|\/pdfjs-legacy\/(?:pdf|pdf\.worker)\.mjs|\/pdfjs-(?:fonts|cmaps)\/[a-zA-Z0-9_.-]+)$/.test(plain)?path:null;}
 function proxy(req,res){
  const path=target(req.originalUrl);if(!path)return res.sendStatus(404);
+ if(/^\/api\/(?:internal|platform-admin)(?:\/|$)/.test(path))return res.sendStatus(404);
  if(!['GET','HEAD','POST','PATCH','DELETE'].includes(req.method))return res.sendStatus(405);
  if(!path.startsWith('/api/')&&!['GET','HEAD'].includes(req.method))return res.sendStatus(405);
  // Forward only the scoped eSign browser-session cookie, never other website cookies.
- const headers={host:UPSTREAM,'accept-encoding':'identity'};
+ const headers={host:UPSTREAM,'accept-encoding':'identity',...require('./tool-proxy-identity').headers(req,'ESIGN_PROXY_KEY')};
  for(const k of ['authorization','content-type','content-length','accept','user-agent','range','if-none-match','if-modified-since'])if(req.headers[k]!==undefined)headers[k]=req.headers[k];
  if(path.split('?')[0]==='/api/browser-session'){
   const cookie=String(req.headers.cookie||'').split(';').map(v=>v.trim()).find(v=>/^egp_sign_session=[\w-]{43}$/.test(v));

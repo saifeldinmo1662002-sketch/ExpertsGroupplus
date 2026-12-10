@@ -20,7 +20,7 @@ function rewriteRelativeUrls(text) {
   // '/deals', '/login' or '/preferences' are passed to CRM's api() helper and
   // must stay unchanged.
   return text
-    .replace(/([\x22\x27\x60])\/(?=(?:api(?=[\/\x22\x27\x60])|assets\/|crm(?=[\/\x22\x27\x60])|owner\.html|owner\.css|owner\.js|invite\.html|invite\.js|reset-password\.html|reset-password\.js|verify-email\.html|verify-email\.js|landing\.css|landing\.js|pricing-billing\.js|styles\.css|crm-modern\.css|egp-scrollbars\.css|crm-pipeline-scroll\.css|meeting-scheduler\.js|app\.js|deal-filters\.js|integrations-ui\.js|calendar-views\.js))/gi, '$1/CRM/')
+    .replace(/([\x22\x27\x60])\/(?=(?:api(?=[\/\x22\x27\x60])|assets\/|crm(?=[\/\x22\x27\x60])|app(?=[\/\x22\x27\x60])|business-email\.js|owner\.html|owner\.css|owner\.js|invite\.html|invite\.js|reset-password\.html|reset-password\.js|verify-email\.html|verify-email\.js|landing\.css|landing\.js|pricing-billing\.js|styles\.css|crm-modern\.css|egp-scrollbars\.css|crm-pipeline-scroll\.css|meeting-scheduler\.js|app\.js|deal-filters\.js|integrations-ui\.js|calendar-views\.js))/gi, '$1/CRM/')
     // Rewrite future JS/CSS assets as well, without double-prefixing existing /CRM paths.
     .replace(/(\b(?:src|href)\s*=\s*["'])\/(?!CRM\/|\/)([^"']+\.(?:js|css)(?:\?[^"']*)?)/gi, '$1/CRM/$2')
     .replace(/(href\s*=\s*[\x22\x27])\/(?=[\x22\x27])/gi, '$1/CRM/')
@@ -61,6 +61,8 @@ module.exports = function serveCrmUnderCompanyDomain(req, res) {
   for (const [name, value] of Object.entries(originalHeaders)) {
     if (!DISALLOWED_HEADERS.has(name.toLowerCase()) && value !== undefined) forwardedHeaders[name] = value;
   }
+  for (const key of ['x-egp-client-ip','x-egp-proxy-time','x-egp-proxy-signature']) delete forwardedHeaders[key];
+  Object.assign(forwardedHeaders,require('./tool-proxy-identity').headers(req,'CRM_PROXY_KEY'));
   forwardedHeaders.host = CRM_UPSTREAM.host;
   forwardedHeaders['accept-encoding'] = 'identity';
   forwardedHeaders['x-forwarded-host'] = originalHeaders.host || 'www.expertsgp.com';
@@ -82,7 +84,7 @@ module.exports = function serveCrmUnderCompanyDomain(req, res) {
       if (!DISALLOWED_HEADERS.has(name.toLowerCase()) && value !== undefined) responseHeaders[name] = value;
     }
     if (responseHeaders.location) responseHeaders.location = changeLocation(responseHeaders.location);
-    if (proxyPath === '/crm' || proxyPath.startsWith('/crm?')) responseHeaders['x-robots-tag'] = 'noindex, nofollow';
+    if (proxyPath === '/app' || proxyPath.startsWith('/app?') || proxyPath === '/crm' || proxyPath.startsWith('/crm?')) responseHeaders['x-robots-tag'] = 'noindex, nofollow';
 
     res.statusCode = upstreamRes.statusCode || 502;
     if (!isText || req.method === 'HEAD') {

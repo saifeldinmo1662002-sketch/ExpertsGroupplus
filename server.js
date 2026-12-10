@@ -76,9 +76,12 @@ app.get(/^\/CRM\/?$/,async(req,res,next)=>{
 });
 app.all(/^\/CRM(?:\/|$)/,require('./crm-proxy'));
 // Public eSign product page; the existing case-sensitive /eSign/ remains the app.
-app.get(/^\/e-sign\/?$/,(req,res)=>res.sendFile(path.join(PUBLIC,'esign-landing.html')));
-// Standalone e-sign workspace, routed before body parsers and site sessions.
-app.get(/^\/(?:eSign|e-sign)\/?$/i,(req,res,next)=>{if(req.path==='/eSign/')return next();const query=req.originalUrl.includes('?')?'?'+req.originalUrl.split('?').slice(1).join('?'):'';res.redirect(308,'/eSign/'+query);});
+app.get(/^\/(?:eSign|e-sign)\/?$/i,(req,res)=>{
+ const params=new URL(req.originalUrl,'https://www.expertsgp.com').searchParams;
+ if(['register','reset','verify','token','settings','document','mail','view'].some(k=>params.has(k)))return res.redirect(308,'/eSign/app'+(params.size?'?'+params.toString():''));
+ res.sendFile(path.join(PUBLIC,'esign-landing.html'));
+});
+app.get(/^\/(?:eSign|e-sign)\/app\/$/i,(req,res)=>res.redirect(308,'/eSign/app'+(req.originalUrl.includes('?')?'?'+req.originalUrl.split('?').slice(1).join('?'):'')));
 app.all(/^\/(?:eSign|e-sign)(?:\/|$)/i,require('./sign-proxy'));
 // Route AI Office at the same company domain while retaining its separate
 // Railway service, database, admin session and employee time clock.
@@ -87,12 +90,12 @@ app.all(/^\/office(?:\/|$)/,require('./office-proxy'));
 // Experts GP People: independent HR service, routed before website sessions and body parsing.
 app.get(/^\/People$/,(req,res)=>res.redirect(308,'/People/'+req.originalUrl.slice('/People'.length)));
 app.get(/^\/People\/app\/$/,(req,res)=>res.redirect(308,'/People/app'+(req.originalUrl.includes('?')?'?'+req.originalUrl.split('?').slice(1).join('?'):'')));
-app.all(/^\/People(?:\/|$)/,require('./people-proxy'));
-app.all(/^\/people(?:\/|$)/i,(req,res)=>res.redirect(308,'/People'+(req.originalUrl.slice(7)||'/')));
+app.all(/^\/people(?:\/|$)/i,require('./people-proxy'));
 // Serve Desk under the company domain before body parsers and website sessions.
 app.all(/^\/desk(?:\/|$)/,require('./desk-proxy'));
 app.get(/^\/Desk\/?$/,(req,res)=>res.redirect(308,'/desk'));
 app.use(express.json({limit:'1mb'}));
+require('./tool-auth-email').register(app);
 app.use(express.urlencoded({extended:false,limit:'20kb'}));
 app.use(session({
   store:new PgSession({pool,tableName:'user_sessions',createTableIfMissing:true}),
@@ -202,7 +205,8 @@ app.get('/favicon-upload',async(req,res)=>{try{const q=await pool.query('SELECT 
 app.post('/api/admin/seo/favicon/upload',requireAdmin,async(req,res)=>{try{const {mimeType,data}=req.body||{};const types=['image/png','image/x-icon','image/vnd.microsoft.icon','image/svg+xml'];if(!types.includes(mimeType)||typeof data!=='string'||data.length>350000||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))return res.status(400).json({error:'Choose a PNG, ICO or SVG image under 250 KB.'});const file=Buffer.from(data,'base64');if(!file.length||file.length>250000)return res.status(400).json({error:'Image must be under 250 KB.'});if(mimeType==='image/png'&&file.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')return res.status(400).json({error:'Invalid PNG file.'});if(mimeType.includes('icon')&&file.subarray(0,4).toString('hex')!=='00000100')return res.status(400).json({error:'Invalid ICO file.'});if(mimeType==='image/svg+xml'){const xml=file.toString('utf8');if(!/<svg[\s>]/i.test(xml)||/<script|onload\s*=|onerror\s*=|<foreignObject|<image|href\s*=/i.test(xml))return res.status(400).json({error:'SVG contains unsupported content.'})}await pool.query('INSERT INTO site_favicon_asset(id,mime_type,file_data) VALUES(1,$1,$2) ON CONFLICT(id) DO UPDATE SET mime_type=EXCLUDED.mime_type,file_data=EXCLUDED.file_data',[mimeType,file]);const url='https://www.expertsgp.com/favicon-upload';await pool.query("INSERT INTO site_preferences(key,value) VALUES('search_favicon_url',$1) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value",[url]);res.json({ok:true,url})}catch(e){console.error(e);res.status(500).json({error:'Could not upload favicon.'})}});
 require('./product-admin').register(app,{requireAdmin,requireOwner});
 require('./people-admin').register(app,{requireAdmin});
-const ADMIN_NAVIGATION_KEYS=['seo','leads','analytics','websiteEdit','crmOwner','signOwner','peopleOwner','masterAdmin'];
+require('./desk-admin').register(app,{requireAdmin});
+const ADMIN_NAVIGATION_KEYS=['seo','leads','analytics','websiteEdit','crmOwner','signOwner','peopleOwner','deskOwner','masterAdmin'];
 function normalizeAdminNavigation(order){
  if(!Array.isArray(order))return ADMIN_NAVIGATION_KEYS.slice();
  const normalized=[];
@@ -273,7 +277,7 @@ app.get('/sitemap.xml',(req,res)=>{
    '<xhtml:link rel="alternate" hreflang="x-default" href="'+SITE_URL+canonicalPath('en',p)+'"/>';
   return '<url><loc>'+loc+'</loc>'+alternates+'</url>';
  })).join('');
- res.set('Cache-Control','public, max-age=3600').type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+urls+'<url><loc>'+SITE_URL+'/CRM</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/e-sign</loc><changefreq>weekly</changefreq><priority>0.8</priority></url></urlset>');
+ res.set('Cache-Control','public, max-age=3600').type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+urls+'<url><loc>'+SITE_URL+'/CRM</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/eSign</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/desk</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/people</loc><changefreq>weekly</changefreq><priority>0.8</priority></url></urlset>');
 });
 
 // Published metadata for client-side page navigation; no internal notes.
