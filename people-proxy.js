@@ -18,7 +18,7 @@ function sessionAuthorization(value){return typeof value==='string'&&/^Bearer [a
 function proxy(req,res){
  const p=target(req.originalUrl);if(!p)return res.sendStatus(404);
  const api=p.startsWith('/api/'),safe=['GET','HEAD'].includes(req.method);
- if(!safe&&(!api||!['POST','PATCH'].includes(req.method)))return res.sendStatus(405);
+ const employeeDelete=req.method==='DELETE'&&new RegExp('^/api/employees/'+uuid+'$').test(p);if(!safe&&(!api||(!['POST','PATCH'].includes(req.method)&&!employeeDelete)))return res.sendStatus(405);
  const origin=req.headers.origin,fetchSite=req.headers['sec-fetch-site'];
  if(!safe&&((origin&&origin!=='https://www.expertsgp.com')||(fetchSite&&fetchSite!=='same-origin')))return res.sendStatus(403);
  const headers={host:UPSTREAM,'accept-encoding':'identity',...require('./tool-proxy-identity').headers(req,'PEOPLE_PROXY_KEY')};
