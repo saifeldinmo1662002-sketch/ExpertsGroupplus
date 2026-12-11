@@ -6,7 +6,7 @@ function target(raw){
  if(!m)return null;
  const rest=input.slice(m[0].length),path=rest.startsWith('/')?rest:'/'+rest,plain=path.split('?')[0];
  if(plain.includes('%')||plain.includes('\\')||plain.startsWith('//')||plain.split('/').some(p=>p==='.'||p==='..'))return null;
- if(!/^(?:\/|\/(?:app\/?|business-email\.js|landing\.js|landing\.css|style\.css|app\.js|health)|\/assets\/(?:logo-light\.svg|logo-dark\.svg|egp-favicon\.png)|\/api\/(?:auth\/(?:register|login|logout|verify|resend-verification|forgot-password|reset-password)|public\/config|me|stats|customers|integrations\/crm(?:\/(?:connect|disconnect))?|tickets(?:\/[0-9a-fA-F-]{36}(?:\/notes)?)?))$/.test(plain))return null;
+ if(!/^(?:\/|\/(?:app\/?|business-email\.js|landing\.js|landing\.css|style\.css|app\.js|health)|\/assets\/(?:logo-light\.svg|logo-dark\.svg|egp-favicon\.png)|\/api\/(?:auth\/(?:register|login|logout|verify|resend-verification|forgot-password|reset-password|change-password)|public\/config|me|stats|customers|integrations\/crm(?:\/(?:connect|disconnect))?|tickets(?:\/[0-9a-fA-F-]{36}(?:\/notes)?)?))$/.test(plain))return null;
  return path;
 }
 function proxy(req,res){
@@ -22,7 +22,7 @@ function proxy(req,res){
  const upstream=https.request({hostname:UPSTREAM,port:443,method:req.method,path,headers,timeout:45000},r=>{
   res.statusCode=r.statusCode||502;
   for(const k of ['content-type','content-length','content-encoding','content-security-policy','referrer-policy','x-content-type-options','x-frame-options','cross-origin-resource-policy','etag','last-modified'])if(r.headers[k]!==undefined)res.setHeader(k,r.headers[k]);
-  if(/^\/api\/auth\/(?:login|register|logout|verify|reset-password)(?:\?|$)/.test(path)){
+  if(/^\/api\/auth\/(?:login|register|logout|verify|reset-password|change-password)(?:\?|$)/.test(path)){
    const cookies=(r.headers['set-cookie']||[]).filter(v=>/^desk_session=(?:[a-f0-9]{64})?;/i.test(v)).map(v=>v.replace(/Path=\/desk(?=;|$)|Path=\/(?=;|$)/i,'Path=/desk'));
    if(cookies.length)res.setHeader('Set-Cookie',cookies);
   }

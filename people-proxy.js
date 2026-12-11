@@ -3,7 +3,7 @@ const https=require('node:https');
 const UPSTREAM='people-web-production-08e86a4c.up.railway.app';
 const uuid='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
 const kind='(?:departments|shifts|attendance|leave|expenses|performance|warnings|onboarding|announcements|payroll)';
-const allowed=new RegExp('^(?:/|/(?:app/?|business-email\\.js|style\\.css|app\\.js|health)|/assets/egp-sidebar-(?:logo|mark)-(?:light|dark)\\.svg|/api/(?:public/config|auth/(?:register|login|forgot|complete|logout)|me|stats|audit|integrations/crm(?:/(?:connect|disconnect))?|employees(?:/'+uuid+'(?:/invite)?)?|records/'+kind+'(?:/'+uuid+')?))$');
+const allowed=new RegExp('^(?:/|/(?:app/?|business-email\\.js|style\\.css|app\\.js|health)|/assets/egp-sidebar-(?:logo|mark)-(?:light|dark)\\.svg|/api/(?:public/config|auth/(?:register|login|forgot|complete|logout|change-password)|me|stats|audit|integrations/crm(?:/(?:connect|disconnect))?|employees(?:/'+uuid+'(?:/invite)?)?|records/'+kind+'(?:/'+uuid+')?))$');
 function target(raw){
  const input=String(raw||''),m=input.match(/^\/people(?=\/|\?|$)/i);
  if(!m)return null;
@@ -26,7 +26,7 @@ function proxy(req,res){
  const upstream=https.request({hostname:UPSTREAM,port:443,method:req.method,path:p,headers,timeout:45000},r=>{
   res.statusCode=r.statusCode||502;
   for(const k of ['content-type','content-length','content-encoding','content-security-policy','referrer-policy','x-content-type-options','x-frame-options','cross-origin-resource-policy','cross-origin-opener-policy','etag','last-modified','ratelimit-policy','ratelimit-limit','ratelimit-remaining','ratelimit-reset','retry-after'])if(r.headers[k]!==undefined)res.setHeader(k,r.headers[k]);
-  if(/^\/api\/auth\/(?:login|complete|logout)(?:\?|$)/.test(p)){
+  if(/^\/api\/auth\/(?:login|complete|logout|change-password)(?:\?|$)/.test(p)){
    const cookies=(r.headers['set-cookie']||[]).filter(v=>/^people_session=(?:[a-f0-9]{64})?;/i.test(v)).map(v=>v.replace(/Path=\/(?=;|$)/i,'Path=/people'));
    if(cookies.length)res.setHeader('Set-Cookie',cookies);
   }
