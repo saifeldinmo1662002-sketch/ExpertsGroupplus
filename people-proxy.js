@@ -3,7 +3,7 @@ const https=require('node:https');
 const UPSTREAM='people-web-production-08e86a4c.up.railway.app';
 const uuid='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
 const kind='(?:departments|shifts|attendance|leave|expenses|performance|warnings|onboarding|announcements|payroll)';
-const allowed=new RegExp('^(?:/|/(?:app/?|business-email\\.js|style\\.css|app\\.js|health)|/assets/egp-sidebar-(?:logo|mark)-(?:light|dark)\\.svg|/api/(?:public/config|auth/(?:register|login|forgot|complete|logout|change-password)|me|stats|audit|integrations/crm(?:/(?:connect|disconnect))?|employees(?:/'+uuid+'(?:/invite)?)?|records/'+kind+'(?:/'+uuid+')?))$');
+const allowed=new RegExp('^(?:/|/(?:app/?|business-email\\.js|style\\.css|app\\.js|health)|/assets/egp-sidebar-(?:logo|mark)-(?:light|dark)\\.svg|/api/(?:public/config|auth/(?:register|login|forgot|complete|logout|change-password)|me|stats|attendance-summary|audit|integrations/crm(?:/(?:connect|disconnect))?|employees(?:/bulk|/'+uuid+'(?:/invite)?)?|records/'+kind+'(?:/'+uuid+')?))$');
 function target(raw){
  const input=String(raw||''),m=input.match(/^\/people(?=\/|\?|$)/i);
  if(!m)return null;
