@@ -15,10 +15,11 @@ function target(raw){
 function requestCookies(header){const values=String(header||'').split(';').map(v=>v.trim());return ['people_session_v2','people_session'].flatMap(name=>values.filter(v=>v.startsWith(name+'=')&&/^[a-f0-9]{64}$/.test(v.slice(name.length+1)))).join('; ')}
 function responseCookies(headers){return (Array.isArray(headers)?headers:headers?[headers]:[]).flatMap(value=>{const m=String(value).match(/^(people_session(?:_v2)?)=([a-f0-9]{64}|)(?:;|$)/i);if(!m)return [];const clear=!m[2]||/;\s*Max-Age=0(?:;|$)/i.test(value);return [m[1].toLowerCase()+'='+(clear?'':m[2])+'; Path=/people; HttpOnly; Secure; SameSite=Lax; Max-Age='+(clear?0:28800)]})}
 function sessionAuthorization(value){return typeof value==='string'&&/^Bearer [a-f0-9]{64}$/.test(value)?value:undefined}
+function deletionPath(p){return new RegExp('^/api/(?:employees|records/(?:shifts|departments|leave|payroll|warnings))/'+uuid+'$').test(p)}
 function proxy(req,res){
  const p=target(req.originalUrl);if(!p)return res.sendStatus(404);
  const api=p.startsWith('/api/'),safe=['GET','HEAD'].includes(req.method);
- const employeeDelete=req.method==='DELETE'&&new RegExp('^/api/employees/'+uuid+'$').test(p);if(!safe&&(!api||(!['POST','PATCH'].includes(req.method)&&!employeeDelete)))return res.sendStatus(405);
+ const recordDelete=req.method==='DELETE'&&deletionPath(p);if(!safe&&(!api||(!['POST','PATCH'].includes(req.method)&&!recordDelete)))return res.sendStatus(405);
  const origin=req.headers.origin,fetchSite=req.headers['sec-fetch-site'];
  if(!safe&&((origin&&origin!=='https://www.expertsgp.com')||(fetchSite&&fetchSite!=='same-origin')))return res.sendStatus(403);
  const headers={host:UPSTREAM,'accept-encoding':'identity',...require('./tool-proxy-identity').headers(req,'PEOPLE_PROXY_KEY')};
@@ -43,3 +44,5 @@ function proxy(req,res){
  req.on('aborted',()=>upstream.destroy());req.pipe(upstream);
 }
 module.exports=proxy;module.exports.target=target;module.exports.requestCookies=requestCookies;module.exports.responseCookies=responseCookies;module.exports.sessionAuthorization=sessionAuthorization;
+
+module.exports.deletionPath=deletionPath;
