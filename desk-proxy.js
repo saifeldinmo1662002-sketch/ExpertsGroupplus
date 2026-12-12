@@ -6,13 +6,14 @@ function target(raw){
  if(!m)return null;
  const rest=input.slice(m[0].length),path=rest.startsWith('/')?rest:'/'+rest,plain=path.split('?')[0];
  if(plain.includes('%')||plain.includes('\\')||plain.startsWith('//')||plain.split('/').some(p=>p==='.'||p==='..'))return null;
- if(!/^(?:\/|\/(?:app\/?|business-email\.js|landing\.js|landing\.css|style\.css|app\.js|health)|\/assets\/(?:logo-light\.svg|logo-dark\.svg|egp-favicon\.png)|\/api\/(?:auth\/(?:register|login|logout|verify|resend-verification|forgot-password|reset-password|change-password)|public\/config|me|stats|customers|integrations\/crm(?:\/(?:connect|disconnect))?|tickets(?:\/[0-9a-fA-F-]{36}(?:\/notes)?)?))$/.test(plain))return null;
+ if(!/^(?:\/|\/(?:app\/?|business-email\.js|landing\.js|landing\.css|style\.css|app\.js|health)|\/assets\/(?:logo-light\.svg|logo-dark\.svg|egp-favicon\.png)|\/api\/(?:auth\/(?:register|login|logout|verify|resend-verification|forgot-password|reset-password|change-password)|public\/config|me|stats|customers|employees|stages|integrations\/crm(?:\/(?:connect|disconnect))?|tickets(?:\/[0-9a-fA-F-]{36}(?:\/(?:notes|crm-client))?)?))$/.test(plain))return null;
  return path;
 }
 function proxy(req,res){
  const path=target(req.originalUrl);if(!path)return res.sendStatus(404);
  const api=path.startsWith('/api/'),safe=['GET','HEAD'].includes(req.method);
- if(!safe&&(!api||!['POST','PATCH'].includes(req.method)))return res.sendStatus(405);
+ const stageUpdate=req.method==='PUT'&&path.split('?')[0]==='/api/stages';
+ if(!safe&&!stageUpdate&&(!api||!['POST','PATCH'].includes(req.method)))return res.sendStatus(405);
  if(!safe){const origin=req.headers.origin;if(origin&&origin!=='https://www.expertsgp.com'&&origin!=='https://expertsgp.com')return res.sendStatus(403);if(req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin')return res.sendStatus(403);}
  const headers={host:UPSTREAM,'accept-encoding':'identity',...require('./tool-proxy-identity').headers(req,'DESK_PROXY_KEY')};
  for(const k of ['content-type','content-length','accept','user-agent','if-none-match','if-modified-since'])if(req.headers[k]!==undefined)headers[k]=req.headers[k];
