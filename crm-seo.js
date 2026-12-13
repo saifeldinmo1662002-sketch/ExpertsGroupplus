@@ -6,7 +6,7 @@ const safeHttps=value=>{try{const url=new URL(value);return url.protocol==='http
 function applyCrmSeo(html,settings={},favicon=''){
  const title=settings.seo_title||DEFAULTS.title,description=settings.meta_description||DEFAULTS.description;
  const canonical=safeHttps(settings.canonical_url)||CANONICAL,robots=settings.robots_directive||'index,follow,max-image-preview:large';
- const icon=safeHttps(favicon)||'https://www.expertsgp.com/assets/egp-favicon.png',image=safeHttps(settings.social_image);
+ const icon=safeHttps(favicon)||'https://www.expertsgp.com/assets/egp-favicon.png',image=safeHttps(settings.social_image)||'https://www.expertsgp.com/assets/products/CRM_Logo_Light.webp';
  const metaKeys=new Set(['description','robots','og:title','og:description','og:url','og:type','og:site_name','og:locale','og:image','twitter:card','twitter:title','twitter:description','twitter:image']);
  return html.replace(/<head\b[^>]*>[\s\S]*?<\/head\s*>/i,head=>{
   head=head.replace(/<title\b[^>]*>[\s\S]*?<\/title\s*>/gi,'').replace(/<meta\b[^>]*>/gi,tag=>{const m=tag.match(/\b(?:name|property)\s*=\s*(['"])(.*?)\1/i);return m&&metaKeys.has(m[2].toLowerCase())?'':tag}).replace(/<link\b[^>]*>/gi,tag=>{const m=tag.match(/\brel\s*=\s*(['"])(.*?)\1/i);return m&&['canonical','icon','shortcut icon'].includes(m[2].toLowerCase())?'':tag});
