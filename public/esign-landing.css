@@ -85,3 +85,7 @@ header.nav .sign-wordmark .sign-logo-dark,[data-theme=dark] header.nav .sign-wor
 html:not([data-theme=dark]) :is(.hero-points [data-live-price=heroTrial],.ecosystem-product strong em,[data-live-price=discount]){color:#72510e}
 [data-theme=dark] .hero .actions .secondary{color:#f2f7ff;background:#183252}
 [data-theme=dark] [data-live-price=discount]{color:inherit}
+
+[data-theme=dark] .hero .actions .secondary{color:#f2f7ff!important;background:#183252!important}
+[data-theme=dark] [data-live-price=discount]{color:#50380a!important}
+[data-theme=dark] .hero .actions .secondary{background:#edf3fb!important;color:#153251!important}
