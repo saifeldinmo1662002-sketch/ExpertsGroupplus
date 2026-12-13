@@ -3,6 +3,9 @@ const https=require('node:https');
 const UPSTREAM='sign-web-production-6236b704.up.railway.app';
 function target(raw){const input=String(raw||''),prefix=input.match(/^\/(?:eSign|e-sign)(?=\/|\?|$)/i);if(!prefix)return null;const path=input.slice(prefix[0].length)||'/';const plain=path.split('?')[0];if(!plain.startsWith('/')||plain.startsWith('//')||plain.includes('\\')||plain.includes('%')||plain.split('/').some(p=>p==='.'||p==='..'))return null;return /^(?:\/|\/sign|\/(?:app\/?|business-email\.js|app\.js|startup\.js|styles\.css|favicon\.svg|logo-(?:light|dark)\.svg)|\/api(?:\/[a-zA-Z0-9_-]+)*|\/pdfjs-legacy\/(?:pdf|pdf\.worker)\.mjs|\/pdfjs-(?:fonts|cmaps)\/[a-zA-Z0-9_.-]+)$/.test(plain)?path:null;}
 function proxy(req,res){
+ // Canonicalize the signed-in app entry so browser-session cookies are never split between URL aliases.
+ // Preserve the query string; the browser carries any existing URL fragment through the redirect.
+ if(['GET','HEAD'].includes(req.method)&&/^\/e-sign\/app\/?(?:\?|$)/i.test(req.originalUrl))return res.redirect(308,req.originalUrl.replace(/^\/e-sign(?=\/)/i,'/eSign'));
  const path=target(req.originalUrl);if(!path)return res.sendStatus(404);
  if(/^\/api\/(?:internal|platform-admin)(?:\/|$)/.test(path))return res.sendStatus(404);
  if(!['GET','HEAD','POST','PATCH','DELETE'].includes(req.method))return res.sendStatus(405);
