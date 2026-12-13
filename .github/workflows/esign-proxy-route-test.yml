@@ -1,0 +1,15 @@
+name: eSign proxy route tests
+on:
+  push:
+    branches: ['feature/esign-canonical-session-routing-dec-2026']
+  pull_request:
+    branches: [main]
+jobs:
+  route-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test test/sign-proxy-session-route.test.js
