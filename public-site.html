@@ -488,7 +488,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
 </style>
 <style id="suite-mobile-drawer-refined">
 @media(max-width:1023px){#mobile-nav-drawer{width:min(360px,calc(100vw - 20px));max-width:none;top:10px;right:10px;bottom:10px;height:calc(100vh - 20px);height:calc(100dvh - 20px);border:1px solid #dce4ee;border-radius:20px;padding:16px;overscroll-behavior:contain;box-shadow:0 20px 65px #07132b44;gap:16px}html.dark #mobile-nav-drawer{border-color:#2b3a50}#mobile-nav-drawer.translate-x-full{transform:translateX(calc(100% + 20px))}#mobile-nav-drawer>div:first-child>div:first-child{position:sticky;top:0;background:inherit;padding-bottom:12px;z-index:1}#mobile-nav-drawer>div:first-child>div:nth-child(2){padding-block:12px;gap:4px}#mobile-nav-drawer button{min-height:44px}#mobile-nav-drawer button[aria-label="Close menu"]{width:44px;display:grid;place-items:center}#mobile-nav-drawer>div:last-child{padding-top:12px}#mobile-nav-toggle{min-width:44px;min-height:44px;display:grid;place-items:center}}
-</style></head>
+</style><style>html.dark .egpSuiteLight,html:not(.dark) .egpSuiteDark{display:none!important}</style></head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
   
@@ -1555,10 +1555,10 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
 
     // 13 Operational Pods Catalog including the Experts Group Plus CRM.
     const DEFAULT_OPERATIONS = [
-      {"id":"crm-platform","icon":"contact-round","tag":"Tech","title":"CRM Platform","desc":"A connected customer relationship management workspace for sales pipelines, contacts, follow-ups and team activities.","detailedDesc":"Experts Group Plus CRM brings customer information, deals, sales activities and workflow management into one organized workspace. Explore the platform, compare plans and start with a 14-day free trial.","benefits":["Customizable sales pipelines and deal stages","Centralized contacts and client records","Activities, follow-ups and team coordination","Workflow automations and sales visibility"],"advantage":"A dedicated CRM platform designed to help teams stay organized and move opportunities forward.","externalUrl":"https://www.expertsgp.com/CRM","externalLabel":"Open CRM Page"},
+      {"id":"crm-platform","icon":"contact-round","tag":"Tech","title":"CRM Platform","desc":"Track deals by stage, assign follow-ups and see which clients need attention.","detailedDesc":"Experts Group Plus CRM brings customer information, deals, sales activities and workflow management into one organized workspace. Explore the platform, compare plans and start with a 14-day free trial.","benefits":["Customizable sales pipelines and deal stages","Centralized contacts and client records","Activities, follow-ups and team coordination","Workflow automations and sales visibility"],"advantage":"A dedicated CRM platform designed to help teams stay organized and move opportunities forward.","externalUrl":"https://www.expertsgp.com/CRM","externalLabel":"Open CRM Page"},
       {"id":"esign-platform","icon":"file-signature","tag":"Tech","title":"eSign Platform","desc":"Prepare, send and track contracts with electronic signatures and reusable templates.","detailedDesc":"Experts GP eSign brings document preparation, reusable templates, signing invitations, electronic consent and completed PDF records into one workspace. Explore the product and create your account.","benefits":["Reusable contract templates and automatic draft saving","PDF field placement and electronic signatures","Branded email invitations and expiring signing links","Signing progress, audit history and completed PDF downloads"],"advantage":"A connected document workspace for preparing and managing business agreements.","externalUrl":"https://www.expertsgp.com/e-sign","externalLabel":"Visit eSign Landing Page"},
-      {"id":"people-platform","icon":"users-round","tag":"Tech","title":"People Platform","desc":"Manage employee records, attendance, leave and HR workflows in one organized workspace.","detailedDesc":"Experts GP People centralizes employee information, departments, attendance, leave requests and HR administration in a dedicated workspace. Explore the platform and create your business account.","benefits":["Centralized employee records and departments","Attendance, shifts and leave management","Employee onboarding and performance tracking","HR requests, announcements and expense records"],"advantage":"A dedicated HR workspace designed to keep people operations organized.","externalUrl":"https://www.expertsgp.com/people","externalLabel":"Visit People Landing Page"},
-      {"id":"desk-platform","icon":"headset","tag":"Tech","title":"Desk Platform","desc":"Manage customer support tickets, requests and team follow-ups from a dedicated help desk.","detailedDesc":"Experts GP Desk brings customer support requests, ticket tracking and team coordination into one workspace. Explore the platform and create your business account.","benefits":["Centralized support tickets and customer records","Ticket assignment, status and priority tracking","Internal notes and support team coordination","CRM integration for connected customer support"],"advantage":"A dedicated help desk for organizing customer requests and tracking their resolution.","externalUrl":"https://www.expertsgp.com/desk","externalLabel":"Visit Desk Landing Page"},
+      {"id":"people-platform","icon":"users-round","tag":"Tech","title":"People Platform","desc":"Plan shifts, approve leave and review attendance before closing monthly payroll.","detailedDesc":"Experts GP People centralizes employee information, departments, attendance, leave requests and HR administration in a dedicated workspace. Explore the platform and create your business account.","benefits":["Centralized employee records and departments","Attendance, shifts and leave management","Employee onboarding and performance tracking","HR requests, announcements and expense records"],"advantage":"A dedicated HR workspace designed to keep people operations organized.","externalUrl":"https://www.expertsgp.com/people","externalLabel":"Visit People Landing Page"},
+      {"id":"desk-platform","icon":"headset","tag":"Tech","title":"Desk Platform","desc":"Route support tickets to teammates, set priorities and follow each conversation through resolution.","detailedDesc":"Experts GP Desk brings customer support requests, ticket tracking and team coordination into one workspace. Explore the platform and create your business account.","benefits":["Centralized support tickets and customer records","Ticket assignment, status and priority tracking","Internal notes and support team coordination","CRM integration for connected customer support"],"advantage":"A dedicated help desk for organizing customer requests and tracking their resolution.","externalUrl":"https://www.expertsgp.com/desk","externalLabel":"Visit Desk Landing Page"},
       { 
         icon: 'share-2', tag: 'Marketing', title: 'Social Media Management', 
         desc: 'End-to-end brand management, community engagement, and viral content scheduling.',
@@ -2167,7 +2167,13 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
     }
 
     const operationToolIds = new Set(['crm-platform', 'esign-platform', 'people-platform', 'desk-platform']);
-    const operationToolTitles = new Set(['crm platform', 'esign platform', 'people platform', 'desk platform']);
+    function suiteIcon(op){
+ const key=String(op.id||op._key||'').toLowerCase();
+ const product=({'crm-platform':'CRM','people-platform':'People','desk-platform':'Desk'})[key]||({'/crm':'CRM','/people':'People','/desk':'Desk'})[String(op.externalUrl||'').toLowerCase().replace(/^https:\/\/www\.expertsgp\.com/,'').replace(/\/$/,'')];
+ if(!product)return '';
+ return ['Light','Dark'].map(t=>'<img class="egpSuite'+t+'" width="32" height="32" alt="" src="/assets/products/'+product+'_Favicon_'+t+'.webp">').join('');
+}
+const operationToolTitles = new Set(['crm platform', 'esign platform', 'people platform', 'desk platform']);
     function isOperationTool(op) {
       return operationToolIds.has(op.id) || operationToolIds.has(op._key) ||
         operationToolTitles.has(String(op.title || '').trim().toLowerCase());
@@ -2255,7 +2261,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
             <div>
               <div class="flex items-center justify-between mb-4">
                 <div class="w-11 h-11 bg-slate-50 dark:bg-slate-900 rounded-2xl flex items-center justify-center text-brand-blue dark:text-brand-gold group-hover:bg-brand-blue dark:group-hover:bg-brand-gold group-hover:text-white dark:group-hover:text-slate-950 transition-colors border border-slate-100 dark:border-slate-800">
-                  <i data-lucide="${op.id === 'esign-platform' || op._key === 'esign-platform' ? 'file-signature' : op.icon}" class="w-5 h-5"></i>
+                  ${suiteIcon(op)||`<i data-lucide="${op.id === 'esign-platform' || op._key === 'esign-platform' ? 'file-signature' : op.icon}" class="w-5 h-5"></i>`}
                 </div>
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                   ${op.tag}
@@ -2291,7 +2297,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
       const benefitsEl = document.getElementById('modal-op-benefits');
       const advEl = document.getElementById('modal-op-advantage');
 
-      if (iconEl) iconEl.innerHTML = `<i data-lucide="${op.id === 'esign-platform' || op._key === 'esign-platform' ? 'file-signature' : op.icon}" class="w-6 h-6"></i>`;
+      if (iconEl) iconEl.innerHTML = `${suiteIcon(op)||`<i data-lucide="${op.id === 'esign-platform' || op._key === 'esign-platform' ? 'file-signature' : op.icon}" class="w-6 h-6"></i>`}`;
       if (tagEl) tagEl.textContent = op.tag;
       if (titleEl) titleEl.textContent = op.title;
       if (descEl) descEl.textContent = op.detailedDesc || op.desc;
