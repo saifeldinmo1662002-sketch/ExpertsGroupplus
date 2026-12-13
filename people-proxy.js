@@ -4,12 +4,16 @@ const UPSTREAM='people-web-production-08e86a4c.up.railway.app';
 const uuid='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
 const kind='(?:departments|shifts|attendance|leave|expenses|performance|warnings|onboarding|announcements|payroll)';
 const allowed=new RegExp('^(?:/|/(?:app/?|business-email\\.js|style\\.css|app\\.js|health)|/assets/egp-sidebar-(?:logo|mark)-(?:light|dark)\\.svg|/api/(?:public/config|auth/(?:register|login|forgot|complete|logout|change-password)|me|stats|attendance-summary|audit|integrations/crm(?:/(?:connect|disconnect))?|employees(?:/bulk|/'+uuid+'(?:/invite)?)?|records/'+kind+'(?:/'+uuid+')?))$');
+const installAssets=new Set([
+ '/install','/install/','/employee.webmanifest','/employee-install.js','/employee-install.css',
+ '/employee-sw.js','/assets/people-app-192.png','/assets/people-app-512.png'
+]);
 const expanded=new RegExp(`^/api/(?:public/desktop(?:/(?:windows-x64|macos-arm64|macos-x64))?|workspace/(?:time-zone|roles(?:/${uuid})?|role-assignments/${uuid})|audit-history|employees/${uuid}/employment|management/(?:access|employees(?:/${uuid})?|attendance|leave(?:/${uuid})?|payroll|warnings|calendar|shifts(?:/${uuid})?)|schedule/(?:settings|default|holidays|adjustments|calendar|leave-preview|(?:holidays?|adjustments?)/${uuid}/end)|attendance-controls/(?:settings|lock|bulk|leave-preview)|approvals(?:/settings(?:/[a-z_-]+)?|/[a-z_-]+/[a-zA-Z0-9_~-]{1,100})?|leave-changes(?:/${uuid}/cancel)?|notifications(?:/read|/preferences)?|leave-policies|payroll-tools/(?:settings|components(?:/${uuid})?|preview|apply|payslip|payslips)|employee-profiles/(?:settings|fields|${uuid}(?:/history|/notes(?:/${uuid})?|/probation|/documents(?:/upload|/${uuid}(?:/file)?)?|/esign(?:/${uuid}/attach)?)?)|time-clock(?:/settings|/punch|/corrections(?:/${uuid})?)?|hr-reports(?:/export|/views(?:/${uuid})?)?|hr-import/(?:templates|history|preview|apply)|workflows(?:/test|/${uuid}|/(?:runs|tasks)/${uuid})?|crm-commissions|esign/settings)$`);
 function target(raw){
  const input=String(raw||''),m=input.match(/^\/people(?=\/|\?|$)/i);
  if(!m)return null;
  const rest=input.slice(m[0].length),p=rest.startsWith('/')?rest:'/'+rest,plain=p.split('?')[0];
- if(plain.includes('%')||plain.includes('\\')||plain.startsWith('//')||plain.split('/').some(s=>s==='.'||s==='..')||(!allowed.test(plain)&&!expanded.test(plain)))return null;
+ if(plain.includes('%')||plain.includes('\\')||plain.startsWith('//')||plain.split('/').some(s=>s==='.'||s==='..')||(!allowed.test(plain)&&!expanded.test(plain)&&!installAssets.has(plain)))return null;
  return p;
 }
 // Preserve host-only, HttpOnly cookies and isolate them to the canonical People path.
