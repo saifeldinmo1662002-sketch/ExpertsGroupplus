@@ -159,6 +159,12 @@ const seed = require('./seed-content.json');
   // Insert initial CRM SEO once; never overwrite administrator changes on redeploy.
   const crmSeo=require('./crm-seo').DEFAULTS;
   await pool.query("INSERT INTO seo_page_settings(page_key,language,seo_title,meta_description,focus_keyword,additional_keywords,social_title,social_description) VALUES('crm','en',$1,$2,$3,$4,$1,$2) ON CONFLICT(page_key,language) DO NOTHING",[crmSeo.title,crmSeo.description,crmSeo.keyword,crmSeo.keywords]);
+  // Seed new product pages once; saved admin settings survive every redeploy.
+  const {PRODUCT_SEO,productImage}=require('./crm-seo');
+  for(const key of ['esign','desk','people']){
+    const p=PRODUCT_SEO[key];
+    await pool.query("INSERT INTO seo_page_settings(page_key,language,seo_title,meta_description,focus_keyword,additional_keywords,social_title,social_description,social_image) VALUES($1,'en',$2,$3,$4,$5,$2,$3,$6) ON CONFLICT(page_key,language) DO NOTHING",[key,p.title,p.description,p.keyword,p.keywords,productImage(key)]);
+  }
   const email=(process.env.ADMIN_EMAIL||'').trim().toLowerCase();
   const password=process.env.ADMIN_PASSWORD||'';
   if (!email || !password) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD in Railway before starting.');

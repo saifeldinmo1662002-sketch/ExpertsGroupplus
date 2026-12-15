@@ -27,6 +27,7 @@ function proxy(req,res){
  // Do not expose website, CRM or E-Sign sessions to the independent Desk service.
  const cookie=String(req.headers.cookie||'').split(';').map(v=>v.trim()).find(v=>/^desk_session=[a-f0-9]{64}$/.test(v));
  if(api&&cookie)headers.cookie=cookie;
+ if(req.egpProductSeo&&req.method==='GET'){delete headers['if-none-match'];delete headers['if-modified-since'];}
  const upstream=https.request({hostname:UPSTREAM,port:443,method:req.method,path,headers,timeout:45000},r=>{
   res.statusCode=r.statusCode||502;
   for(const k of ['content-type','content-length','content-encoding','content-security-policy','referrer-policy','x-content-type-options','x-frame-options','cross-origin-resource-policy','etag','last-modified'])if(r.headers[k]!==undefined)res.setHeader(k,r.headers[k]);
@@ -34,7 +35,7 @@ function proxy(req,res){
    const cookies=(r.headers['set-cookie']||[]).filter(v=>/^desk_session=(?:[a-f0-9]{64})?;/i.test(v)).map(v=>v.replace(/Path=\/desk(?=;|$)|Path=\/(?=;|$)/i,'Path=/desk'));
    if(cookies.length)res.setHeader('Set-Cookie',cookies);
   }
-  res.setHeader('Cache-Control','no-store');if(path!=='/'&&!path.startsWith('/?'))res.setHeader('X-Robots-Tag','noindex, nofollow');r.pipe(res);
+  res.setHeader('Cache-Control','no-store');if(path!=='/'&&!path.startsWith('/?'))res.setHeader('X-Robots-Tag','noindex, nofollow');if(!require('./crm-seo').sendProductSeo('desk',req,res,r,path))r.pipe(res);
  });
  upstream.on('timeout',()=>upstream.destroy(Error('upstream timeout')));
  upstream.on('error',()=>{if(!res.headersSent)res.status(502).send('Experts GP Desk is temporarily unavailable.');else res.end();});

@@ -33,6 +33,7 @@ function proxy(req,res){
  const cookie=requestCookies(req.headers.cookie);
  if(api&&cookie)headers.cookie=cookie;
  if(api){const bearer=sessionAuthorization(req.headers.authorization);if(bearer)headers.authorization=bearer;if(req.headers['x-people-session-mode']==='browser')headers['x-people-session-mode']='browser';if(req.headers['x-people-employee-app']==='1')headers['x-people-employee-app']='1';}
+ if(req.egpProductSeo&&req.method==='GET'){delete headers['if-none-match'];delete headers['if-modified-since'];}
  const upstream=https.request({hostname:UPSTREAM,port:443,method:req.method,path:p,headers,timeout:45000},r=>{
   res.statusCode=r.statusCode||502;
   for(const k of ['content-type','content-length','content-encoding','content-disposition','content-security-policy','referrer-policy','x-content-type-options','x-frame-options','cross-origin-resource-policy','cross-origin-opener-policy','etag','last-modified','ratelimit-policy','ratelimit-limit','ratelimit-remaining','ratelimit-reset','retry-after'])if(r.headers[k]!==undefined)res.setHeader(k,r.headers[k]);
@@ -43,7 +44,7 @@ function proxy(req,res){
   if(/^\/api\/public\/desktop\/(?:windows-x64|macos-arm64|macos-x64)(?:\?|$)/.test(p)&&r.headers.location){try{const target=new URL(r.headers.location);if(target.protocol==='https:'&&target.hostname.endsWith('.storageapi.dev'))res.setHeader('Location',target.href);else res.statusCode=502}catch{res.statusCode=502}}
   res.setHeader('Cache-Control','no-store');
   if(api||p==='/health')res.setHeader('X-Robots-Tag','noindex, nofollow');
-  r.pipe(res);
+  if(!require('./crm-seo').sendProductSeo('people',req,res,r,p))r.pipe(res);
  });
  upstream.on('timeout',()=>upstream.destroy(Error('People upstream timeout')));
  upstream.on('error',()=>{if(!res.headersSent)res.status(502).send('Experts GP People is temporarily unavailable.');else res.end()});
