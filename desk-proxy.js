@@ -6,7 +6,7 @@ function target(raw){
  if(!m)return null;
  const rest=input.slice(m[0].length),path=rest.startsWith('/')?rest:'/'+rest,plain=path.split('?')[0];
  if(plain.includes('%')||plain.includes('\\')||plain.startsWith('//')||plain.split('/').some(p=>p==='.'||p==='..'))return null;
- if(!/^(?:\/|\/(?:app\/?|business-email\.js|landing\.js|landing\.css|style\.css|app\.js|ticket-views\.js|health)|\/assets\/(?:logo-light\.svg|logo-dark\.svg|egp-favicon\.png)|\/api\/(?:auth\/(?:register|login|logout|verify|resend-verification|forgot-password|reset-password|change-password)|public\/config|me|stats|reports\/overview|customers|employees(?:\/[0-9a-fA-F-]{36})?|stages|integrations\/crm(?:\/(?:connect|disconnect))?|tickets(?:\/[0-9a-fA-F-]{36}(?:\/(?:notes|crm-client|stage))?)?))$/.test(plain))return null;
+ if(!/^(?:\/|\/(?:app\/?|business-email\.js|landing\.js|landing\.css|style\.css|app\.js|ticket-views\.js|health)|\/assets\/(?:logo-light\.svg|logo-dark\.svg|egp-favicon\.png)|\/api\/(?:auth\/(?:register|login|logout|verify|resend-verification|forgot-password|reset-password|change-password)|public\/config|me|stats|reports\/overview|customers|employees(?:\/[0-9a-fA-F-]{36})?|stages|integrations\/crm(?:\/(?:connect|disconnect))?|tickets(?:\/[0-9a-fA-F-]{36}(?:\/(?:notes(?:\/[0-9a-fA-F-]{36}\/pin)?|tasks(?:\/[0-9a-fA-F-]{36})?|crm-client|stage))?)?))$/.test(plain))return null;
  return path;
 }
 function proxy(req,res){
@@ -14,6 +14,9 @@ function proxy(req,res){
  const api=path.startsWith('/api/'),safe=['GET','HEAD'].includes(req.method);
  const route=path.split('?')[0];
  if ((route==='/api/reports/overview'&&!safe)||
+     (/^\/api\/tickets\/[0-9a-fA-F-]{36}\/notes\/[0-9a-fA-F-]{36}\/pin$/.test(route)&&req.method!=='PATCH')||
+     (/^\/api\/tickets\/[0-9a-fA-F-]{36}\/tasks$/.test(route)&&req.method!=='POST')||
+     (/^\/api\/tickets\/[0-9a-fA-F-]{36}\/tasks\/[0-9a-fA-F-]{36}$/.test(route)&&req.method!=='PATCH')||
      (/^\/api\/tickets\/[0-9a-fA-F-]{36}\/stage$/.test(route)&&req.method!=='PATCH')||
      (/^\/api\/employees\/[0-9a-fA-F-]{36}$/.test(route)&&req.method!=='PATCH'))return res.sendStatus(405);
  const stageUpdate=req.method==='PUT'&&path.split('?')[0]==='/api/stages';

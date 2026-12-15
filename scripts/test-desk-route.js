@@ -20,3 +20,12 @@ test('the Desk proxy keeps private and malformed paths out of the public route',
  assert.equal(proxy({originalUrl:'/desk/api/tickets/'+id+'/stage',method:'PATCH',headers:{origin:'https://other.example'}},
                     {sendStatus:code=>code}),403);
 });
+
+test('note pin and task endpoints reach Desk while unsupported methods stay blocked',()=>{
+ const ticket='/api/tickets/'+id, note=ticket+'/notes/'+id+'/pin',tasks=ticket+'/tasks',task=tasks+'/'+id;
+ for(const path of [note,tasks,task])assert.equal(proxy.target('/desk'+path),path);
+ for(const path of [ticket+'/notes/bad/pin',ticket+'/notes/'+id+'/delete',tasks+'/bad',task+'/extra'])assert.equal(proxy.target('/desk'+path),null);
+ const rejected=(path,method,headers={})=>proxy({originalUrl:'/desk'+path,method,headers},{sendStatus:code=>code});
+ for(const [path,method] of [[note,'GET'],[note,'POST'],[tasks,'GET'],[tasks,'PATCH'],[task,'POST'],[task,'DELETE']])assert.equal(rejected(path,method),405);
+ for(const [path,method] of [[note,'PATCH'],[tasks,'POST'],[task,'PATCH']])assert.equal(rejected(path,method,{origin:'https://other.example'}),403);
+});
