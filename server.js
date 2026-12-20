@@ -103,9 +103,11 @@ app.get(/^\/desk\/?$/,loadProductSeo('desk'));
 app.all(/^\/desk(?:\/|$)/,require('./desk-proxy'));
 app.get(/^\/Desk\/?$/,(req,res)=>res.redirect(308,'/desk'));
 app.use('/api',securityBaseline.privateApi);
+app.set('json escape',true);app.use('/api',securityBaseline.browserOrigin,securityBaseline.hideServerErrors);
 app.use(express.json({limit:'1mb'}));
 require('./tool-auth-email').register(app);
 app.use(express.urlencoded({extended:false,limit:'20kb'}));
+app.use('/api',securityBaseline.validateBody);
 app.use(session({
   store:new PgSession({pool,tableName:'user_sessions',createTableIfMissing:true}),
   secret:process.env.SESSION_SECRET || 'development-only-change-this-secret-before-deploy',
@@ -275,7 +277,7 @@ app.get(['/api/admin/analytics/search-console','/api/admin/seo/search-console'],
  const result=await fetchGscBridge(bridgeUrl,{secret:bridgeSecret,action:page?'queries':'pageQueries',startDate,endDate,page:page||undefined});
  if(!result||!result.success)return res.status(502).json({configured:true,error:result?.error||'Apps Script bridge request failed.'});
  res.set('Cache-Control','no-store').json({configured:true,site,startDate,endDate,retrievedAt:result.retrievedAt,rows:result.data||[],rowCount:(result.data||[]).length});
- }catch(e){console.error('Search Console bridge request failed:',e.message);res.status(502).json({configured:true,error:'Unable to retrieve Google Search Console data through Apps Script: '+e.message})}});
+ }catch(e){console.error('Search Console bridge request failed:',e.message);res.status(502).json({configured:true,error:'Unable to retrieve Google Search Console data through Apps Script.'})}});
  
 const pseo = require('./pseo/server').register(app,{pool,requireAdmin,siteUrl:SITE_URL,readSearch:async()=>{const bridgeUrl=process.env.GSC_BRIDGE_URL,bridgeSecret=process.env.GSC_BRIDGE_SECRET;if(!bridgeUrl||!bridgeSecret){const e=new Error('Google Search Console bridge is not configured.');e.status=400;throw e}const startDate=new Date(Date.now()-30*86400000).toISOString().slice(0,10),endDate=new Date(Date.now()-3*86400000).toISOString().slice(0,10);const r=await fetchGscBridge(bridgeUrl,{secret:bridgeSecret,action:'pageQueries',startDate,endDate});if(!r||!r.success)throw new Error('Search Console retrieval failed');return {rows:r.data||[],startDate,endDate}}});
 app.get('/health',(req,res)=>res.json({ok:true}));
@@ -608,4 +610,5 @@ app.get('*',(req,res)=>{if(req.path.includes('.'))return res.status(404).send('N
 
 app.use(securityBaseline.safeError);
 app.listen(PORT,()=>{console.log(`Experts Group Plus platform listening on ${PORT}`);websiteCrmInquiries.start(pool);pseo.start()});
+
 
