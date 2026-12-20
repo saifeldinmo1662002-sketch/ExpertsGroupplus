@@ -1,0 +1,15 @@
+'use strict';
+// Official platform endpoints only. Access tokens are supplied by authorized workspace admins.
+// Direct support is deliberately limited to formats implemented and validated here.
+async function request(url,method,token,body,headers={}){const r=await fetch(url,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...headers},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(25000),redirect:'error'});const d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw Object.assign(new Error('Platform rejected the publishing request.'),{status:r.status});return {data:d,headers:r.headers}}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function publish(channel,post,token,mediaUrl){
+ const v=process.env.META_GRAPH_VERSION||'v26.0',graph='https://graph.facebook.com/'+v+'/',remote=encodeURIComponent(channel.remote_id);
+ if(channel.platform==='facebook'){const result=await request(graph+remote+(mediaUrl?'/photos':'/feed'),'POST',token,mediaUrl?{url:mediaUrl,caption:post.caption,published:true}:{message:post.caption});return result.data.post_id||result.data.id}
+ if(channel.platform==='threads'){const base='https://graph.threads.net/v1.0/'+remote;const c=await request(base+'/threads','POST',token,{media_type:'TEXT',text:post.caption});const r=await request(base+'/threads_publish','POST',token,{creation_id:c.data.id});return r.data.id}
+ if(channel.platform==='linkedin'){const version=process.env.LINKEDIN_API_VERSION||'202611';const r=await request('https://api.linkedin.com/rest/posts','POST',token,{author:channel.remote_id,commentary:post.caption,visibility:'PUBLIC',distribution:{feedDistribution:'MAIN_FEED',targetEntities:[],thirdPartyDistributionChannels:[]},lifecycleState:'PUBLISHED',isReshareDisabledByAuthor:false},{'LinkedIn-Version':version,'X-Restli-Protocol-Version':'2.0.0'});return r.headers.get('x-restli-id')}
+ if(channel.platform==='pinterest'){const r=await request('https://api.pinterest.com/v5/pins','POST',token,{board_id:channel.remote_id,title:post.caption.slice(0,100)||'New Pin',description:post.caption,media_source:{source_type:'image_url',url:mediaUrl}});return r.data.id}
+ if(channel.platform==='instagram'){const type=post.format==='Reel'?'REELS':post.format==='Story'?'STORIES':'IMAGE';const c=await request(graph+remote+'/media','POST',token,{...(type==='IMAGE'?{}:{media_type:type}),...(post.mime==='video/mp4'?{video_url:mediaUrl}:{image_url:mediaUrl}),...(type==='STORIES'?{}:{caption:post.caption})});if(!c.data.id)throw Error('Media container unavailable.');for(let i=0;i<10;i++){const s=await request(graph+encodeURIComponent(c.data.id)+'?fields=status_code','GET',token);if(s.data.status_code==='FINISHED')break;if(['ERROR','EXPIRED'].includes(s.data.status_code)||i===9)throw Error('Media processing incomplete.');await delay(3000)}const r=await request(graph+remote+'/media_publish','POST',token,{creation_id:c.data.id});return r.data.id}
+ throw Error('Direct publishing is not configured.');
+}
+module.exports={publish};
