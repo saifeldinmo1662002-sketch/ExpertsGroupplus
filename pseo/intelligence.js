@@ -56,7 +56,7 @@ function mergeScan(s,items){
  for(const item of items){
   const old=last.get(item.path);
   const hash=fingerprint(item);
-  const changed=!!old&&fingerprint(old)!==hash;
+  const changed=!!old&&!!old.fingerprint&&fingerprint(old)!==hash;
   last.set(item.path,{...item,fingerprint:hash,changedAt:changed?E.when():old?.changedAt||'',previous:changed?{title:old.title,description:old.description,status:old.status,checkedAt:old.checkedAt}:old?.previous||null});
  }
  s.inventory=[...last.values()].slice(-170);
@@ -67,7 +67,7 @@ function audits(s){
  for(const i of inv){
   for(const x of i.issues||[])add(i.path,i.status!==200?'high':'medium',x);
   if(i.status!==200)continue;
-  if(i.changedAt)add(i.path,'info','Source changed since a previous scan ('+i.changedAt.slice(0,10)+').');
+  if(i.changedAt)add(i.path,'info','Extracted source changed since a previous scan ('+i.changedAt.slice(0,10)+').');
   if(i.title&&i.title.length>75)add(i.path,'medium','Long page title — review the search snippet.');
   if(i.description&&i.description.length>180)add(i.path,'medium','Long meta description.');
   if(i.canonical&&E.sitePath(i.canonical)!==i.path)add(i.path,'medium','Canonical differs from the scanned route. Verify intentionally.');
