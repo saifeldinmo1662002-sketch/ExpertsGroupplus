@@ -94,7 +94,6 @@ app.all(/^\/office(?:\/|$)/,require('./office-proxy'));
 app.get(/^\/People$/,(req,res)=>res.redirect(308,'/People/'+req.originalUrl.slice('/People'.length)));
 app.get(/^\/People\/app\/$/,(req,res)=>res.redirect(308,'/People/app'+(req.originalUrl.includes('?')?'?'+req.originalUrl.split('?').slice(1).join('?'):'')));
 app.get(/^\/people\/?$/i,loadProductSeo('people'));
-app.all(/^\/social(?:\/|$)/i,require('./social-proxy'));
 app.all(/^\/people(?:\/|$)/i,require('./people-proxy'));
 // Serve Desk under the company domain before body parsers and website sessions.
 app.get(/^\/desk\/?$/,loadProductSeo('desk'));
@@ -212,8 +211,7 @@ app.post('/api/admin/seo/favicon/upload',requireAdmin,async(req,res)=>{try{const
 require('./product-admin').register(app,{requireAdmin,requireOwner});
 require('./people-admin').register(app,{requireAdmin});
 require('./desk-admin').register(app,{requireAdmin});
-require('./social-admin').register(app,{requireAdmin});
-const ADMIN_NAVIGATION_KEYS=['seo','leads','analytics','websiteEdit','crmOwner','signOwner','peopleOwner','deskOwner','socialOwner','masterAdmin'];
+const ADMIN_NAVIGATION_KEYS=['seo','leads','analytics','websiteEdit','crmOwner','signOwner','peopleOwner','deskOwner','masterAdmin'];
 function normalizeAdminNavigation(order){
  if(!Array.isArray(order))return ADMIN_NAVIGATION_KEYS.slice();
  const normalized=[];
