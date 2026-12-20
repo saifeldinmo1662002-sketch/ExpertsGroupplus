@@ -39,7 +39,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: BPO_PDF_OUTPUT_DIR=bpo-pdf-preview npm run test:bpo-profiles
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bpo-profile-previews
           path: bpo-pdf-preview/*.pdf
