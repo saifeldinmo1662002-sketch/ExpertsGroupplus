@@ -2166,14 +2166,14 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
       restartAutoPlay();
     }
 
-    const operationToolIds = new Set(['crm-platform', 'esign-platform', 'people-platform', 'desk-platform']);
+    const operationToolIds = new Set(['crm-platform', 'esign-platform', 'people-platform', 'desk-platform', 'social-platform']);
     function suiteIcon(op){
  const key=String(op.id||op._key||'').toLowerCase();
- const product=({'crm-platform':'CRM','people-platform':'People','desk-platform':'Desk','esign-platform':'e-sign'})[key]||({'/crm':'CRM','/people':'People','/desk':'Desk','/e-sign':'e-sign','/esign':'e-sign'})[String(op.externalUrl||'').toLowerCase().replace(/^https:\/\/www\.expertsgp\.com/,'').replace(/\/$/,'')];
+ const product=({'crm-platform':'CRM','people-platform':'People','desk-platform':'Desk','social-platform':'Social','esign-platform':'e-sign'})[key]||({'/crm':'CRM','/people':'People','/desk':'Desk','/social':'Social','/e-sign':'e-sign','/esign':'e-sign'})[String(op.externalUrl||'').toLowerCase().replace(/^https:\/\/www\.expertsgp\.com/,'').replace(/\/$/,'')];
  if(!product)return '';
  return ['Light','Dark'].map(t=>'<img class="egpSuite'+t+'" width="32" height="32" alt="" src="/assets/products/'+product+'_Favicon_'+t+'.webp">').join('');
 }
-const operationToolTitles = new Set(['crm platform', 'esign platform', 'people platform', 'desk platform']);
+const operationToolTitles = new Set(['crm platform', 'esign platform', 'people platform', 'desk platform', 'social platform']);
     function isOperationTool(op) {
       return operationToolIds.has(op.id) || operationToolIds.has(op._key) ||
         operationToolTitles.has(String(op.title || '').trim().toLowerCase());

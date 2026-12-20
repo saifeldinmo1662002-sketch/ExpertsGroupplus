@@ -13,7 +13,7 @@ const fixture='<html lang="en"><head><title>Old</title><meta name="description" 
 const result=applyCrmSeo(fixture,{seo_title:'New & better CRM',meta_description:'Updated description',robots_directive:'noindex,follow'},'https://www.expertsgp.com/favicon-upload');
 assert.equal((result.match(/<title>/g)||[]).length,1);assert(result.includes('<title>New &amp; better CRM</title>'));assert(result.includes('content="Updated description"'));assert(result.includes('content="noindex,follow"'));assert(result.includes('href="https://www.expertsgp.com/CRM"'));assert(result.includes('href="https://www.expertsgp.com/favicon-upload"'));assert(result.includes('<script src="/CRM/landing.js"></script>'));assert(result.includes('<body>Original CRM content</body>'));assert(!result.includes('upstream.invalid'));assert(!result.includes('content="Old"'));assert(applyCrmSeo(fixture).includes(DEFAULTS.title));
 assert(ui.includes('seoRecommendations.en.crm'));assert(ui.includes('location.origin+productRoutes[state.page]'));assert(server.includes("['crm','CRM landing page']"));assert(proxy.includes('applyCrmSeo(htmlOrScript, req.egpCrmSeo, req.egpCrmFavicon)'));assert(init.includes("VALUES('crm','en',$1,$2,$3,$4,$1,$2) ON CONFLICT(page_key,language) DO NOTHING"));
-for(const key of ['crm','esign','desk','people']){
+for(const key of ['crm','esign','desk','people','social']){
  const p=PRODUCT_SEO[key],out=applyProductSeo(key,fixture);
  assert(out.includes(p.title.replace(/&/g,'&amp;')));assert(out.includes(p.description));assert(out.includes(productIcon(key)));assert(out.includes('https://www.expertsgp.com'+p.route));assert.equal((out.match(/<title>/g)||[]).length,1);assert(fs.existsSync('public/products/'+p.asset+'_Favicon_Light.webp'));
  const custom=applyProductSeo(key,fixture,{seo_title:'Custom '+key,robots_directive:'noindex,follow'});assert(custom.includes('Custom '+key));assert(custom.includes('noindex,follow'));
@@ -38,7 +38,7 @@ const root={querySelector(selector){return nodes[selector]},querySelectorAll(){r
  }};
 const document={querySelector:()=>root},window={canAccessAdminPage:()=>false,confirm:()=>true},location={origin:'https://www.expertsgp.com'};
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;');
-const state={page:'home',language:'en',pages:[{key:'home',label:'Home'},{key:'about',label:'About'},{key:'crm',label:'CRM landing page'},{key:'esign',label:'eSign landing page'},{key:'desk',label:'Desk landing page'},{key:'people',label:'People landing page'}],settings:[{page_key:'crm',language:'en',seo_title:'Custom CRM saved title',meta_description:'Custom CRM saved description'}]};
+const state={page:'home',language:'en',pages:[{key:'home',label:'Home'},{key:'about',label:'About'},{key:'crm',label:'CRM landing page'},{key:'esign',label:'eSign landing page'},{key:'desk',label:'Desk landing page'},{key:'people',label:'People landing page'},{key:'social',label:'Social landing page'}],settings:[{page_key:'crm',language:'en',seo_title:'Custom CRM saved title',meta_description:'Custom CRM saved description'}]};
 `;
 const run=vm.runInNewContext(harness+section+String.raw`
 render();
@@ -52,7 +52,7 @@ nodes['#seo-language'].value='ar';nodes['#seo-language'].change();
 if(state.language!=='ar'||!markup.includes('/ar/about'))throw Error('Arabic selection failed');
 nodes['#seo-page'].value='crm';nodes['#seo-page'].change();
 if(state.language!=='en'||!nodes['#seo-language'].disabled||nodes['#seo-preview-title'].textContent!=='Custom CRM saved title')throw Error('Switch from Arabic to CRM failed');
-for(const key of ['esign','desk','people']){
+for(const key of ['esign','desk','people','social']){
  nodes['#seo-page'].value=key;nodes['#seo-page'].change();
  if(state.page!==key||state.language!=='en'||!nodes['#seo-language'].disabled||!markup.includes('https://www.expertsgp.com'+productRoutes[key])||!markup.includes(productAssets[key]+'_Favicon_Light.webp')||nodes['#seo-preview-title'].textContent!==seoRecommendations.en[key][0])throw Error('Incorrect product SEO selection: '+key);
 }
