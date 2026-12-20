@@ -277,7 +277,7 @@ app.get(['/api/admin/analytics/search-console','/api/admin/seo/search-console'],
  res.set('Cache-Control','no-store').json({configured:true,site,startDate,endDate,retrievedAt:result.retrievedAt,rows:result.data||[],rowCount:(result.data||[]).length});
  }catch(e){console.error('Search Console bridge request failed:',e.message);res.status(502).json({configured:true,error:'Unable to retrieve Google Search Console data through Apps Script: '+e.message})}});
  
-const pseo = require('./pseo/server').register(app,{pool,requireAdmin,siteUrl:SITE_URL});
+const pseo = require('./pseo/server').register(app,{pool,requireAdmin,siteUrl:SITE_URL,readSearch:async()=>{const bridgeUrl=process.env.GSC_BRIDGE_URL,bridgeSecret=process.env.GSC_BRIDGE_SECRET;if(!bridgeUrl||!bridgeSecret){const e=new Error('Google Search Console bridge is not configured.');e.status=400;throw e}const startDate=new Date(Date.now()-30*86400000).toISOString().slice(0,10),endDate=new Date(Date.now()-3*86400000).toISOString().slice(0,10);const r=await fetchGscBridge(bridgeUrl,{secret:bridgeSecret,action:'pageQueries',startDate,endDate});if(!r||!r.success)throw new Error('Search Console retrieval failed');return {rows:r.data||[],startDate,endDate}}});
 app.get('/health',(req,res)=>res.json({ok:true}));
 app.get('/robots.txt',(req,res)=>res.set('Cache-Control','public, max-age=3600').type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /office\nDisallow: /api/\nSitemap: '+SITE_URL+'/sitemap.xml\n'));
 app.get('/sitemap.xml',async(req,res)=>{
