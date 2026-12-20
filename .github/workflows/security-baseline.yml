@@ -1,0 +1,25 @@
+name: Security baseline checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check server.js && node --test security-baseline.test.cjs
+      - name: Reject tracked environment files
+        run: |
+          node -e "const {execFileSync}=require('node:child_process');const p=execFileSync('git',['ls-files','-z']).toString().split('\0');const bad=p.filter(x=>/(^|\/)\.env($|\.)/i.test(x)&&!/(^|\/)\.env\.(example|sample)$/i.test(x));if(bad.length){console.error('Tracked environment file detected');process.exit(1)}"
+      - name: Resolve dependencies for advisory review
+        run: npm install --package-lock-only --ignore-scripts --no-fund --no-audit
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high

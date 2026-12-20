@@ -12,11 +12,13 @@ const visible=html.slice(0,split);
 const dictLine=html.slice(split+anchor.length).split('\n')[0].replace(/;$/,'');
 const embedded=JSON.parse(dictLine);
 const required=[
-  'Why Choose Experts Group Plus?',
-  'Expertise Vetted Beforehand',
-  'Best Fit for Every Deliverable',
-  'Quotations in 24 Hours',
-  'One Accountable Provider',
+  'Your All-In-One',
+  'Managed Service Provider',
+  'We find and vet the right vendors and providers for your business, then oversee the work and stay accountable for its quality.',
+  'Quality Reviewed',
+  'Free Consultation',
+  'Quote within 24 hours',
+  'One Partner',
   'What are your BPO contract terms?',
   'How do BPO renewals work?',
   'How is BPO quality monitored?',
@@ -38,14 +40,14 @@ assert(visible.includes('six-month minimum'),'Missing BPO six-month commitment')
 assert(visible.includes('three months’ termination notice'),'Missing BPO notice rule');
 
 // Layout and bilingual regression checks for the compact homepage / portrait BPO cards.
-assert(visible.includes('id="home-advantages"'),'Missing compact home advantages');
+assert(visible.includes('id="hero-trust-strip"'),'Missing compact home advantages');
 assert(visible.includes('id="bpo-highlights"'),'Missing compact BPO contract note');
 assert(!visible.includes('grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 max-w-6xl mx-auto mb-9 sm:mb-11'),'Old BPO statistic cards unexpectedly remain');
 for(const phrase of ['Build your BPO package','Recruitment, training &amp; HR included','CRM','Calendar','Advanced analytics','Get a Quote','Quote + Meeting'])assert(visible.includes(phrase),'Missing BPO quote content: '+phrase);
 assert(visible.includes('id="bpo-quote-builder"'),'Missing BPO quote builder');
 assert(visible.includes('id="bpo-quote-form"'),'Missing quotation form');
 assert(!visible.includes('data-bpo-plan='),'Obsolete fixed packages remain');
-assert(visible.includes('lg:grid-cols-[minmax(240px,1fr)_minmax(0,3fr)]'),'Quote builder needs responsive columns');
+assert(visible.includes('grid-template-columns:minmax(240px,1fr) minmax(0,3fr)'),'Quote builder needs responsive columns');
 assert(visible.includes('@media (min-width: 1700px)'),'Responsive ultra-wide layout rule missing');
 assert(visible.includes('#view-home .max-w-7xl'),'Wide view should remain scoped to homepage');
 assert(!visible.includes('Priority 48-hour onboarding launch'),'Unverified fixed onboarding promise reappeared');
