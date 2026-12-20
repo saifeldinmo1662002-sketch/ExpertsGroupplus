@@ -53,7 +53,11 @@ function createBrowser(startPath, startHash = '', language = 'en', search = '') 
   const document = {
     querySelectorAll(selector) {
       if (selector === '.page-view') return Object.values(elements);
-      if (selector === '.nav-link') return [];
+      if (selector === '.nav-link, #mobile-nav-drawer button[onclick*="navigateTo("]') return [];
+      throw Error('Unexpected CSS selector: ' + selector);
+    },
+    querySelector(selector) {
+      if (selector === '#services-dropdown-container > button') return null;
       throw Error('Unexpected CSS selector: ' + selector);
     },
     getElementById(id) {
@@ -139,3 +143,4 @@ for (const language of ['en', 'ar']) {
 }
 
 console.log('WEBSITE_PAGE_REFRESH_AND_HISTORY_PASSED');
+
