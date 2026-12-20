@@ -272,9 +272,10 @@ app.get(['/api/admin/analytics/search-console','/api/admin/seo/search-console'],
  res.set('Cache-Control','no-store').json({configured:true,site,startDate,endDate,retrievedAt:result.retrievedAt,rows:result.data||[],rowCount:(result.data||[]).length});
  }catch(e){console.error('Search Console bridge request failed:',e.message);res.status(502).json({configured:true,error:'Unable to retrieve Google Search Console data through Apps Script: '+e.message})}});
  
+const pseo = require('./pseo/server').register(app,{pool,requireAdmin,siteUrl:SITE_URL});
 app.get('/health',(req,res)=>res.json({ok:true}));
 app.get('/robots.txt',(req,res)=>res.set('Cache-Control','public, max-age=3600').type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /office\nDisallow: /api/\nSitemap: '+SITE_URL+'/sitemap.xml\n'));
-app.get('/sitemap.xml',(req,res)=>{
+app.get('/sitemap.xml',async(req,res)=>{
  const pages=['home','about','training','consultation','operations','bpo','contact'],langs=['en','ar'];
  const urls=pages.flatMap(p=>langs.map(l=>{
   const loc=SITE_URL+canonicalPath(l,p);
@@ -282,7 +283,7 @@ app.get('/sitemap.xml',(req,res)=>{
    '<xhtml:link rel="alternate" hreflang="x-default" href="'+SITE_URL+canonicalPath('en',p)+'"/>';
   return '<url><loc>'+loc+'</loc>'+alternates+'</url>';
  })).join('');
- res.set('Cache-Control','public, max-age=3600').type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+urls+'<url><loc>'+SITE_URL+'/CRM</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/e-sign</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/desk</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/people</loc><changefreq>weekly</changefreq><priority>0.8</priority></url></urlset>');
+ res.set('Cache-Control','public, max-age=3600').type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+urls+'<url><loc>'+SITE_URL+'/CRM</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/e-sign</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/desk</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/people</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>'+await pseo.sitemap()+'</urlset>');
 });
 
 // Published metadata for client-side page navigation; no internal notes.
@@ -593,11 +594,11 @@ app.patch('/api/admin/admins/:id/approval',requireOwner,async(req,res)=>{const s
 
 app.get('/favicon.ico',async(req,res)=>res.set('Cache-Control','no-cache').redirect(302,await getWebsiteFavicon()));
 app.get('/favicon.png',async(req,res)=>res.set('Cache-Control','no-cache').redirect(302,await getWebsiteFavicon()));
-app.use('/assets',express.static(PUBLIC,{maxAge:'1d',setHeaders:(res,filePath)=>{if(['seo-manager.js','visual-site-editor.js','analytics.js','integration.js','bpo-quote.js'].some(name=>filePath.endsWith(name)))res.setHeader('Cache-Control','no-store, max-age=0, must-revalidate')}}));
+app.use('/assets',express.static(PUBLIC,{maxAge:'1d',setHeaders:(res,filePath)=>{if(['seo-manager.js','pseo-ui.js','pseo-admin.css','pseo-public.css','visual-site-editor.js','analytics.js','integration.js','bpo-quote.js'].some(name=>filePath.endsWith(name)))res.setHeader('Cache-Control','no-store, max-age=0, must-revalidate')}}));
 app.get(['/admin','/admin/'],(req,res)=>{res.set('Cache-Control','no-store, max-age=0, must-revalidate');res.sendFile(path.join(PUBLIC,'admin.html'))});
 // Match the exact alias; Express string routes also match a trailing slash.
 app.get(/^\/en$/,(req,res)=>res.redirect(301,'/en/'+req.originalUrl.slice(req.path.length)));
 app.get(['/','/en/','/ar','/ar/','/en/:page','/ar/:page'],async(req,res,next)=>{const route=pageFromPath(req.path);if(!route)return next();let html=fs.readFileSync(path.join(ROOT,'public-site.html'),'utf8');if(req.query.eg_editor==='1'&&req.session.admin){html=html.replace('<script src="/assets/analytics.js" defer></script>','').replace('</head>', '<script>window.__EGP_VISUAL_PREVIEW=true;(()=>{const original=window.fetch.bind(window);window.fetch=(input,options)=>{const method=String(options?.method||input?.method||"GET").toUpperCase();return ["GET","HEAD"].includes(method)?original(input,options):Promise.reject(new Error("Submissions are disabled in the editor preview"))};document.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation()},true);window.open=()=>null;})();</script></head>');res.set('X-Robots-Tag','noindex, nofollow')}res.set('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate').set('Pragma','no-cache').set('Expires','0');res.type('html').send(await addHead(html,route.lang,route.page))});
 app.get('*',(req,res)=>{if(req.path.includes('.'))return res.status(404).send('Not found');res.redirect(302,'/en/')});
 
-app.listen(PORT,()=>{console.log(`Experts Group Plus platform listening on ${PORT}`);websiteCrmInquiries.start(pool)});
+app.listen(PORT,()=>{console.log(`Experts Group Plus platform listening on ${PORT}`);websiteCrmInquiries.start(pool);pseo.start()});
