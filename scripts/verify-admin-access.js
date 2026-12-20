@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const a=require('../admin-access');
 const owner={role:'owner',page_access:[]},legacy={role:'admin',page_access:null},restricted={role:'admin',page_access:['reviews','analytics']},none={role:'admin',page_access:[]};
 assert.equal(a.pagesFor(owner).length,a.PAGES.length);
-assert.equal(a.pagesFor(legacy).length,a.PAGES.length-2);assert(!a.pagesFor(legacy).includes('peopleOwner'));assert(!a.pagesFor(legacy).includes('deskOwner'));assert(a.allowed({role:'admin',page_access:['deskOwner']},'GET','/api/admin/products/desk/workspaces'));assert(!a.allowed(legacy,'DELETE','/api/admin/products/desk/workspaces/fixture'));
+assert.equal(a.pagesFor(legacy).length,a.PAGES.length-3);assert(!a.pagesFor(legacy).includes('peopleOwner'));assert(!a.pagesFor(legacy).includes('deskOwner'));assert(!a.pagesFor(legacy).includes('socialOwner'));assert(a.pagesFor(owner).includes('socialOwner'));assert(a.validPages(['socialOwner']));assert(a.allowed({role:'admin',page_access:['socialOwner']},'GET','/api/admin/products/social/workspaces'));assert(!a.allowed({role:'admin',page_access:['socialOwner']},'GET','/api/admin/products/desk/workspaces'));assert(!a.allowed(legacy,'GET','/api/admin/products/social/workspaces'));assert(!a.allowed(none,'POST','/api/admin/products/social/workspaces'));assert(a.allowed(owner,'GET','/api/admin/products/social/workspaces'));assert(a.allowed({role:'admin',page_access:['deskOwner']},'GET','/api/admin/products/desk/workspaces'));assert(!a.allowed(legacy,'DELETE','/api/admin/products/desk/workspaces/fixture'));
 assert.deepEqual(a.pagesFor(none),[]);
 assert(a.validPages([]));assert(!a.validPages(['masterAdmin']));assert(!a.validPages(['reviews','reviews']));
 for(const method of ['GET','POST','PUT','PATCH','DELETE']){
@@ -38,13 +38,13 @@ assert(html.includes("if(['crmOwner','signOwner'].includes(tab))return me?.role=
 assert(server.includes("require('./product-admin').register(app,{requireAdmin,requireOwner})"));
 const navMarkup=html.slice(html.indexOf('<nav class="admin-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="admin-nav"')));
 const keys=[...navMarkup.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(keys,['seo','leads','analytics','websiteEdit','crmOwner','signOwner','peopleOwner','deskOwner','masterAdmin']);
+assert.deepEqual(keys,['seo','leads','analytics','websiteEdit','crmOwner','signOwner','peopleOwner','deskOwner','socialOwner','masterAdmin']);
 assert(html.includes('id="masterArrangeSection"'));assert(html.includes('window.mountAdminPageOrder(mount)'));assert(html.includes("tab==='arrange')return 'masterAdmin'"));
 const navCode=server.slice(server.indexOf('const ADMIN_NAVIGATION_KEYS='),server.indexOf("app.get('/api/admin/navigation'"));
 const normalize=order=>JSON.parse(vm.runInNewContext(navCode+';JSON.stringify(normalizeAdminNavigation(order))',{order}));
 assert.deepEqual(normalize([]),keys);
-assert.deepEqual(normalize(['arrange','analytics','reviews','operations','leads','overview','favicon','seo','masterAdmin']),['analytics','websiteEdit','leads','seo','masterAdmin','crmOwner','signOwner','peopleOwner','deskOwner']);
-assert.deepEqual(normalize(['masterAdmin','websiteEdit','seo','favicon','leads','analytics','overview']),['masterAdmin','websiteEdit','seo','leads','analytics','crmOwner','signOwner','peopleOwner','deskOwner']);
+assert.deepEqual(normalize(['arrange','analytics','reviews','operations','leads','overview','favicon','seo','masterAdmin']),['analytics','websiteEdit','leads','seo','masterAdmin','crmOwner','signOwner','peopleOwner','deskOwner','socialOwner']);
+assert.deepEqual(normalize(['masterAdmin','websiteEdit','seo','favicon','leads','analytics','overview']),['masterAdmin','websiteEdit','seo','leads','analytics','crmOwner','signOwner','peopleOwner','deskOwner','socialOwner']);
 assert(a.allowed({role:'admin',page_access:['arrange']},'PUT','/api/admin/navigation'));
 assert(!a.allowed({role:'admin',page_access:['reviews']},'PUT','/api/admin/navigation'));
 const seoSource=fs.readFileSync('public/seo-manager.js','utf8');
@@ -107,3 +107,5 @@ verifyAnalyticsSnapshot().then(()=>console.log('ADMIN_PAGE_PERMISSIONS_AND_ANALY
 {const assert=require('node:assert/strict'),fs=require('node:fs');const {crmAllowed}=require('../product-admin');assert(crmAllowed('platform/companies','GET'));assert(crmAllowed('me','GET'));assert(!crmAllowed('me','POST'));assert(!crmAllowed('data','GET'));assert(!crmAllowed('platform/../data','GET'));const ui=fs.readFileSync('public/product-admin.js','utf8'),css=fs.readFileSync('public/product-admin.css','utf8');assert(ui.includes('mountNativeCrmOwner'));assert(!ui.includes('<iframe'));const native=fs.readFileSync('public/crm-owner-native.js','utf8');new (require('node:vm').Script)(native);assert(native.includes('data-crm-owner-page'));assert(!native.includes('ownerDeletePassword'));assert(native.includes('confirmation:p.confirmation'));assert(!native.includes('class="owner-topbar"'));assert(!ui.includes('Use your existing verified CRM platform-owner credentials'));assert(css.includes('repeat(6,minmax(0,1fr))'));assert(ui.includes('sign-table-labels'));console.log('Single-session CRM owner proxy and compact eSign console checks passed.');}
 
 {const fs=require('node:fs'),assert=require('node:assert/strict');const ui=fs.readFileSync('public/product-admin.js','utf8');assert(ui.includes('signPricingForm'));assert(ui.includes("path+'/pricing'"));assert(ui.includes('sign-manage-dialog'));assert(ui.includes('dialog.showModal()'));assert(ui.includes('sign-compact-row'));assert(!ui.includes('<details class="sign-account">'));console.log('Editable eSign pricing and compact account preferences checks passed.');}
+
+{const assert=require('node:assert/strict');const proxy=require('../social-proxy');assert.equal(proxy.target('/social'),'/social/');assert.equal(proxy.target('/social/app'),'/social/app');assert.equal(proxy.target('/social/health'),'/social/health');assert.equal(proxy.target('/social?ref=egp'),'/social/?ref=egp');assert.equal(proxy.target('/social/api/platform-owner/workspaces'),null);assert.equal(proxy.target('/social/../app'),null);assert.equal(proxy.target('/social/%2e%2e'),null);console.log('Social route normalization and public owner-route isolation checks passed.');}
