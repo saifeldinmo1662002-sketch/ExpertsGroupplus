@@ -56,7 +56,9 @@ function translateArabicHtml(html){
 
 if (process.env.NODE_ENV === 'production' && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32)) throw new Error('Set SESSION_SECRET to a random value of at least 32 characters in Railway.');
 
+const securityBaseline = require('./security-baseline.cjs');
 app.set('trust proxy', 1);
+app.use(securityBaseline.securityHeaders);app.use(securityBaseline.blockPrivatePaths);
 app.use(helmet({contentSecurityPolicy:false, crossOriginEmbedderPolicy:false}));
 // Canonicalize the bare domain without changing www, service URLs, or email DNS.
 app.use((req,res,next)=>{
@@ -99,6 +101,7 @@ app.all(/^\/people(?:\/|$)/i,require('./people-proxy'));
 app.get(/^\/desk\/?$/,loadProductSeo('desk'));
 app.all(/^\/desk(?:\/|$)/,require('./desk-proxy'));
 app.get(/^\/Desk\/?$/,(req,res)=>res.redirect(308,'/desk'));
+app.use('/api',securityBaseline.privateApi);
 app.use(express.json({limit:'1mb'}));
 require('./tool-auth-email').register(app);
 app.use(express.urlencoded({extended:false,limit:'20kb'}));
@@ -601,4 +604,6 @@ app.get(/^\/en$/,(req,res)=>res.redirect(301,'/en/'+req.originalUrl.slice(req.pa
 app.get(['/','/en/','/ar','/ar/','/en/:page','/ar/:page'],async(req,res,next)=>{const route=pageFromPath(req.path);if(!route)return next();let html=fs.readFileSync(path.join(ROOT,'public-site.html'),'utf8');if(req.query.eg_editor==='1'&&req.session.admin){html=html.replace('<script src="/assets/analytics.js" defer></script>','').replace('</head>', '<script>window.__EGP_VISUAL_PREVIEW=true;(()=>{const original=window.fetch.bind(window);window.fetch=(input,options)=>{const method=String(options?.method||input?.method||"GET").toUpperCase();return ["GET","HEAD"].includes(method)?original(input,options):Promise.reject(new Error("Submissions are disabled in the editor preview"))};document.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation()},true);window.open=()=>null;})();</script></head>');res.set('X-Robots-Tag','noindex, nofollow')}res.set('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate').set('Pragma','no-cache').set('Expires','0');res.type('html').send(await addHead(html,route.lang,route.page))});
 app.get('*',(req,res)=>{if(req.path.includes('.'))return res.status(404).send('Not found');res.redirect(302,'/en/')});
 
+app.use(securityBaseline.safeError);
 app.listen(PORT,()=>{console.log(`Experts Group Plus platform listening on ${PORT}`);websiteCrmInquiries.start(pool);pseo.start()});
+
