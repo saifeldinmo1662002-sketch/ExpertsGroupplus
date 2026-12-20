@@ -18,3 +18,8 @@ npm-debug.log*
 .npmrc.local
 *.log
 coverage/
+# Private developer configuration
+.dev
+.dev.*
+dev.env
+dev.env.*

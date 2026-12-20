@@ -18,8 +18,9 @@ jobs:
       - run: node --check server.js && node --test security-baseline.test.cjs
       - name: Reject tracked environment files
         run: |
-          node -e "const {execFileSync}=require('node:child_process');const p=execFileSync('git',['ls-files','-z']).toString().split('\0');const bad=p.filter(x=>/(^|\/)\.env($|\.)/i.test(x)&&!/(^|\/)\.env\.(example|sample)$/i.test(x));if(bad.length){console.error('Tracked environment file detected');process.exit(1)}"
+          node -e "const {execFileSync}=require('node:child_process');const p=execFileSync('git',['ls-files','-z']).toString().split('\0');const bad=p.filter(x=>/(^|\/)(?:\.env|\.dev|dev\.env)($|\.)/i.test(x)&&!/(^|\/)\.env\.(example|sample)$/i.test(x));if(bad.length){console.error('Tracked environment file detected');process.exit(1)}"
       - name: Resolve dependencies for advisory review
         run: npm install --package-lock-only --ignore-scripts --no-fund --no-audit
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
+
