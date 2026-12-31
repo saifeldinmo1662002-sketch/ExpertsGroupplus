@@ -488,7 +488,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
 </style>
 <style id="suite-mobile-drawer-refined">
 @media(max-width:1023px){#mobile-nav-drawer{width:min(360px,calc(100vw - 20px));max-width:none;top:10px;right:10px;bottom:10px;height:calc(100vh - 20px);height:calc(100dvh - 20px);border:1px solid #dce4ee;border-radius:20px;padding:16px;overscroll-behavior:contain;box-shadow:0 20px 65px #07132b44;gap:16px}html.dark #mobile-nav-drawer{border-color:#2b3a50}#mobile-nav-drawer.translate-x-full{transform:translateX(calc(100% + 20px))}#mobile-nav-drawer>div:first-child>div:first-child{position:sticky;top:0;background:inherit;padding-bottom:12px;z-index:1}#mobile-nav-drawer>div:first-child>div:nth-child(2){padding-block:12px;gap:4px}#mobile-nav-drawer button{min-height:44px}#mobile-nav-drawer button[aria-label="Close menu"]{width:44px;display:grid;place-items:center}#mobile-nav-drawer>div:last-child{padding-top:12px}#mobile-nav-toggle{min-width:44px;min-height:44px;display:grid;place-items:center}}
-</style><style>html.dark .egpSuiteLight,html:not(.dark) .egpSuiteDark{display:none!important}</style></head>
+</style><style>html.dark .egpSuiteLight,html:not(.dark) .egpSuiteDark{display:none!important}.egp-suite-icon{background:transparent!important;border-color:transparent!important;box-shadow:none!important}.egp-suite-icon img{display:block;width:40px;height:40px;max-width:100%;max-height:100%;object-fit:contain;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}#modal-op-icon.egp-suite-icon img{width:46px;height:46px}</style></head>
 
 <body class="bg-slate-50 dark:bg-brand-darknavy text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-blue selection:text-white dark:selection:bg-brand-gold dark:selection:text-brand-darknavy transition-colors duration-200">
   
@@ -2171,7 +2171,7 @@ html[dir=rtl] #site-header .site-reading-progress span {transform-origin:right c
  const key=String(op.id||op._key||'').toLowerCase();
  const product=({'crm-platform':'CRM','people-platform':'People','desk-platform':'Desk','social-platform':'Social','esign-platform':'e-sign'})[key]||({'/crm':'CRM','/people':'People','/desk':'Desk','/social':'Social','/e-sign':'e-sign','/esign':'e-sign'})[String(op.externalUrl||'').toLowerCase().replace(/^https:\/\/www\.expertsgp\.com/,'').replace(/\/$/,'')];
  if(!product)return '';
- return ['Light','Dark'].map(t=>'<img class="egpSuite'+t+'" width="32" height="32" alt="" src="/assets/products/'+product+'_Favicon_'+t+'.webp">').join('');
+ return ['Light','Dark'].map(t=>'<img class="egpSuite'+t+'" width="40" height="40" alt="" src="/assets/products/'+product+'_Favicon_'+t+'_Transparent.webp">').join('');
 }
 const operationToolTitles = new Set(['crm platform', 'esign platform', 'people platform', 'desk platform', 'social platform']);
     function isOperationTool(op) {
@@ -2256,12 +2256,13 @@ const operationToolTitles = new Set(['crm platform', 'esign platform', 'people p
 
       grid.innerHTML = filtered.map((op, idx) => {
         const globalIdx = operationsData.indexOf(op);
+        const brandedIcon = suiteIcon(op);
         return `
           <article data-visual-content="operations" data-visual-key="${op._key || op.id || ''}" class="operation-card relative bg-white dark:bg-brand-carddark p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-brand-blue/40 dark:hover:border-brand-gold/40 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
             <div>
               <div class="flex items-center justify-between mb-4">
-                <div class="w-11 h-11 bg-slate-50 dark:bg-slate-900 rounded-2xl flex items-center justify-center text-brand-blue dark:text-brand-gold group-hover:bg-brand-blue dark:group-hover:bg-brand-gold group-hover:text-white dark:group-hover:text-slate-950 transition-colors border border-slate-100 dark:border-slate-800">
-                  ${suiteIcon(op)||`<i data-lucide="${op.id === 'esign-platform' || op._key === 'esign-platform' ? 'file-signature' : op.icon}" class="w-5 h-5"></i>`}
+                <div class="w-11 h-11 bg-slate-50 dark:bg-slate-900 rounded-2xl flex items-center justify-center text-brand-blue dark:text-brand-gold group-hover:bg-brand-blue dark:group-hover:bg-brand-gold group-hover:text-white dark:group-hover:text-slate-950 transition-colors border border-slate-100 dark:border-slate-800 ${brandedIcon ? 'egp-suite-icon' : ''}">
+                  ${brandedIcon||`<i data-lucide="${op.id === 'esign-platform' || op._key === 'esign-platform' ? 'file-signature' : op.icon}" class="w-5 h-5"></i>`}
                 </div>
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                   ${op.tag}
@@ -2297,7 +2298,7 @@ const operationToolTitles = new Set(['crm platform', 'esign platform', 'people p
       const benefitsEl = document.getElementById('modal-op-benefits');
       const advEl = document.getElementById('modal-op-advantage');
 
-      if (iconEl) iconEl.innerHTML = `${suiteIcon(op)||`<i data-lucide="${op.id === 'esign-platform' || op._key === 'esign-platform' ? 'file-signature' : op.icon}" class="w-6 h-6"></i>`}`;
+      if (iconEl) { const brandedIcon = suiteIcon(op); iconEl.classList.toggle('egp-suite-icon', Boolean(brandedIcon)); iconEl.innerHTML = `${brandedIcon||`<i data-lucide="${op.id === 'esign-platform' || op._key === 'esign-platform' ? 'file-signature' : op.icon}" class="w-6 h-6"></i>`}`; }
       if (tagEl) tagEl.textContent = op.tag;
       if (titleEl) titleEl.textContent = op.title;
       if (descEl) descEl.textContent = op.detailedDesc || op.desc;
