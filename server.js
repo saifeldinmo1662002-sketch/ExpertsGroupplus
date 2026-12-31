@@ -427,12 +427,15 @@ app.post('/api/contact',contactLimiter,async(req,res)=>{try{
  res.status(201).json({ok:true,id,message:'Your inquiry has been received.'});
  }catch(e){console.error(e);res.status(500).json({error:'We could not save your inquiry. Please try again.'})}});
 
+const adminAuthEmail=require('./admin-auth-email');
+adminAuthEmail.register(app,{pool,limiter:authLimiter});
 app.post('/api/auth/request-access',authLimiter,async(req,res)=>{try{
  const {email,password,name}=req.body||{};const em=String(email||'').trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)||typeof password!=='string'||password.length<14||password.length>128||String(name||'').trim().length<2)return res.status(400).json({error:'Enter a valid name, email and password (at least 14 characters).'});
  const hash=await bcrypt.hash(password,12);
  await pool.query(`INSERT INTO admins(email,password_hash,display_name,role,status) VALUES($1,$2,$3,'admin','pending')`,[em,hash,String(name).trim().slice(0,120)]);
- res.status(201).json({ok:true,message:'Access request submitted. An owner must approve your account before you can sign in.'});
+ const sent=await adminAuthEmail.sendAccessReceipt(em);
+ res.status(201).json({ok:true,message:'Access request submitted. An owner must approve your account before you can sign in.'+(sent?' Check your email for confirmation.':' The confirmation email could not be delivered; your request is saved.')});
  }catch(e){if(e.code==='23505')return res.status(409).json({error:'An account with this email already exists.'});console.error(e);res.status(500).json({error:'Could not submit access request.'})}});
 app.post('/api/auth/login',authLimiter,async(req,res)=>{try{
  const email=String(req.body.email||'').trim().toLowerCase(),password=String(req.body.password||'');
