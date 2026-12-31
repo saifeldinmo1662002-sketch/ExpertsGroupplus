@@ -510,6 +510,15 @@ body.egp-auth-page .egp-unified-auth :is(#authError,#message,#error,.error,.noti
 }
 @media(max-width:350px){body.egp-auth-page .egp-unified-auth{padding:20px 16px!important}body.egp-auth-page .egp-auth-shell{padding-inline:10px!important}}
 @media(max-height:620px){body.egp-auth-page .egp-auth-shell{align-items:start!important}}
+
+/* Authentication finish: identical typography, form labels and button treatment. */
+body.egp-auth-page .egp-unified-auth > :is(h1,h2){font-family:inherit!important;font-weight:700!important;letter-spacing:-.4px!important}
+body.egp-auth-page .egp-unified-auth :is(label,.field,label>span:not(.egp-password-wrap)){font-family:inherit!important;color:var(--auth-ink)!important;font-weight:600!important}
+body.egp-auth-page .egp-unified-auth button[type="submit"]{font-family:inherit!important;box-shadow:none!important;background:#174b91!important}
+body.egp-auth-page .egp-unified-auth :is(.auth-actions,.auth-links,.crm-login-help,.egp-auth-links) button{font-family:inherit!important;margin:0!important;align-items:center!important;justify-content:center!important}
+body.egp-auth-page #auth .egp-unified-auth .brand-symbol{width:74px!important;height:74px!important}
+body.egp-auth-page #auth .egp-unified-auth .brand-wordmark{font-size:25px!important}
+@media(max-width:480px){body.egp-auth-page #auth .egp-unified-auth .brand-symbol{width:62px!important;height:62px!important}body.egp-auth-page #auth .egp-unified-auth .brand-wordmark{font-size:21px!important}}
 </style></head><body>
 <div id="auth" class="auth-screen">
   <main class="auth-main"><section class="auth-card" aria-labelledby="authTitle">
