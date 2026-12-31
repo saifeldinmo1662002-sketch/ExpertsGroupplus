@@ -96,6 +96,7 @@ app.all(/^\/office(?:\/|$)/,require('./office-proxy'));
 app.get(/^\/People$/,(req,res)=>res.redirect(308,'/People/'+req.originalUrl.slice('/People'.length)));
 app.get(/^\/People\/app\/$/,(req,res)=>res.redirect(308,'/People/app'+(req.originalUrl.includes('?')?'?'+req.originalUrl.split('?').slice(1).join('?'):'')));
 app.get(/^\/people\/?$/i,loadProductSeo('people'));
+app.get(/^\/social\/app\/$/i,(req,res)=>res.redirect(308,'/social/app'+(req.originalUrl.includes('?')?'?'+req.originalUrl.split('?').slice(1).join('?'):'')));
 app.get(/^\/social\/?$/i,loadProductSeo('social'));
 app.all(/^\/social(?:\/|$)/i,require('./social-proxy'));
 app.all(/^\/people(?:\/|$)/i,require('./people-proxy'));
@@ -291,7 +292,7 @@ app.get('/sitemap.xml',async(req,res)=>{
    '<xhtml:link rel="alternate" hreflang="x-default" href="'+SITE_URL+canonicalPath('en',p)+'"/>';
   return '<url><loc>'+loc+'</loc>'+alternates+'</url>';
  })).join('');
- res.set('Cache-Control','public, max-age=3600').type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+urls+'<url><loc>'+SITE_URL+'/CRM</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/e-sign</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/desk</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/people</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>'+await pseo.sitemap()+'</urlset>');
+ res.set('Cache-Control','public, max-age=3600').type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+urls+'<url><loc>'+SITE_URL+'/CRM</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/e-sign</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/desk</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/people</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>'+SITE_URL+'/social</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>'+await pseo.sitemap()+'</urlset>');
 });
 
 // Published metadata for client-side page navigation; no internal notes.
@@ -614,5 +615,6 @@ app.get('*',(req,res)=>{if(req.path.includes('.'))return res.status(404).send('N
 
 app.use(securityBaseline.safeError);
 app.listen(PORT,()=>{console.log(`Experts Group Plus platform listening on ${PORT}`);websiteCrmInquiries.start(pool);pseo.start()});
+
 
 

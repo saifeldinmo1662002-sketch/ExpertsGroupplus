@@ -555,7 +555,7 @@ body.egp-auth-page #auth .egp-unified-auth .brand-wordmark{font-size:25px!import
           <button type="button" data-tab="signOwner" class="hidden"><span class="nav-dot" hidden></span><img class="toolBadge" alt="" width="22" height="22" src="/assets/products/e-sign_Favicon_Light.webp" style="--night:url(/assets/products/e-sign_Favicon_Dark.webp)">E-Sign Owner Console</button>
           <button type="button" data-tab="peopleOwner" class="hidden"><span class="nav-dot" hidden></span><img class="toolBadge" alt="" width="22" height="22" src="/assets/products/People_Favicon_Light.webp" style="--night:url(/assets/products/People_Favicon_Dark.webp)">People Owner Console</button>
           <button type="button" data-tab="deskOwner" class="hidden"><span class="nav-dot" hidden></span><img class="toolBadge" alt="" width="22" height="22" src="/assets/products/Desk_Favicon_Light.webp" style="--night:url(/assets/products/Desk_Favicon_Dark.webp)">Desk Owner Console</button>
-          <button type="button" data-tab="socialOwner" class="hidden"><span class="nav-dot" hidden></span><img class="toolBadge" alt="" width="22" height="22" src="/assets/products/Social_Favicon_Light.webp" style="--night:url(/assets/products/Social_Favicon_Dark.webp)">Social Owner Console</button>
+          <button type="button" data-tab="socialOwner" class="hidden"><span class="nav-dot" hidden></span><img class="toolBadge" alt="" width="22" height="22" src="/assets/products/Social_Favicon_Light_Transparent.webp" style="--night:url(/assets/products/Social_Favicon_Dark_Transparent.webp)">Social Owner Console</button>
           <button type="button" data-tab="masterAdmin" id="masterAdminNav"><span class="nav-dot"></span><span id="masterAdminLabel">Master Admin</span></button>
         </nav>
         <div class="sidebar-foot">Experts Group Plus<br><span>Administration workspace</span></div>
@@ -888,7 +888,7 @@ function editAdminAccess(id){
 }
 async function approveAdmin(id,status){if(me?.role!=='owner'||!['approved','rejected'].includes(status))return;if(!confirm(status+' this administrator?'))return;try{await api('/api/admin/admins/'+id+'/approval',{method:'PATCH',body:JSON.stringify({status})});if(activeTab==='masterAdmin')masterAdmin()}catch(e){alert(e.message)}}
 (async()=>{if(/^#admin-reset=[a-f0-9]{64}$/.test(location.hash)){showAuth();return}try{const d=await api('/api/auth/me');if(d.user)showApp(d.user);else showAuth()}catch(e){showAuth()}})();
-</script><script src="/assets/crm-owner-native.js?v=internal-admin-access-20261211" defer></script><script src="/assets/product-admin.js?v=owner-console-unified-v1" defer></script><script src="/assets/people-owner.js?v=owner-console-unified-v1" defer></script><script src="/assets/social-owner.js?v=owner-console-unified-v1" defer></script><script src="/assets/desk-owner.js?v=owner-console-unified-v1" defer></script><script src="/assets/visual-site-editor.js?v=20261206-v4" defer></script><script src="/assets/pseo-ui.js?v=20261219-v3" defer></script><script src="/assets/seo-manager.js?v=20261219-pseo-v1" defer></script><script>
+</script><script src="/assets/crm-owner-native.js?v=internal-admin-access-20261211" defer></script><script src="/assets/product-admin.js?v=owner-console-unified-v1" defer></script><script src="/assets/people-owner.js?v=owner-console-unified-v1" defer></script><script src="/assets/social-owner.js?v=social-console-v2" defer></script><script src="/assets/desk-owner.js?v=owner-console-unified-v1" defer></script><script src="/assets/visual-site-editor.js?v=20261206-v4" defer></script><script src="/assets/pseo-ui.js?v=20261219-v3" defer></script><script src="/assets/seo-manager.js?v=20261219-pseo-v1" defer></script><script>
 /* Authentication-only visual enhancement; does not modify credential or submit logic. */
 (()=>{const cardSelector="#auth .auth-card", shellSelector="#auth";
 const eye='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -898,3 +898,4 @@ for(const input of card.querySelectorAll('input[type="password"]')){if(input.clo
 new MutationObserver(enhanceAuth).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});enhanceAuth();
 })();
 </script></body></html>
+

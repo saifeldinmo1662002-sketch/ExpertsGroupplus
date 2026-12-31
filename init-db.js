@@ -134,7 +134,7 @@ const seed = require('./seed-content.json');
   for (const [type, rows] of Object.entries({review:seed.reviews, operation:seed.operations})) {
     for (let i=0;i<rows.length;i++) {
       const row=rows[i]; const key=String(row.id || `${type}-${i+1}`);
-      const productOrder={'crm-platform':-4,'esign-platform':-3,'people-platform':-2,'desk-platform':-1};
+      const productOrder={'crm-platform':-4,'esign-platform':-3,'people-platform':-2,'desk-platform':-1,'social-platform':0};
       const sortOrder=type==='operation'&&Object.hasOwn(productOrder,key)?productOrder[key]:i;
       await pool.query(`INSERT INTO content_items(content_type,item_key,data,sort_order) VALUES($1,$2,$3,$4) ON CONFLICT(content_type,item_key) DO NOTHING`,[type,key,row,sortOrder]);
     }
@@ -176,3 +176,4 @@ const seed = require('./seed-content.json');
   console.log('Database schema and seed content are ready.');
   await pool.end();
 })().catch(async e=>{console.error(e);await pool.end();process.exit(1)});
+

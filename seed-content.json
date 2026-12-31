@@ -223,6 +223,23 @@
       "advantage": "A dedicated help desk for organizing customer requests and tracking their resolution.",
       "externalUrl": "https://www.expertsgp.com/desk",
       "externalLabel": "Visit Desk Landing Page"
+    },
+    {
+      "id": "social-platform",
+      "icon": "share-2",
+      "tag": "Tech",
+      "title": "Social Platform",
+      "desc": "Plan social content, schedule posts and coordinate publishing across your team.",
+      "detailedDesc": "Experts Social brings content calendars, drafts, approvals, social channels and media into one workspace. Automatic publishing depends on supported formats and authorized platform integrations; manual publishing is available for other content.",
+      "benefits": [
+        "Content calendar and multi-channel publishing queue",
+        "Media library with video editing and licensed audio",
+        "Team roles, approvals and publishing activity",
+        "Official account connections where configured"
+      ],
+      "advantage": "One organized workspace for planning and managing social content.",
+      "externalUrl": "https://www.expertsgp.com/social",
+      "externalLabel": "Visit Social Landing Page"
     }
   ],
   "reviews": [
@@ -368,3 +385,4 @@
     }
   ]
 }
+
