@@ -614,7 +614,7 @@ app.get(['/','/en/','/ar','/ar/','/en/:page','/ar/:page'],async(req,res,next)=>{
 app.get('*',(req,res)=>{if(req.path.includes('.'))return res.status(404).send('Not found');res.redirect(302,'/en/')});
 
 app.use(securityBaseline.safeError);
-app.listen(PORT,()=>{console.log(`Experts Group Plus platform listening on ${PORT}`);websiteCrmInquiries.start(pool);pseo.start()});
+app.listen(PORT,()=>{console.log(`Experts Group Plus platform listening on ${PORT}`);websiteCrmInquiries.start(pool);pseo.start();require('./social-admin').probe()});
 
 
 
