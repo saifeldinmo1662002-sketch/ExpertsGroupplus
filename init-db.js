@@ -16,6 +16,7 @@ const seed = require('./seed-content.json');
       approved_by BIGINT REFERENCES admins(id), approved_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), last_login TIMESTAMPTZ
     );
+    CREATE TABLE IF NOT EXISTS admin_password_resets (admin_id BIGINT PRIMARY KEY REFERENCES admins(id) ON DELETE CASCADE, token_hash TEXT NOT NULL UNIQUE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), expires_at TIMESTAMPTZ NOT NULL);
     ALTER TABLE admins ADD COLUMN IF NOT EXISTS page_access JSONB;
     ALTER TABLE admins ALTER COLUMN page_access SET DEFAULT '[]'::jsonb;
     WITH migrated AS (
