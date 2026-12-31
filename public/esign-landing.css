@@ -298,3 +298,6 @@ body.pro-landing main .ecosystem .section-intro{margin:0 0 24px}
 body.pro-landing main .ecosystem .section-intro p{text-align:left;margin:0}
 @media(max-width:760px){body.pro-landing main .ecosystem{padding:20px}}
 html[data-theme=dark] body.pro-landing :is(header.nav,.pro-footer){background:#041f3f!important}
+body.pro-landing main .ecosystem{padding:34px!important}
+body.pro-landing .pro-footer{display:block}
+@media(max-width:760px){body.pro-landing main .ecosystem{padding:20px!important}}
