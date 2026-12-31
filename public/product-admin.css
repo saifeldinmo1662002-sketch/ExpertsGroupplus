@@ -83,3 +83,40 @@
 dialog.suite-owner-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(540px,96vw);max-width:none;height:100vh;height:100dvh;max-height:none;border:0;border-left:1px solid var(--line);border-radius:0;box-shadow:-14px 0 40px #07182c2b;background:var(--surface);color:var(--ink);padding:0;overflow:auto}dialog.suite-owner-drawer::backdrop{background:#08182b58}dialog.suite-owner-drawer .sign-manage-head{position:sticky;top:0;background:var(--surface);z-index:2;border-bottom:1px solid var(--line);padding:20px}dialog.suite-owner-drawer .sign-manage-body{padding:20px;overflow:visible;max-height:none}dialog.suite-owner-drawer .sign-manage-fields{grid-template-columns:1fr 1fr}dialog.suite-owner-drawer .table-wrap{overflow:auto}dialog.suite-owner-drawer .sign-manage-tabs{padding-inline:16px}dialog.suite-owner-drawer .sign-manage-status{padding:0 20px 15px}@media(max-width:550px){dialog.suite-owner-drawer{width:100vw}dialog.suite-owner-drawer .sign-manage-fields{grid-template-columns:1fr}.suite-crm-owner .suite-domain-group td{padding:9px}.suite-sign-detail{padding:10px}}
 
 .suite-crm-owner .suite-inline-users{padding:10px 12px;border-left:2px solid var(--gold,#c2a74d);background:var(--surface);min-width:0}.suite-crm-owner .suite-inline-users .table-wrap{margin:8px 0;overflow:auto}.suite-crm-owner .suite-inline-users table{min-width:480px}.suite-crm-owner .suite-inline-users td:first-child{padding-left:10px}.suite-crm-owner tr[data-inline-users] td{padding:8px 12px}.suite-crm-owner .suite-inline-users .actions{margin-bottom:8px}
+
+/* Shared native CRM-style hierarchy for the other owner consoles. */
+.suite-crm-owner .desk-owner-heading{margin:0 0 16px}
+.suite-crm-owner .desk-owner-heading h1{font-size:26px;line-height:1.25;letter-spacing:-.025em}
+.suite-crm-owner .owner-page-nav{padding:0 0 14px;margin:0;border:0;gap:6px}
+.suite-crm-owner .owner-page-nav .btn{min-height:35px;padding:9px 12px;font-size:12px;box-shadow:none}
+.suite-crm-owner .owner-page-nav :is(#deskOwnerRefresh,#peopleRefresh,#signRefresh,[data-social-action=refresh]){margin-left:auto}
+.suite-account-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+.suite-account-heading h2,.suite-card-head h2{font-size:17px;margin:0 0 4px;line-height:1.4}
+.suite-account-heading p,.suite-card-head p{font-size:12px;margin:0;color:var(--muted)}
+.suite-account-heading .btn{min-height:40px}
+.suite-crm-owner .suite-unified-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.suite-crm-owner .suite-unified-metrics .sign-metric{border-radius:10px;padding:12px 13px;box-shadow:none}
+.suite-unified-metrics .sign-metric strong{font-size:22px;margin:4px 0;line-height:1.3}
+.suite-unified-metrics .sign-metric small{display:block;color:var(--muted);font-size:10px;line-height:1.4}
+.suite-company-card{min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.suite-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.suite-card-head h2{font-size:15px}
+.suite-card-head p{font-size:11px}
+.suite-card-head :is(.desk-owner-filters,.sign-filters){display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin:0}
+.suite-card-head input[type=search]{width:205px;max-width:100%}
+.suite-card-head select{width:auto;max-width:190px}
+.suite-company-card .table-wrap{margin:0;border:0;border-radius:0;overflow:auto;max-width:100%}
+.suite-company-card table{width:100%;border-collapse:collapse;min-width:560px}
+.suite-company-card th,.suite-company-card td{padding:10px 12px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+.suite-company-card th,.suite-company-card .sign-table-labels{background:var(--canvas);color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:0}
+.suite-company-card tr[data-domain-child] td,.suite-company-card .suite-social-detail td{background:var(--surface)}
+.suite-company-card .suite-inline-users{border-left:0;padding:10px 0}
+.suite-company-card .suite-inline-users .table-wrap{border:1px solid var(--line);border-radius:8px}
+.suite-company-card .suite-social-detail[hidden]{display:none!important}
+.suite-company-card .suite-result{padding:0 12px}
+.suite-company-card .suite-result:empty{display:none}
+.suite-company-card .sign-compact-row{padding:10px 12px}
+.suite-owner-drawer .field{display:grid;gap:5px;margin:10px 0}
+.suite-owner-drawer .field input{width:100%;min-width:0}
+.suite-owner-drawer form[hidden]{display:none!important}
+@media(max-width:750px){.suite-crm-owner .suite-unified-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.suite-card-head :is(.desk-owner-filters,.sign-filters){justify-content:flex-start;width:100%}.suite-card-head input[type=search]{flex:1;min-width:130px}.suite-crm-owner .owner-page-nav :is(#deskOwnerRefresh,#peopleRefresh,#signRefresh,[data-social-action=refresh]){margin-left:0}.suite-crm-owner .desk-owner-heading h1{font-size:22px}}
