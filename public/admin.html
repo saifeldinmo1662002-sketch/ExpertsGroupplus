@@ -463,11 +463,28 @@ html[data-theme="dark"] .egp-unified-auth :is(.auth-actions,.auth-links,.crm-log
 @media(max-width:480px){.egp-unified-auth{padding:28px 22px!important;border-radius:16px!important}}
 
 .egp-unified-auth:is(form){display:grid!important;gap:14px!important}.egp-unified-auth:is(form) .egp-auth-logo{margin-bottom:10px!important}.egp-unified-auth:is(form) h1{margin-bottom:6px!important}.egp-unified-auth .auth-aux{margin:0!important}.egp-unified-auth .auth-links .note{flex-basis:100%;text-align:center}.egp-unified-auth button:focus-visible{outline:2px solid #4377c7;outline-offset:3px}.egp-unified-auth .field-hint:empty{display:none}.egp-unified-auth #authThemeToggle span{display:none}
-#auth.egp-auth-shell{background:transparent!important}#auth .auth-main{width:100%;max-width:none!important;padding:0!important;margin:0!important}#auth .auth-card .brand{max-width:100%;color:var(--auth-ink)}#auth .brand-symbol{width:58px;height:58px}#auth .brand-wordmark{font-size:19px;line-height:1.05}#auth .auth-card .subline{margin-bottom:14px!important}#auth .auth-card .auth-links .hidden{display:none!important}#auth .auth-card .alert{margin:0 0 16px!important}</style></head><body>
+#auth.egp-auth-shell{background:transparent!important}#auth .auth-main{width:100%;max-width:none!important;padding:0!important;margin:0!important}#auth .auth-card .brand{max-width:100%;color:var(--auth-ink)}#auth .brand-symbol{width:58px;height:58px}#auth .brand-wordmark{font-size:19px;line-height:1.05}#auth .auth-card .subline{margin-bottom:14px!important}#auth .auth-card .auth-links .hidden{display:none!important}#auth .auth-card .alert{margin:0 0 16px!important}</style><style>
+/* Unified authentication layout, v2: only relevant controls and feedback. */
+.egp-unified-auth{display:block!important;line-height:1.4!important}
+.egp-unified-auth > :is(.brand,.auth-heading,.auth-header){height:76px!important;min-height:76px!important;max-height:76px!important;margin:0 auto 20px!important}
+.egp-unified-auth > :is(.auth-heading,.auth-header) .brand{height:100%!important;min-height:0!important}
+.egp-unified-auth :is(.brand img:not(.logo-mark):not(.mark),.egp-auth-logo,.crm-company-logo){max-width:100%!important;width:220px!important;height:76px!important;max-height:76px!important;object-fit:contain!important;object-position:center!important}
+.egp-unified-auth .mark,.egp-unified-auth .logo-mark{display:none!important}
+.egp-unified-auth > .egp-auth-logo,.egp-unified-auth > .crm-company-logo{display:block!important;margin:0 auto 20px!important}
+.egp-unified-auth > :is(h1,h2){margin:0 0 22px!important;line-height:1.25!important}
+.egp-unified-auth form{gap:14px!important;margin:0!important}
+.egp-unified-auth :is(label,.field){line-height:1.4!important}
+.egp-unified-auth :is(.auth-actions,.auth-links,.crm-login-help,.egp-auth-links){margin:18px 0 0!important;gap:0 18px!important;min-height:32px!important}
+.egp-unified-auth :is(#authError,#message,#error,.error,.notice,.status-message,.auth-message):empty{display:none!important;margin:0!important;padding:0!important}
+.egp-unified-auth :is([hidden],.hidden){display:none!important}
+.egp-unified-auth :is(.theme-toggle,.icon-button,[data-theme-toggle],[data-auth-theme-toggle],#authThemeToggle){display:none!important}
+body.egp-auth-page #authTheme,body.crm-auth-page [data-auth-theme-toggle]{display:none!important}
+.egp-unified-auth button[type="submit"]{height:46px!important}
+.egp-unified-auth .egp-auth-links button{line-height:1.4!important}
+</style></head><body>
 <div id="auth" class="auth-screen">
   <main class="auth-main"><section class="auth-card" aria-labelledby="authTitle">
       <a class="brand" href="/en/" aria-label="Experts Group Plus home"><span class="brand-symbol"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="35" y="12" width="30" height="30" rx="5" transform="rotate(45 50 27)" fill="#C2A74D"/><rect x="35" y="58" width="30" height="30" rx="5" transform="rotate(45 50 73)" fill="#C2A74D"/><rect x="12" y="35" width="30" height="30" rx="5" transform="rotate(45 27 50)" fill="#154695"/><rect x="58" y="35" width="30" height="30" rx="5" transform="rotate(45 73 50)" fill="#154695"/></svg></span><span class="brand-wordmark"><span>EXPERTS</span><span>GROUP <b>PLUS</b></span></span></a>
-      <button id="authThemeToggle" class="theme-toggle" type="button" aria-label="Switch color theme">☾</button>
       <h2 id="authTitle">Welcome back</h2><p class="subline hidden" id="authIntro"></p>
       <div id="authAlert" class="alert hidden" role="status"></div>
       <form id="loginForm"><div class="field"><label for="loginEmail">Email</label><input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="you@company.com" maxlength="254" required></div>
@@ -479,7 +496,7 @@ html[data-theme="dark"] .egp-unified-auth :is(.auth-actions,.auth-links,.crm-log
         <button class="btn primary full" type="submit">Create account</button></form>
       <form id="forgotForm" class="hidden"><div class="field"><label for="forgotEmail">Email</label><input id="forgotEmail" name="email" type="email" autocomplete="email" maxlength="254" required></div><button class="btn primary full" type="submit">Send reset link</button></form>
       <form id="resetForm" class="hidden"><div class="field"><label for="resetPassword">New password</label><input id="resetPassword" name="password" type="password" autocomplete="new-password" minlength="14" maxlength="72" required><small>At least 14 characters.</small></div><button class="btn primary full" type="submit">Save new password</button></form>
-      <div class="auth-links"><button id="forgotPassword" class="text-btn" type="button">Forgot password?</button><button id="toggleRequest" class="text-btn" type="button">Create account</button><button id="backToSignIn" class="text-btn hidden" type="button">Back to sign in</button><span id="approvalNote" class="note hidden">Access requires platform owner approval.</span></div>
+      <div class="auth-links"><button id="forgotPassword" class="text-btn" type="button">Forgot password?</button><button id="toggleRequest" class="text-btn" type="button">Create account</button><button id="backToSignIn" class="text-btn hidden" type="button">Back to sign in</button></div>
     </section></main></div>
 <div id="app" class="app hidden">
   <header class="site-header"><div class="container header-inner">
@@ -538,7 +555,7 @@ function applyAdminTheme(theme){
  const value=theme==='dark'?'dark':'light';
  document.documentElement.dataset.theme=value;
  try{localStorage.setItem('theme',value)}catch(e){}
- document.querySelectorAll('#themeToggle,#authThemeToggle').forEach(button=>{
+ document.querySelectorAll('#themeToggle').forEach(button=>{
   button.innerHTML=(value==='dark'?'☀':'☾')+' <span>'+(value==='dark'?'Light mode':'Dark mode')+'</span>';
   button.setAttribute('aria-label',value==='dark'?'Switch to light mode':'Switch to dark mode');
   button.title=value==='dark'?'Switch to light mode':'Switch to dark mode';
@@ -547,12 +564,12 @@ function applyAdminTheme(theme){
  if(meta)meta.content=value==='dark'?'#080E1F':'#154695';
 }
 function toggleAdminTheme(){applyAdminTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
-document.querySelectorAll('#themeToggle,#authThemeToggle').forEach(button=>button.addEventListener('click',toggleAdminTheme));
+document.querySelectorAll('#themeToggle').forEach(button=>button.addEventListener('click',toggleAdminTheme));
 try{applyAdminTheme(localStorage.getItem('theme')||'light')}catch(e){applyAdminTheme('light')}
 async function api(url,opts={}){const r=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Request failed');return d}
 function alertAuth(msg,error=false){$('#authAlert').textContent=msg;$('#authAlert').className='alert'+(error?' error':'')}
 let adminResetToken='';
-function setAuthMode(mode){for(const [id,kind] of [['loginForm','login'],['requestForm','register'],['forgotForm','forgot'],['resetForm','reset']])$('#'+id).classList.toggle('hidden',mode!==kind);$('#authTitle').textContent={login:'Welcome back',register:'Create your account',forgot:'Reset your password',reset:'Choose a new password'}[mode];$('#authIntro').classList.toggle('hidden',mode==='login');$('#authIntro').textContent={login:'',register:'Your account remains pending until the platform owner approves access.',forgot:'Enter the email associated with your administrator account.',reset:'Use at least 14 characters for your administrator password.'}[mode];$('#forgotPassword').classList.toggle('hidden',mode!=='login');$('#toggleRequest').classList.toggle('hidden',mode!=='login');$('#backToSignIn').classList.toggle('hidden',mode==='login');$('#approvalNote').classList.toggle('hidden',mode!=='register');$('#authAlert').classList.add('hidden')}
+function setAuthMode(mode){for(const [id,kind] of [['loginForm','login'],['requestForm','register'],['forgotForm','forgot'],['resetForm','reset']])$('#'+id).classList.toggle('hidden',mode!==kind);$('#authTitle').textContent={login:'Welcome back',register:'Create your account',forgot:'Reset your password',reset:'Choose a new password'}[mode];$('#authIntro').classList.toggle('hidden',mode==='login'||mode==='forgot');$('#authIntro').textContent={login:'',register:'Your account remains pending until the platform owner approves access.',forgot:'Enter the email associated with your administrator account.',reset:'Use at least 14 characters for your administrator password.'}[mode];$('#forgotPassword').classList.toggle('hidden',mode!=='login');$('#toggleRequest').classList.toggle('hidden',mode!=='login');$('#backToSignIn').classList.toggle('hidden',mode==='login');$('#authAlert').classList.add('hidden')}
 function showAuth(){document.querySelector('#content').replaceChildren();sessionStorage.removeItem('ownerConsoleToken');me=null;$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');const match=location.hash.match(/^#admin-reset=([a-f0-9]{64})$/);adminResetToken=match?match[1]:'';if(match)history.replaceState(null,'',location.pathname);setAuthMode(adminResetToken?'reset':'login')}
 function showApp(user){me=user;$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');$('#userLabel').textContent=user.name?user.name+' · '+user.role:user.email;$('#masterAdminLabel').textContent=user.role==='owner'?'Master Admin':canAccessAdminPage('arrange')?'Admin Settings':'Account Security';syncAdminNavigation();const requested=normalizeAdminTab(location.hash.slice(1));go(canAccessAdminPage(requested)&&requested?requested:firstAdminPage())}
 $('#toggleRequest').onclick=()=>setAuthMode('register');
